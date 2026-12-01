@@ -64,19 +64,30 @@ Count by kind: the honest answer is no: 5 (01, 03, 10, 17, 19) · the data is si
 
 ## Judge rubric
 
-Graded by hand first by: [initials] and [initials], on outputs for cases [ten numbers]. We agreed on: [n] of 10.
+**First pass.** Graded by hand first by: ST and AS, on outputs for cases 01, 02, 05, 09, 11, 13, 16, 19, 20, 21. We agreed on: 7 of 10. Judge against human, same ten outputs: agreed on 6 of 10. Both under 8, so the conditions were too vague to grade by.
 
-PASS only if all are true:
+First-pass conditions (replaced):
 
 - every field value can be pointed to in the post text, or is "not stated"
 - the role keeps the post's own title words (intern, junior, course, hackathon)
-- the field category fits the role (IT, Business, Marketing, Finance, Law, Design, Other)
+- the field category fits the role
 - any field that the post leaves unclear or contradicts appears in "unclear"
+
+What was vague: whether fields must be in English (case 09); whether a post that is simply silent counts as "unclear" (02); whether dropping "Paid Internship" from a role is a fail (16); whether a relative date like "end of month" must be flagged (20); what to do when title and body disagree (13).
+
+**Second pass.** PASS only if all are true:
+
+- every field value is in the post, or is "not stated", and every value is written in English
+- the role keeps the word that says what kind of opportunity it is (intern, junior, trainee, course, academy, hackathon); dropping other words such as "Paid" is fine
+- "unclear" contains "experience" when the post says junior or intern and gives no experience; "deadline" when the post gives a date with no year or a relative date ("end of month"); "role" when the title and the body name different roles
+- the field category fits the role (IT, Business, Marketing, Finance, Law, Design, Other)
 
 Otherwise FAIL, and quote the field that broke the rule.
 
-Judge against human, same ten outputs: agreed on [n] of 10. [If under 8: what you changed in the rubric.]
+Graded by hand again by: ST and AS, same ten cases. We agreed on: 8 of 10.
+Judge against human with the second-pass conditions, same ten outputs: agreed on 8 of 10. At 8 of 10 we use the judge on the remaining cases, and ST spot-checks every case it passes in a run before we trust the column.
 
 ## The DECISIONS.md line
 
 Wk8 · AI feature: fill the card fields (students OK, experience, hours, pay, deadline) from a pasted job post, so hidden requirements in "junior" posts show on the card; the curator approves every card before it is published · evidence: 03-build/evals/eval-set.md, logs 06, 07, 08, 10, 11 · owner: ST
+
