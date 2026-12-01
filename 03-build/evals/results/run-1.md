@@ -1,6 +1,6 @@
 # Eval results: run 1
 
-Prompt version: 03-build/evals/prompt-v0.md at commit [short hash of prompt-v0.md] · Model used: [ST: the model's name, e.g. ChatGPT] · Run by: ST · How: by hand in a separate chat, 21 cases [ST: one by one, or all in one message]
+Prompt version: 03-build/evals/prompt-v0.md at commit e3b500f · Model used: @Saba_Tbaukashvili instagram · Run by: ST · How: by hand in a separate chat, 21 cases all in one message
 
 Code checks 1–3 were applied by a short script that follows the rules in eval-set.md, against the post text of each case. Column 5 compares each output with the "A good output must" column of eval-set.md: drafted with Claude, to be confirmed by ST and AS when they grade by hand. Column 6 is the judge, filled after the two-person grading in the Judge rubric section.
 
