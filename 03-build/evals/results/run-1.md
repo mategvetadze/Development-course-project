@@ -69,3 +69,4 @@ Budget: at most 3 of 21 may fail on field category. This run: 0 (every field cho
 ## Next run
 
 Run 2 with prompt v1 on the same 21 cases, plus three new cases written from the groups above (a day and month with no year; a post silent on experience; a title that contradicts its body). Run by ST, new file run-2.md. We do not use the card filler on the live page until both deadline cases pass.
+
