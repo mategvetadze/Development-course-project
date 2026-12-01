@@ -22,3 +22,7 @@ Wk8 · Field-week read: state B, predicted 2 completions from real people, real 
 Wk8 · AI feature: fill the card fields (students OK, experience, hours, pay, deadline) from a pasted job post, so hidden requirements in "junior" posts show on the card; the curator approves every card before it is published · evidence: 03-build/evals/eval-set.md, logs 06, 07, 08, 10, 11 · owner: ST
 
 Wk7 · Verification update (recorded 25 Nov): Railway URL is listed in README but a production phone walk is still unverified; AP ran the Next.js UI locally, FastAPI /health succeeded, but database readiness and latest-set endpoint failed, so none of the five gate rungs can yet be marked passed · evidence: README.md, 03-build/analytics/event-schema.md, 03-build/sprints/sprint-2.md; local GET /health, /health/ready, /api/sets/latest results · owner: AP
+
+
+
+Wk9 · Pivot the roadmap: the card filler stays a draft and loses authority over deadlines: AS writes the deadline and eligibility by hand on every card until run 2 passes cases 08 and 21 (run 1 dropped dates with no year); we keep five curated cards a week and recruit students by direct message, where 1 of 1 messaged student finished all five cards · evidence: 03-build/analytics/break-readout.md, 03-build/experiments/experiment-1.md, 03-build/evals/results/run-1.md · owner: ST
