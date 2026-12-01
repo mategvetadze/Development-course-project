@@ -59,7 +59,7 @@ Count by kind: the honest answer is no: 5 (01, 03, 10, 17, 19) · the data is si
 |---|---|---|---|
 | 1. No false "none" | code | experience is not "none" whenever the post contains a number followed by "year" | the post text: regex `\d+\s*\+?\s*(-\|–)?\s*\d*\s*year` |
 | 2. No invented pay | code | every number in pay also appears in the post; pay is "unpaid" only if the post says "unpaid" | the post text |
-| 3. Students only when stated | code | students_ok is "yes" only if the post contains "student" (or "სტუდენტ"); it is "no" when the post says a degree must be completed or students "will not be considered" | the post text |
+| 3. Students only when stated | code | students_ok is "yes" only if the post contains "student", a common misspelling such as "studnt" (regex `stud[e]?nt`), or "სტუდენტ". Changed after run 1, case 20; it is "no" when the post says a degree must be completed or students "will not be considered" | the post text |
 | 4. Fields match the post | judge, spot-checked by a person | see Judge rubric | the post text |
 
 ## Judge rubric
