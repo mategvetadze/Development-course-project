@@ -15,13 +15,13 @@ CareerCards does not ask for anyone's name, email or phone. What it holds about 
 
 **What our AI feature sends out of our product:** the text of a public job post, pasted by the curator, to the model provider, once per card. No student data is ever sent. Before sending, the curator removes any recruiter's personal phone number or email from the post.
 
-**How to ask us to delete your data:** your id is only in your browser, so tell us the day you used the page and we delete that day's decisions. Write to [team email or Instagram account a teammate reads]. ST reads it.
+**How to ask us to delete your data:** your id is only in your browser, so tell us the day you used the page and we delete that day's decisions. Write to [instagram --> Saba_Tabukashvili]. ST reads it.
 
 ## The consent line
 
 The exact sentence on our page, and where it appears:
 "We record your Apply and Skip taps with a random id, never your name. CareerCards is a student project at KIU."
-On the student page, directly above the first card. Screenshot or link: [link to the live page after MG adds it]
+On the student page, directly above the first card. Screenshot or link: https://development-course-project-production.up.railway.app/
 
 ## What we checked
 
