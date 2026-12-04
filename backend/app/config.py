@@ -30,9 +30,7 @@ class Settings(BaseSettings):
             raise ValueError("Production DATABASE_URL must specify a hosted database and TLS")
         if len(self.admin_token) < 32 or self.admin_token.lower().startswith(("replace", "changeme", "example")):
             raise ValueError("Production ADMIN_TOKEN must be a random secret of at least 32 characters")
-        if not self.posthog_key:
-            raise ValueError("Production POSTHOG_KEY is required")
-        for origin in self.cors_origin_list + [self.posthog_host]:
+        for origin in self.cors_origin_list:
             parsed = urlsplit(origin)
             if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ("", "/"):
                 raise ValueError("Production service origins must be HTTPS origins without credentials or paths")
