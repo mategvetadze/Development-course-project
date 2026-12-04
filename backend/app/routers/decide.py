@@ -1,15 +1,17 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException
 
-from app.analytics import enqueue
+from app.analytics import enqueue, get_posthog_log_logger
+from app.auth import StudentDecision, StudentQueryId, StudentSession
 from app.config import get_settings
 from app.db import get_conn
 from app.metrics import ensure_session, lock_session, record_completion
 from app.schemas import AppliedSummary, DecideRequest, DecideResponse, DecisionState, SessionRequest, SessionResponse
 
 router = APIRouter(prefix="/api", tags=["decide"])
+posthog_log_logger = get_posthog_log_logger()
 
 
 def decision_state(conn, set_id: UUID, anonymous_id: str) -> DecisionState:
@@ -37,7 +39,7 @@ def decision_state(conn, set_id: UUID, anonymous_id: str) -> DecisionState:
 
 
 @router.get("/sets/{set_id}/decisions", response_model=DecisionState)
-def get_decisions(set_id: UUID, anonymous_id: str = Query(min_length=1, max_length=128)):
+def get_decisions(set_id: UUID, anonymous_id: StudentQueryId):
     try:
         with get_conn() as conn:
             if not conn.execute("select 1 from card_sets where id = %s", (set_id,)).fetchone():
@@ -48,14 +50,36 @@ def get_decisions(set_id: UUID, anonymous_id: str = Query(min_length=1, max_leng
 
 
 @router.post("/sets/{set_id}/start", response_model=SessionResponse)
-def start_set(set_id: UUID, body: SessionRequest):
+def start_set(set_id: UUID, body: StudentSession):
+    session_created = False
     try:
         with get_conn() as conn:
             with conn.transaction():
                 lock_session(conn, set_id, body.anonymous_id)
                 if not conn.execute("select 1 from card_sets where id=%s", (set_id,)).fetchone():
                     raise HTTPException(status_code=404, detail="Set not found")
+                session_exists = conn.execute(
+                    "select 1 from student_set_sessions where set_id=%s and anonymous_id=%s",
+                    (set_id, body.anonymous_id),
+                ).fetchone() is not None
                 session = ensure_session(conn, set_id, body.anonymous_id, first_view=True)
+                if not session_exists:
+                    enqueue(
+                        conn,
+                        distinct_id=body.anonymous_id,
+                        event="student_starts_card_set",
+                        properties={
+                            "set_id": str(set_id),
+                            "environment": session["environment"],
+                            "is_internal": session["is_internal"],
+                        },
+                    )
+                    session_created = True
+        if session_created:
+            posthog_log_logger.info(
+                "Student card set session created",
+                extra={"component": "student_journey"},
+            )
         return SessionResponse(started_at=session["started_at"], analytics={
             "environment": session["environment"], "is_internal": session["is_internal"]})
     except RuntimeError as e:
@@ -63,7 +87,8 @@ def start_set(set_id: UUID, body: SessionRequest):
 
 
 @router.post("/decide", response_model=DecideResponse)
-def decide_card(body: DecideRequest):
+def decide_card(body: StudentDecision):
+    decision_stored = False
     if body.decision == "skip" and not body.skip_reason:
         raise HTTPException(status_code=400, detail="skip_reason required when decision is skip")
 
@@ -111,6 +136,7 @@ def decide_card(body: DecideRequest):
                         "skip_reason": body.skip_reason if body.decision == "skip" else None,
                         "ms_on_card": body.ms_on_card, **state.analytics,
                     })
+                    decision_stored = True
                 if completion:
                     enqueue(conn, distinct_id=body.anonymous_id, event="student_completes_card_set",
                             event_id=completion["id"], timestamp=completion["completed_at"], properties={
@@ -122,5 +148,10 @@ def decide_card(body: DecideRequest):
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
 
+    if decision_stored:
+        posthog_log_logger.info(
+            "Student card decision stored",
+            extra={"component": "student_journey"},
+        )
     return DecideResponse(complete=state.complete, summary=state.summary,
                           decision=state.choices[str(body.card_id)])
