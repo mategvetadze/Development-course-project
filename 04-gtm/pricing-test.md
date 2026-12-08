@@ -38,14 +38,26 @@ Success: 2 or more of 5. Failure: 0 or 1. There is no between with five people.
 
 If it succeeds: the Pay row in the model changes from guessed to observed, with "n of 5, December 2026" beside it, and we keep the student subscription. If it fails: we do not lower the price. The teammate who asked goes back to each student who said no with one question: "Who do you think should pay for this, if not you?" Our first candidate for the next test is the counter-move in unit-economics.md section 5: a letter of intent from KIU's career services or from two employers whose posts we curate.
 
+
 ## 7. What happened (filled in after each ask)
 
 | Code name | Asked on | What they did | Their words |
 |---|---|---|---|
 | T3 | | | |
-| T1 | | | |
-| T2 | | | |
+| T1 | Date to be confirmed by AP | Agreed to the proposed 31.99 GEL/month price. Payment not yet verified. | Verbatim reply not recorded. |
+| T2 | Date to be confirmed by AP | Declined the proposed 31.99 GEL/month price. | Verbatim reply not recorded. |
 | CS-6 | | | |
 | CS-7 | | | |
 
-Result against section 5: [success, failure, or between], and the DECISIONS.md line you added.
+### AP pricing outreach findings
+
+AP received responses from two students:
+
+- **T1:** Accepted the proposed monthly price of 31.99 GEL.
+- **T2:** Declined the proposed monthly price of 31.99 GEL.
+
+These responses show initial willingness to pay, but they do not count as successful paid conversions without verified bank transfers.
+
+Result against section 5: Not yet determined. The final result will be calculated using confirmed payments received by 11 December 2026.
+
+The team will update DECISIONS.md after applying the precommitted decision rule.
