@@ -26,3 +26,8 @@ Wk7 · Verification update (recorded 25 Nov): Railway URL is listed in README bu
 
 
 Wk9 · Pivot the roadmap: the card filler stays a draft and loses authority over deadlines: AS writes the deadline and eligibility by hand on every card until run 2 passes cases 08 and 21 (run 1 dropped dates with no year); we keep five curated cards a week and recruit students by direct message, where 1 of 1 messaged student finished all five cards · evidence: 03-build/analytics/break-readout.md, 03-build/experiments/experiment-1.md, 03-build/evals/results/run-1.md · owner: ST
+
+
+
+
+Wk10 · Kill assumption: the business fails if fewer than 1 in 5 students who finish the five cards pay 31.99 GEL a month (at 1 in 20, LTV to CAC is 0.23 to 1; our base case is already 0.93 to 1). We will know by Friday 11 December 2026, when five students have been asked to pay the first month · evidence: 04-gtm/financials/unit-economics.md, 04-gtm/financials/model-12-month.csv · owner: ST
