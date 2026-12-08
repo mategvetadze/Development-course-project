@@ -44,8 +44,10 @@ If it succeeds: the Pay row in the model changes from guessed to observed, with 
 | Code name | Asked on | What they did | Their words |
 |---|---|---|---|
 | T3 | | | |
-| T1 | Date to be confirmed by AP | Agreed to the proposed 31.99 GEL/month price. Payment not yet verified. | Verbatim reply not recorded. |
-| T2 | Date to be confirmed by AP | Declined the proposed 31.99 GEL/month price. | Verbatim reply not recorded. |
+
+| T1 | 8 December 2026 | Agreed to the proposed 31.99 GEL/month price. No payment confirmed. | Exact words not recorded. |
+| T2 | 8 December 2026 | Declined the proposed 31.99 GEL/month price. No payment made. | Exact words not recorded. |
+
 | CS-6 | | | |
 | CS-7 | | | |
 
