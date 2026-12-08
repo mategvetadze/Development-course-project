@@ -1,0 +1,39 @@
+12-month model: CareerCards (Prometheus),,,,,,,,,,,,,
+"Fill in the yellow cells only. Everything else is a formula. Label every input: observed, decided or guessed.",,,,,,,,,,,,,
+,,,,,,,,,,,,,
+Input,Value,Label,"If observed: how many, and when. If guessed: why this number",Worst value you could plausibly see,LTV to CAC if only this changes,,,,,,,,
+REACH: new people reached each month,4,decided,"What 18–20 hours of messages and follow-ups reached once: 4 interviewees given the live link, Nov–Dec 2026. Not shown to repeat",,,,,,,,,,
+"Cost to reach one person, GEL (hours x your hourly rate, plus cash, divided by people reached)",25,observed,"100 GEL (20 h x 5 GEL, 0 cash) for 4 people reached, Nov–Dec 2026",50,0.46384,,,,,,,,
+ACTIVATE: share of people reached who become active,100%,observed,"4 of 4 people with the link finished all five cards (student_completes_card_set). Four is very few, and all four had already given us an interview",50%,0.46384,,,,,,,,
+PAY: share of active users who pay,20%,guessed,"Nobody has been asked to pay. 1 in 5 is our hope; many students we interviewed have no income (logs 02, 10)",5%,0.23192,,,,,,,,
+"PRICE: what one paying customer pays per month, GEL",31.99,decided,Monthly subscription for a student. Chosen by the team; no student has paid it,,,,,,,,,,
+"Cost to serve one paying customer per month, GEL",3,guessed,"Hosting is on a free plan today; AS spends about 1 hour a week (20 GEL a month) curating cards, shared across all paying students, plus AI calls under 1 GEL",,,,,,,,,,
+LEAVE: share of paying customers who leave each month,25%,guessed,"A student stays about one semester, 4 months, or leaves once she finds an internship. Our product is weeks old",50%,0.46384,,,,,,,,
+,,,,,,,,,,,,,
+One customer,,,,,,,,,,,,,
+"Margin per customer per month, GEL (price minus cost to serve)",28.99,,,,,,,,,,,,
+Average months a customer stays (1 divided by LEAVE),4,,,,,,,,,,,,
+"Lifetime value, GEL (margin x months)",115.96,,,,,,,,,,,,
+"Cost to get one paying customer, GEL (CAC)",125,,,,,,,,,,,,
+LTV to CAC,0.92768,,,,,,,,,,,,
+Payback: months until a customer repays what they cost,4.31183166609176,,,,,,,,,,,,
+,,,,,,,,,,,,,
+Kill assumption,,,,,,,,,,,,,
+The business fails if:,"Fewer than 1 in 5 students who finish the five cards pay 31.99 GEL a month (the PAY row at 5 percent, not 20).",,,,,,,,,,,,
+We will know by:,The pricing test in 04-gtm/pricing-test.md: five students asked to pay the first month by Friday 11 December 2026.,,,,,,,,,,,,
+Who finds out (initials):,ST,,,,,,,,,,,,
+,,,,,,,,,,,,,
+Month,1,2,3,4,5,6,7,8,9,10,11,12,Year
+REACH: people reached,4,4,4,4,4,4,4,4,4,4,4,4,48
+ACTIVATE: new active users,4,4,4,4,4,4,4,4,4,4,4,4,48
+PAY: new paying customers,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,9.6
+Paying customers at the start of the month,0,0.8,1.4,1.85,2.1875,2.440625,2.63046875,2.7728515625,2.879638671875,2.95972900390625,3.01979675292969,3.06484756469727,
+LEAVE: customers who leave,0,0.2,0.35,0.4625,0.546875,0.61015625,0.6576171875,0.693212890625,0.71990966796875,0.739932250976563,0.754949188232422,0.766211891174316,6.50136432647705
+Paying customers at the end of the month,0.8,1.4,1.85,2.1875,2.440625,2.63046875,2.7728515625,2.879638671875,2.95972900390625,3.01979675292969,3.06484756469727,3.09863567352295,
+"PRICE: revenue, GEL",25.592,44.786,59.1815,69.978125,78.07559375,84.1486953125,88.703521484375,92.1196411132813,94.6817308349609,96.6032981262207,98.0444735946655,99.1253551959991,931.039934412002
+"Cost to serve, GEL",2.4,4.2,5.55,6.5625,7.321875,7.89140625,8.3185546875,8.638916015625,8.87918701171875,9.05939025878906,9.1945426940918,9.29590702056885,87.3122789382935
+"Spent on reaching people, GEL",100,100,100,100,100,100,100,100,100,100,100,100,1200
+"Net for the month, GEL",-76.808,-59.414,-46.3685,-36.584375,-29.24628125,-23.7427109375,-19.615033203125,-16.5192749023438,-14.1974561767578,-12.4560921325684,-11.1500690994263,-10.1705518245697,-356.272344526291
+"Running total, GEL",-76.808,-136.222,-182.5905,-219.174875,-248.42115625,-272.1638671875,-291.778900390625,-308.298175292969,-322.495631469727,-334.951723602295,-346.101792701721,-356.272344526291,
+,,,,,,,,,,,,,
+"Reading it: the Running total row is cash plus your own hours at the rate you chose. If it never turns upward, find the input that would change that.",,,,,,,,,,,,,
