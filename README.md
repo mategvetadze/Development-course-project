@@ -11,7 +11,7 @@
 | Live product | [Railway deployment URL](https://development-course-project-production.up.railway.app/) (student) · [Admin](https://development-course-project-production.up.railway.app/admin) — **listed in repo, but production phone test not verified** |
 | Analytics dashboard (PostHog) | **PENDING** — MG: insert shareable three-insight dashboard URL, verified in a logged-out browser |
 | GitHub Projects board | **PENDING** — add the actual four-column board link (next / doing / review / done) |
-| 12-month model | coming Week 12 |
+| 12-month model | https://docs.google.com/spreadsheets/d/1CVLShvWeG_G3IxJlVKXPJFQtDuB0y7o60hywDkLHQ_A/edit?usp=sharing |
 | Pitch deck | coming Week 13 |
 | One-pager | coming Week 15 |
 
@@ -31,7 +31,7 @@ Record the real evidence in `03-build/analytics/event-schema.md` and `03-build/s
 
 **Local check (AP, 25 Nov 2026):** The Next.js page opened and the FastAPI `/health` returned `{"ok":true,"service":"careercards-backend"}`, but `/health/ready` and `/api/sets/latest` reported the database or required migrations unavailable.
 
-These local tests do not verify the Railway deployment.
+These local tests do not verify the Railway deployment.ფ
 
 **North star:** Number of students who complete apply-or-skip decisions for all five job cards within five minutes, per week. Event: `student_completes_card_set` (`qualifies = true`, distinct anonymous students, production and non-internal traffic).
 
