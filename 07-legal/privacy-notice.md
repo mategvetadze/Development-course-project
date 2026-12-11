@@ -14,7 +14,9 @@ What our AI feature sends out of our product: the text of a public job post, pas
 How to ask us to delete your data: your id is only in your browser, so tell us the day you used the page and we delete that day's decisions. Write to Instagram @Saba_Tabukashvili. ST reads it.
 
 The consent line
-The exact sentence on our page, and where it appears: "We record your Apply and Skip taps with a random id, never your name. CareerCards is a student project at KIU." On the student page, directly above the first card. Screenshot or link: https://development-course-project-production.up.railway.app/
+The exact sentence on our page, and where it appears: "Anonymous decisions only. No names or contact details." At the bottom of the student page, under the cards and the apply list. Link: https://development-course-project-production.up.railway.app/
+
+Known gap: this sentence does not yet say that we count taps in PostHog, and it sits below the cards instead of above them. MG replaces it with "We record your Apply and Skip taps with a random id, never your name. CareerCards is a student project at KIU.", placed above the first card.
 
 What we checked
 Six questions, asked of our two busiest flows: a student deciding on five cards, and the curator publishing a set.
