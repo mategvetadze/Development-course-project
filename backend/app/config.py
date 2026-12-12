@@ -22,8 +22,8 @@ class Settings(BaseSettings):
     session_days: int = Field(default=30, ge=1, le=90)
     google_client_id: str = ""
     google_client_secret: str = Field(default="", repr=False)
-    google_redirect_uri: str = "http://localhost:8000/api/account/google/callback"
-    google_sender_redirect_uri: str = "http://localhost:8000/api/admin/email/google/callback"
+    google_redirect_uri: str = "http://localhost:3000/service/api/account/google/callback"
+    google_sender_redirect_uri: str = "http://localhost:3000/service/api/admin/email/google/callback"
     token_encryption_key: str = Field(default="", repr=False)
     google_api_key: str = Field(default="", repr=False)
     gemini_model: str = ""
