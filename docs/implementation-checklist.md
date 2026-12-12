@@ -1,42 +1,45 @@
-# CareerCards implementation — 2026-12-12
+# CareerCards implementation ledger ? 12 December 2026
 
-Baseline: `7744848` on `codex/implementation-prompts`, three prompt-document commits ahead of `main`. Implementation branch: `codex/careercards-student-product`, preserving that baseline. Pre-existing untracked `backend/sql/Development-course-project.code-workspace` is excluded. Lecturer reference is read-only. No applicable AGENTS.md found in either repository.
+Starting point: `7744848`, `codex/implementation-prompts`, three prompt-document commits ahead of `main`. Branch: `codex/careercards-student-product`. Pre-existing untracked `backend/sql/Development-course-project.code-workspace` is preserved/excluded. No applicable AGENTS.md was found; lecturer reference remained read-only. Stakeholder scope, not new research, authorizes expansion.
 
-## Implementation order
-
-1. Add canonical contracts, additive storage and a migration inspector/runner; preserve five-card metrics.
-2. Add authenticated accounts, private versioned profiles, feedback memory, feed and notifications.
-3. Add safe source fetchers, verified registry, durable jobs, bounded Gemini extraction and notification delivery.
-4. Connect a Georgian responsive interface and curator operations to those APIs.
-5. Run focused integration checks, existing CI commands, document actual evidence, push and open a PR.
+Implementation order was additive contracts/storage ? accounts/context/feed ? safe connectors/durable AI/email work ? connected Georgian student/admin UI ? focused verification/documentation ? branch push/PR. FastAPI remains the only backend.
 
 ## Requirement-to-code ledger
 
-| Requirement | Implementation target | State |
+| Requirement | Actual implementation | State/evidence |
 |---|---|---|
-| Existing publish/decide/reload/server timing/outbox | existing routers, metrics, StudentCardSet | preserve; smoke pending |
-| Canonical categories, unknown eligibility, partial dates, provenance | opportunity contracts + migration 005 | pending |
-| Accounts/Google login, private profiles, reset/delete | account service/router | pending |
-| Shared versioned context, reversible feedback, ranking | matching service + profile/events tables | pending |
-| Search/filter/sort/pagination/details/save/history | opportunity API + student workspace | pending |
-| Source registry/connectors/SSRF/robots/dedup/freshness | sources service + source tables | pending |
-| Durable leases/retries/idempotency/scheduling | jobs service + worker CLI | pending |
-| Gemini SDK, project budgets/cache/strict validation | AI service + prompt files | pending; credentials unavailable |
-| Separate prompt-design conversation | docs/prompts/runtime-handoff.md | pending handoff; no attached chat tool |
-| Inbox/preferences/opt-in/email outbox/unsubscribe | notification service + settings UI | pending; sender unavailable |
-| Curator drafts/provenance/approval/source/jobs | admin API + operations UI | pending |
-| Georgian mobile-first shared theme and states | Next.js components + globals.css | pending |
-| Clean install/upgrade event consistency/readiness | schema.sql + migration runner + health | pending |
-| Architecture/setup/privacy/events/SLO | existing documentation, appended corrections | pending |
-| Per-file commits/secret review/push/PR | Git history | in progress |
-| Lab gate, 20+ cases/calibration, phone/PostHog reconciliation | separate testing chat/team | explicitly pending; never inferred from local smoke |
+| Original publish/decide/reload/timing/outbox | existing routers, StudentCardSet, schema allowlist | Preserved; full backend suite and four browser checks passed; duplicate completion remains one |
+| Categories/unknowns/partial dates/provenance | contracts.py, migration 005, legacy adapter | Implemented; contracts reject invented legacy eligibility/deadline and separate fee/prize |
+| Accounts/private profiles/Google/reset/delete | accounts.py, routers/account.py, AccountPanel | Local registration/profile/save/delete walked; Google credentials configured, interactive OAuth pending |
+| Shared versioned context/reversible feedback | matching.py, authoritative events + bounded inference | Isolation/idempotency/reversal/reconnection tests passed; explicit conditions override inference |
+| Feed/search/filter/sort/pagination/details/save/history | routers/opportunities.py, StudentWorkspace | Connected; profile/saved reload/no-results walked, category rendering checked |
+| Real registry/fetch/robots/SSRF/dedup/freshness | safe_fetch.py, connectors.py, sources.py | All six enabled targets yielded real detail evidence; jobs.ge refetch unchanged; LinkedIn import-only |
+| Leases/retries/idempotency/scheduling | jobs.py, worker CLI, migration 006, opt-in Actions | Browser-independent pass completed; lease recovery/dedup tested; hosted schedule inactive |
+| Gemini SDK/global limits/cache/validation | ai.py, provisional prompt files | Real structured explanation and extraction succeeded; failed attempts retain budgets, AI drafts require review |
+| Independent prompt design | docs/prompts/runtime-handoff.txt | Handoff ready; no attached chat contacted; expert review explicitly pending |
+| Inbox/preferences/opt-in/outbox/unsubscribe | notifications.py, routers/email.py, settings | Local consent/selection/dedup tested; one real authorized SMTP test accepted; inbox delivery and product-user mail walk pending |
+| Curator publication/drafts/evidence/corrections/source/jobs | AdminWorkspace, CuratorForm, platform_admin.py | Connected protected operations; publication browser path passed; human review gate enforced |
+| Georgian responsive shared theme/states | shared ui.tsx, globals.css, local licensed font | 375px/desktop/light/dark/focus walked; state contrast sampled, hardcodes/theme refs clean |
+| Clean install/upgrade/readiness | schema.sql, migrations 005?006, scripts.migrate, health | Local target inspected/applied; production Neon inspected read-only; readiness verifies delivery guard column |
+| Architecture/setup/privacy/events/SLO | existing docs updated with dated corrections | Current notice replaces anonymous-only claims; historical research/gates retained without fabricated proof |
+| Per-file commits/secrets/push/PR | explicit-path incremental commits, ignored env | Each source/doc edit committed before next file; final history/secret review and PR preparation in progress |
+| Lab gate/20+ cases/calibration/phone/PostHog reconcile | docs/testing-handoff.md | Pending separate testing/team work; local smoke is not evidence of production course success |
 
-## External dependencies
+## Integration and operational boundaries
 
-No local `.env`/`.env.local` or relevant provider credentials were present at inspection. Requested development DATABASE_URL, Gemini key, exact PostHog ingestion key/region, Google OAuth client/callback, and sender credentials. No supplied database will be reset or used for destructive tests. SMTP sender transport is being prepared; receiving at Gmail and Google login remain separate operations.
+Supplied Google, Neon, exact EU PostHog, SMTP and Google OAuth settings are stored only in ignored local files. Tests use disposable loopback PostgreSQL; supplied Neon has not been migrated or used destructively. Gemini 2.5 rejected new-project generation; official free text pricing and successful actual generation supported configurable 3.5 Flash Lite on the owner's billing-disabled project. No paid fallback or billing activation.
 
-Source access and current provider/free scheduling documentation will be verified during implementation. Production URL could not be opened by the web tool at initial inspection; canonical production UI is not yet established. No deployment is authorized by the PR instruction.
+All enabled source connectors collected a real detail; BTU recaps remain review drafts rather than invented open events. Source status differentiates blocked/partial/unsupported/disabled. Shared data survives quota/provider failures. Six runtime roles are ordinary code plus two model roles, not a coding-agent swarm. No independent prompt reviewer or customer study was fabricated.
 
-## Design direction
+Expanded canonical UI is Next.js; the existing Railway root was observed serving supported Jinja legacy UI. Hosted API/UI deployment, additive hosted migration, actual OAuth consent walk and scheduled worker activation were not performed. Callback correction, exact setup/env names and course/testing obligations are in docs/testing-handoff.md.
 
-Current UI uses a narrow serif card prototype, English copy, isolated inline styles and no application navigation. Priorities: (1) connect navigation and real persisted state, (2) readable Georgian system typography and one semantic theme, (3) clear category/unknown/feedback states. Direction: quiet editorial student workspace, warm neutral surfaces, deep green primary actions, compact informational labels. Keep historical `02-design/prototype/` intact. Available redesign/design-code SKILL.md files reference supporting files/scripts that are absent locally; apply their accessible/token-driven rules and record unavailable gates honestly.
+## Design review and focused gates
+
+| Initial finding | Severity | Resolution |
+|---|---|---|
+| Prototype lacks connected navigation/private states | Major | Georgian workspace navigation, real API persistence and explicit loading/error/empty states |
+| English/serif prototype presentation | Major | Self-hosted licensed Georgian font, semantic shared light/dark theme |
+| Async detail modal loses trigger focus | Major | Explicit trigger restoration; browser Escape/focus check passed |
+| Weak input boundary / wrapping narrow card actions | Minor | Semantic contrasting input borders; wrapping action groups with unbroken labels |
+
+Hardcode lint: 7 files clean. Theme refs: 52 tokens resolved. State-aware rendered checks: 86 observations per light/dark sample passed. The kit sample-app accuracy suite was not treated as product verification; this is a focused implementation review, not an accessibility certification. No new research, production counts, human eval scores or teammate ownership invented.
