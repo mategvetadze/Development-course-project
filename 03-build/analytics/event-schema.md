@@ -51,6 +51,24 @@ Independently compare the north-star distinct student count against `card_set_co
 
 ---
 
+## Implementation measurement correction — 12 December 2026
+
+First successful session start queues `student_starts_card_set` once, separately from a browser open. Its properties are `set_id`, `anonymous_id`, `environment`, `is_internal`; the DB timestamp is authoritative. Clean `schema.sql` and migration 004 now agree. The six allowed names are `curator_publishes_card_set`, `student_opens_card_set`, `student_views_card`, `student_starts_card_set`, `student_decides_card`, `student_completes_card_set`. Decisions/completion queue events transactionally; duplicate requests do not queue duplicates.
+
+**Account identity rule:** session ownership protects private data independently of measurement. An account's first linked anonymous metric ID is reused on subsequent authenticated devices; APIs return `metric_anonymous_id` to align the browser. Historical anonymous rows are never renamed/backfilled, and existing completions are not re-emitted. Multiple anonymous IDs used before linking remain a historical limitation; they cannot be claimed as verified natural persons.
+
+| Expanded journey | Explicit measurement decision |
+|---|---|
+| Register/login, edit/reset/delete profile | Authenticated operational DB state only; no contact/profile text in PostHog |
+| Search/category/filter/details | No new PostHog event in this pilot; no fabricated view counters |
+| Save/unsave/dismiss/restore/open original/helpful/not helpful | Private `feedback_events`, idempotent UUID, action/reason, context version; excluded from five-card metric |
+| Inferred memory/reset | Bounded derived state from authoritative events; reset reverses signals and increments context version |
+| Inbox/read/email opt-in/pause/unsubscribe | Notification/preferences/outbox DB state; acceptance is not delivery |
+| Course/hackathon registration link | `open_original` feedback only; no submitted application or north-star completion |
+| Source/AI/worker/curator operations | Sanitized job/run/audit records; no private free text, contact details or provider tokens in analytics |
+
+Autocapture, session replay and automatic exception/request capture are disabled. Event properties remain allowlisted. Session and completion timing use database clocks, including resumed visits. The north star is unchanged: distinct qualifying students, production, non-internal, identical half-open DB/PostHog windows and optional set ID. Local smoke checks establish no production counts, mobile-data walk, dashboard access or retention. The gate below remains pending.
+
 ## Gate reconcile (Lab 7)
 
 **Production URL walked:** NOT VERIFIED — [Railway URL listed in README](https://development-course-project-production.up.railway.app/).
