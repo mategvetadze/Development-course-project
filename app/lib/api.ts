@@ -1,7 +1,16 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export function apiUrl(path: string) {
+  if (typeof window !== "undefined") return `/service${path}`;
   return `${API_URL.replace(/\/$/, "")}${path}`;
+}
+
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(apiUrl(path), { ...options, credentials: "include", cache: "no-store",
+    headers: { "Content-Type": "application/json", "X-Requested-With": "CareerCards", ...options.headers } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(apiError(data, "მოთხოვნა ვერ შესრულდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა."));
+  return data as T;
 }
 
 export { API_URL };
