@@ -16,12 +16,12 @@ const SKIP_REASONS = [
 ] as const;
 
 const REASON_LABELS: Record<(typeof SKIP_REASONS)[number], string> = {
-  not_my_field: "Not my field",
-  not_eligible: "I don't qualify",
-  hours: "Hours don't fit",
-  pay: "Pay",
-  not_interested: "Not interested",
-  other: "Other",
+  not_my_field: "ჩემი მიმართულება არ არის",
+  not_eligible: "მოთხოვნებს ვერ ვაკმაყოფილებ",
+  hours: "განრიგი არ მერგება",
+  pay: "ანაზღაურება",
+  not_interested: "არ მაინტერესებს",
+  other: "სხვა",
 };
 
 type Decision = "apply" | "skip";
@@ -99,6 +99,10 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
         const data = await res.json();
         if (!res.ok) throw new Error(apiError(data, "Could not load saved decisions."));
         if (cancelled) return;
+        if (data.metric_anonymous_id) {
+          anon.current = data.metric_anonymous_id;
+          try { localStorage.setItem("cc_anon", anon.current); } catch { /* Server identity remains authoritative. */ }
+        }
         setChoices(data.choices);
         setSummary(data.summary);
         analytics.current = data.analytics;
@@ -207,9 +211,10 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
 
   return (
     <section>
-      {restoring && !error && <p className="note" role="status">Loading saved decisions…</p>}
+      <div className="progress" aria-label={`შენახულია ${Object.keys(choices).length} გადაწყვეტილება ხუთიდან`}>{set.cards.map(card => <span key={card.id} data-done={!!choices[card.id]} />)}</div>
+      {restoring && !error && <p className="note" role="status">შენახული არჩევანი იტვირთება…</p>}
       {error && (
-        <p className="note" role="alert" style={{ color: "#b42318" }}>
+        <p className="note error" role="alert">
           {error}
         </p>
       )}
@@ -228,32 +233,32 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
             <p className="note">
               {card.position}/5 · {card.source} · {card.field}
             </p>
-            <h2 style={{ margin: "0.2rem 0 0.6rem", fontSize: "1.2rem" }}>{card.role}</h2>
-            <p style={{ marginTop: 0 }}>{card.company}</p>
+            <h2>{card.role}</h2>
+            <p>{card.company}</p>
             <div className="meta">
               <div>
-                <strong>Students OK</strong>
-                <div>{card.students_ok ? "Yes" : "No"}</div>
+                <strong>სტუდენტები</strong>
+                <div>{card.students_ok ? "დაშვებულია" : "არ დაიშვება"}</div>
               </div>
               <div>
-                <strong>Experience</strong>
+                <strong>გამოცდილება</strong>
                 <div>{card.experience}</div>
               </div>
               <div>
-                <strong>Hours</strong>
+                <strong>განრიგი</strong>
                 <div>{card.hours}</div>
               </div>
               <div>
-                <strong>Pay</strong>
-                <div>{card.pay?.trim() ? card.pay : "Pay: not stated"}</div>
+                <strong>ანაზღაურება</strong>
+                <div>{card.pay?.trim() ? card.pay : "წყაროში არ არის მითითებული"}</div>
               </div>
               <div>
-                <strong>Deadline</strong>
-                <div>{card.deadline || "Not stated"}</div>
+                <strong>ბოლო ვადა</strong>
+                <div>{card.deadline || "უცნობია"}</div>
               </div>
             </div>
             {choice ? (
-              <p className="note">{choice === "apply" ? "Applying ↗" : "Skipped"}</p>
+              <p className="note">{choice === "apply" ? "ორიგინალი გაიხსნა" : "გამოტოვებულია"}</p>
             ) : (
               <div className="actions">
                 <button
@@ -262,7 +267,7 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                   disabled={restoring || !!pending}
                   onClick={() => setSkipFor(card.id)}
                 >
-                  Skip
+                  გამოტოვება
                 </button>
                 <button
                   type="button"
@@ -270,14 +275,14 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                   disabled={restoring || !!pending}
                   onClick={() => decide(card.id, "apply")}
                 >
-                  {pending === card.id ? "Saving…" : "Apply"}
+                  {pending === card.id ? "ინახება…" : "ორიგინალის გახსნა"}
                 </button>
               </div>
             )}
             {skipFor === card.id && !choice && (
-              <div style={{ marginTop: "0.75rem" }}>
-                <p className="note">Why skip?</p>
-                <div className="actions" style={{ flexWrap: "wrap" }}>
+              <div className="section-seam">
+                <p className="note">რატომ ტოვებთ?</p>
+                <div className="actions">
                   {SKIP_REASONS.map((reason) => (
                     <button
                       key={reason}
@@ -298,9 +303,9 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
 
       {summary && (
         <section className="card">
-          <h2 style={{ marginTop: 0 }}>Your apply list</h2>
+          <h2>თქვენი არჩეული შესაძლებლობები</h2>
           {summary.length === 0 ? (
-            <p>You skipped all five.</p>
+            <p>ხუთივე ბარათი გამოტოვეთ. მიზეზები შენახულია. ახალი შესაძლებლობებისთვის რეკომენდაციებს გადახედეთ.</p>
           ) : (
             <ul>
               {summary.map((row) => (
@@ -308,7 +313,7 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                   <a href={row.source_url} target="_blank" rel="noreferrer">
                     {row.role}
                   </a>{" "}
-                  · deadline {row.deadline || "not stated"}
+                  · ბოლო ვადა {row.deadline || "უცნობია"}
                 </li>
               ))}
             </ul>

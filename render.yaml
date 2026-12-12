@@ -1,6 +1,6 @@
 # Existing architecture: FastAPI on Render, frontend on Vercel (app/), Neon DB.
-# No production migration runs automatically. The owner first applies schema.sql
-# on an empty database, or the numbered missing migrations on an existing one.
+# No production migration runs automatically. Inspect with scripts.migrate, then
+# apply missing migrations with an explicit verified --expect-database target.
 # Readiness fails until the schema is available; no historical metrics are invented.
 services:
   - type: web
@@ -26,6 +26,12 @@ services:
       - key: POSTHOG_HOST
         value: https://eu.i.posthog.com
       - key: CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEY
         sync: false
       - key: INTERNAL_ANONYMOUS_IDS
         value: ""

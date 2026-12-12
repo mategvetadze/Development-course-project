@@ -33,10 +33,11 @@ def initialize_posthog() -> Posthog | None:
         _client = Posthog(
             token,
             host=settings.posthog_host,
-            enable_exception_autocapture=True,
+            enable_exception_autocapture=False,
             disable_geoip=True,
             timeout=3,
             max_retries=0,
+            sync_mode=True,
         )
         atexit.register(_client.shutdown)
     return _client
@@ -56,8 +57,9 @@ def initialize_posthog_log_capture():
         return _log_provider
 
     from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
+    from opentelemetry._logs import SeverityNumber
 
     provider = LoggerProvider()
     exporter = OTLPLogExporter(
@@ -65,7 +67,20 @@ def initialize_posthog_log_capture():
         headers={"Authorization": f"Bearer {token}"},
     )
     provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
-    posthog_log_logger.addHandler(LoggingHandler(logger_provider=provider))
+    operational = provider.get_logger("careercards.operational")
+
+    class OperationalHandler(logging.Handler):
+        def emit(self, record):
+            # New OTel SDKs removed LoggingHandler. Export only known static
+            # product messages, never arbitrary formatted input or exceptions.
+            allowed = {"Analytics outbox worker started", "PostHog operational log export configured",
+                       "Student card set session created", "Student card decision stored"}
+            message = record.getMessage()
+            if message in allowed:
+                operational.emit(body=message, severity_number=SeverityNumber.INFO,
+                                 attributes={"component": str(getattr(record, "component", "application"))[:40]})
+
+    posthog_log_logger.addHandler(OperationalHandler())
     posthog_log_logger.setLevel(logging.INFO)
     _log_provider = provider
     posthog_log_logger.info(
@@ -103,6 +118,7 @@ def capture(distinct_id: str, event: str, properties: dict | None = None, *, tim
             uuid=event_id,
             options={"process_person_profile": False},
         )
+        client.flush()
         return bool(accepted)
     except Exception as error:
         # Do not log SDK exceptions: upstream messages may contain credentials.

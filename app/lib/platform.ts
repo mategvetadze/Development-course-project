@@ -1,0 +1,56 @@
+export type Category = "job" | "internship" | "course" | "hackathon";
+export const CATEGORY_LABELS: Record<Category, string> = {
+  job: "სამსახური", internship: "სტაჟირება", course: "კურსი", hackathon: "ჰაკათონი",
+};
+export const WORKPLACE_LABELS: Record<string, string> = {
+  remote: "დისტანციური", hybrid: "ჰიბრიდული", onsite: "ადგილზე", unknown: "ფორმატი უცნობია",
+};
+export interface Preferences {
+  study_field: string; skills: string[]; experience_years: number; student_status: "student" | "graduate" | "other";
+  cities: string[]; workplaces: ("remote" | "hybrid" | "onsite")[]; schedule: string; languages: string[];
+  salary_min_gel: number | null; preferred_employers: string[]; categories: Category[]; interests: string[];
+  hard_constraints: string[]; exploration: boolean; ai_personalization: boolean;
+}
+export interface NotificationPreferences {
+  inbox: boolean; email: boolean; cadence: "instant" | "daily" | "digest"; quiet_start: number; quiet_end: number;
+  threshold: number; max_per_day: number; paused: boolean;
+}
+export interface Account {
+  id: string; email: string; email_verified: boolean; google_connected: boolean; onboarding_complete: boolean;
+  context_version: number; preferences: Preferences; inferred: {dimension: string; value: string; weight: number; event_id: string; occurred_at: string}[];
+  notification_preferences: NotificationPreferences;
+}
+export interface OpportunityData {
+  schema_version: string; category: Category; title: string; organization: string | null; field: string | null;
+  city: string | null; workplace: string; schedule: string | null; languages: string[]; skills: string[];
+  experience: string | null; experience_years: number | null; student_eligibility: "eligible" | "ineligible" | "unknown";
+  eligibility_text: string | null; salary: string | null; salary_min_gel: number | null; fee: string | null;
+  is_free: boolean | null; prize: string | null; topic: string | null; prerequisites: string | null;
+  published_date: string | null; deadline: string | null; deadline_raw: string | null; deadline_precision: string;
+  start_date: string | null; event_end_date: string | null; description: string;
+  facts: Record<string, {value: string; evidence_id: string; quote: string}>; review_flags: string[];
+}
+export interface OpportunityItem {
+  id: string; url: string; status: string; authority: string; first_seen_at: string; last_seen_at: string; revision: number;
+  data: OpportunityData;
+  match: {score: number; components: Record<string, number>; reasons: string[]; caveats: string[]; eligibility: string; excluded: boolean};
+  state: {saved: boolean; dismissed: boolean; opened_at: string | null};
+  sources: {source_id: string; name: string; url: string; last_seen_at: string; source_status: string}[];
+}
+export interface Feed {
+  items: OpportunityItem[]; page: number; total: number; has_more: boolean; last_checked_at: string | null;
+  partial_sources: boolean; ai_deferred_until: string | null; candidate_pool_limited: boolean;
+}
+export interface ProductConfiguration {
+  google_login: boolean; google_scope: string; ai: boolean;
+  email: {transport: string; configured: boolean; missing: string[]; delivery_evidence: string};
+}
+export interface InboxItem {
+  id: string; opportunity_id: string; title: string; body: string; read_at: string | null; created_at: string;
+  url: string; opportunity_status: string; email_status: string | null;
+}
+export function formatDate(value: string | null) {
+  if (!value) return "უცნობია";
+  return new Intl.DateTimeFormat("ka-GE", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi"}).format(new Date(value.length === 10 ? `${value}T12:00:00+04:00` : value));
+}
+export const splitLabels = (value: string) => value.split(",").map(v => v.trim()).filter(Boolean);

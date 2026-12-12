@@ -1,6 +1,41 @@
 # Architecture — Prometheus / CareerCards
 
-## The diagram
+## Expanded implementation — 12 December 2026
+
+This section supersedes the historical Sprint 1 exclusions below by stakeholder request, not discovery evidence. FastAPI remains the only backend. The listed Railway root was inspected and serves Jinja; the expanded canonical UI is Next.js `/`, with `?view=cards` and `?src=friend` preserving the anonymous experiment. No production deployment was performed.
+
+```mermaid
+flowchart LR
+    UI[Georgian Next.js UI] -->|same-origin /service proxy, HttpOnly cookie| API[FastAPI]
+    API --> DB[(PostgreSQL)]
+    W[CLI worker / opt-in scheduled Actions] --> DB
+    W -->|bounded safe fetch, robots| S[Verified public sources]
+    W -->|budgets, provisional prompts| AI[Gemini free tier]
+    W -->|verified consent, SMTP TLS or Gmail send| E[Email provider]
+    UI -->|five-card allowlist /ingest| P[PostHog EU]
+    API -->|transactional analytics outbox| P
+```
+
+| Responsibility | Modules and authority |
+|---|---|
+| Accounts | `accounts.py`, `routers/account.py`: scrypt, hashed sessions, CSRF checks, rate limits, Google code+PKCE (`openid email`) |
+| Shared memory | `contracts.py`, `matching.py`: versioned per-user context, explicit preferences and authoritative feedback, bounded reversible inference, row locks/idempotency |
+| Collection | `safe_fetch.py`, `connectors.py`, `sources.py`: public-IP DNS pinning, redirects/size/time bounds, robots, exact identity/content hashes, verified employer linkage |
+| Publication | Conservative structured facts may publish with unknowns. Ambiguous/model drafts require audited revision-checked curator approval. Legacy adapter requires verified eligibility and an exact deadline |
+| Ranking | Deterministic hard filters/components, then optional opted-in top-candidate explanation; cache by user/context/opportunity revision. AI cannot change score or consent |
+| Durable work | `jobs.py`, `scripts/worker.py`: DB claims, leases/renew/recover, bounded retry, global scans, per-user recomputation, heartbeat |
+| Delivery | `notifications.py`, `routers/email.py`: independent inbox/email preferences, dedup, verified recipients, quiet hours/digests, current eligibility/expiry/consent checked before send |
+| Operations | `routers/platform_admin.py`: manual publication, source management, evidence inspection, correction/approval, retry, sender status/test, authorized text import |
+
+`opportunity.v1` separates job/internship/course/hackathon, tri-state eligibility, nullable dates/raw precision, salary/fee/prize and per-field evidence. Unsupported model facts abstain and are flagged. Failed/incomplete scans retain evidence; missing rows do not imply closure. LinkedIn supports supplied text/link import only.
+
+Six logical runtime roles share ordinary code; only extraction and optional explanation call Gemini. Global locks, durable daily request/token reservations, per-minute limits, bounded output/timeout and caching control cost. No paid fallback or arbitrary model database/email tool. Prompts remain provisional pending `docs/prompts/runtime-handoff.txt` in the separate design chat.
+
+API and worker share server-only `DATABASE_URL`, Google/SMTP credentials and `TOKEN_ENCRYPTION_KEY`; browser configuration contains only public API/PostHog settings. Exact names/callbacks are in `backend/.env.example` and `backend/README.md`. Inspect then apply additive migrations 005–006; never initialize a nonempty schema blindly.
+
+Local loop checks due work every five minutes; source default cadence is six hours. Prepared public-repository Actions runs six-hourly only after configuration and merge to the default branch, and is disabled by default. Schedules can be delayed/dropped; this is not a continuous uptime promise. Email acceptance is not delivery; ambiguous attempts become uncertain without automatic resend. Analytics outbox has its own delivery lifecycle. Actual verification and remaining gates: `docs/testing-handoff.md`.
+
+## Historical Sprint 1 diagram
 
 ```mermaid
 flowchart LR

@@ -21,9 +21,16 @@ def ready():
             conn.execute("select started_at from student_set_sessions limit 0")
             conn.execute("select ms_total, qualifies from card_set_completions limit 0")
             conn.execute("select next_attempt_at from analytics_outbox limit 0")
+            conn.execute("select context_version from users limit 0")
+            conn.execute("select content_hash,authority from opportunities limit 0")
+            conn.execute("select lease_until from jobs limit 0")
+            conn.execute("select provider_id,sending_started_at from email_outbox limit 0")
     except (RuntimeError, psycopg.Error):
         raise HTTPException(status_code=503, detail="Database or required migrations unavailable") from None
-    return {"ok": True, "database": "ready", "analytics_configured": bool(get_settings().posthog_key)}
+    with get_conn() as conn:
+        heartbeat = conn.execute("select last_success_at,next_scan_at from worker_heartbeats where id='scheduler'").fetchone()
+    return {"ok": True, "database": "ready", "analytics_configured": bool(get_settings().posthog_key),
+            "worker": heartbeat or {"last_success_at": None, "next_scan_at": None}}
 
 
 @router.get("/api/admin/analytics", dependencies=[Depends(require_admin)])

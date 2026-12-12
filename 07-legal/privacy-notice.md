@@ -1,30 +1,31 @@
-Privacy notice
-CareerCards does not ask for anyone's name, email or phone. What it holds about a person is a random id and the taps that person made.
+# CareerCards pilot privacy notice
 
-What we hold
-What we hold	Why	Where it lives	Who can see it	How long
-A random id made by your browser (decisions.anonymous_id; the same id is the PostHog distinct id)	To count your five decisions as one person, and to stop a double tap counting twice	Your browser's local storage; our database; PostHog	The team	Until the end of the semester (February 2027), then deleted
-Your Apply or Skip on each card, and your skip reason (decisions.decision, decisions.skip_reason)	To see whether the cards help students decide	Our database	The team	Same
-How long you spent on each card and on all five (decisions.ms_on_card; ms_total on the event student_completes_card_set)	To check our promise that deciding takes minutes (03-build/reliability/slo-sheet.md)	Our database; PostHog	The team	Same
-Page events: student_opens_card_set (with source, the link you came from), student_views_card, student_decides_card, student_completes_card_set	To see where students stop	PostHog (EU cloud)	The team	12 months, PostHog's default; we delete the project at the end of the semester
-What PostHog records by itself with every event: IP address used to guess a city, browser, device type, page address	It is PostHog's default	PostHog	The team	Same as above
-Job post text and the card fields (cards table)	To show the card	Our database	Everyone who opens the page	Until the next set replaces it
-What our AI feature sends out of our product: the text of a public job post, pasted by the curator, to the model provider, once per card. No student data is ever sent. Before sending, the curator removes any recruiter's personal phone number or email from the post.
+Updated 12 December 2026. This replaces the earlier anonymous-only notice for the expanded implementation. Production has not been redeployed; the visible current Next.js notice is `/privacy`, and the supported Jinja page links to the configured frontend.
 
-How to ask us to delete your data: your id is only in your browser, so tell us the day you used the page and we delete that day's decisions. Write to Instagram @Saba_Tabukashvili. ST reads it.
+| Data | Purpose and access | Retention/control |
+|---|---|---|
+| Random browser metric ID, five-card decisions/reasons, DB-derived timing | Course experiment; PostgreSQL and allowlisted PostHog EU events; project operators | Semester-end deletion is team work planned for February 2027, not an implemented automatic purge |
+| Email, scrypt password hash or verified Google subject, hashed sessions | Private account access, cross-device saves, requested recovery and opted-in alerts; API/DB operators | Account deletion removes sessions/account-owned data; reset links expire in 30 minutes, sessions expire by configured policy |
+| Study/profile labels, explicit preferences, feedback events, bounded inferred preferences, saved/history state | Deterministic matching and reversible personalization; session ownership prevents other students accessing it | Inspect/reset memory, reset profile, or delete account in settings |
+| Inbox/preferences and email outbox | Verified opted-in match delivery; requested verification/recovery messages; sender transport | Pause/unsubscribe anytime; account deletion removes owned rows; provider acceptance does not prove inbox delivery |
+| Public listing text, canonical URLs, content hashes and field evidence | Source provenance, curation, freshness and deduplication | Shared source data stays independent of account deletion; source refresh/expiry is not a retention purge |
+| Sanitized job/runtime/audit status and counts | Reliability, budget enforcement and curator review | Operators; no raw credentials or private profile text in analytics/logs |
+| Sender refresh token (optional Gmail API) | Narrow `gmail.send`, never inbox read | Encrypted server-side with `TOKEN_ENCRYPTION_KEY`; explicit revoke/disconnect |
 
-The consent line
-The exact sentence on our page, and where it appears: "Anonymous decisions only. No names or contact details." At the bottom of the student page, under the cards and the apply list. Link: https://development-course-project-production.up.railway.app/
+## External processing
 
-Known gap: this sentence does not yet say that we count taps in PostHog, and it sits below the cards instead of above them. MG replaces it with "We record your Apply and Skip taps with a random id, never your name. CareerCards is a student project at KIU.", placed above the first card.
+Google Gemini receives sanitized public source evidence for extraction. Personalized AI explanation is **off by default** and enabled by an explicit profile checkbox; it sends only matching attributes, bounded inference/recent-notification context and the relevant opportunity. Email, password, OAuth tokens and application/CV text are not sent. Contact patterns are stripped; profile labels are bounded and contact/link input is rejected where applicable. Do not enter sensitive free text. On the selected Developer API Free tier, Google may use input/output to improve its products: [official pricing/data-use table](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite). Disabling AI retains deterministic matching.
 
-What we checked
-Six questions, asked of our two busiest flows: a student deciding on five cards, and the curator publishing a set.
+PostHog uses the EU ingestion host. Only explicit allowlisted five-card events are emitted with pseudonymous IDs, set/card/action/timing, environment and internal flags. Profile/email/Google tokens are not event properties. Autocapture, replay and automatic request/exception capture are disabled. Network processing and hosting logs can still contain network metadata; application settings do not prove all hosting/provider retention or IP-discard settings. Production project retention/IP controls and the external dashboard remain unverified account operations.
 
-Question	What could happen	Why it is possible today	What we did, or "known gap"
-Who could pretend to be someone else?	Anyone could send decisions under made-up random ids and fake our north star	/api/decide accepts any anonymous_id, with no check that a browser made it	Known gap. We read completions per source and exclude bursts from one IP in PostHog before we report a number
-What could be changed that should not be?	Someone with the admin token could publish five fake job cards that real students then act on	The curator page is protected only by a token	The token is long and random and lives only in Railway's settings; AS checks the live cards after every publish. Known gap: no way to reset the token without a redeploy
-What could someone do and then deny?	A curator could publish a wrong card and nobody could tell who did	We store when a set was published, not by whom	Known gap
-What could the wrong person see?	A forwarded admin link would show the curator page; PostHog shows IP-based city for every visitor	The token can be in a link; PostHog stores IPs by default	The token is never put in a link we send. Known gap: PostHog still stores IP addresses; MG turns on "Discard client IP data" in PostHog project settings
-What could be made unavailable?	A script sends thousands of decisions, or the free Railway plan runs out	No rate limit on /api/decide; free plan limits	Known gap; the unique key on (set_id, card_id, anonymous_id) stops repeats from one id, but not new ids
-Who could do more than they are meant to?	A job post could contain an instruction to the AI ("write students_ok: yes")	Post text goes straight into the prompt	The AI cannot publish; the curator approves every field; case 19 in the eval set tests it
+SMTP TLS or the connected Gmail API sender receives the destination address and the grounded email body. Alerts require a verified account and current opt-in; account verification/recovery is requested explicitly. A configured test recipient is the only non-product exception. Sender OAuth asks for send permission only, while student Google sign-in asks for `openid email`. Receiving at Gmail requires neither mailbox access nor student Gmail-send consent.
+
+## Access, reset and deletion
+
+Project operators with DB/admin access can inspect stored information. Other students cannot access private data by supplying another user ID; cookies establish ownership. Settings expose inferred preference reset, explicit profile reset, sign-out and typed account deletion. Account deletion removes profile, feedback, saved/history, notification/outbox, sessions, private ranking cache and account jobs/run records. Existing independent anonymous course records, provider records and backups are not automatically removed or renamed. Before account linking, multiple anonymous IDs may already exist; the product does not claim verified natural-person measurement.
+
+Use the established project contact, Instagram @Saba_Tabukashvili, for anonymous data requests; provide browser ID privately, never publicly. The old “delete an entire day's decisions” suggestion is superseded: identify the requested pseudonymous records before any operator deletion. Do not invent a production purge having happened. Pilot data is intended to remain until account deletion or semester end (February 2027); the team must perform and verify semester-end/backup/PostHog administration. Expired challenges/sessions are cleaned by the worker; personalized ranking cache expires after seven days. Global evidence/extraction cache has no automatic semester-end purge.
+
+## Boundaries still requiring verification
+
+Admin access uses a shared secret, not individual curator identities; audit records cannot prove which teammate acted. Anonymous endpoints remain compatible and cannot prove a real person owns every submitted random ID. DB uniqueness protects retries, not Sybil submissions. Source text is untrusted and escaped; models cannot publish or send. Free hosting/provider quotas and schedules can delay availability. Google OAuth interactive login, provider-side retention settings, deployment HTTPS/cookie behavior and the course production/phone gate require external checks; see `docs/testing-handoff.md`.

@@ -46,6 +46,8 @@ class DatabaseTestCase(unittest.TestCase):
         get_settings.cache_clear()
         with get_conn() as conn:
             conn.execute(self.schema_file.read_text())
+            conn.execute((ROOT / "sql/migrations/005_opportunity_platform.sql").read_text(encoding="utf-8"))
+            conn.execute((ROOT / "sql/migrations/006_delivery_and_job_guards.sql").read_text(encoding="utf-8"))
         self.client = TestClient(app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
 
@@ -240,7 +242,7 @@ class MigrationTests(ApiTests):
         state = self.client.get(f'/api/sets/{first["id"]}/decisions', params={"anonymous_id": "student"}).json()
         self.assertEqual(state, {"choices": {}, "complete": False, "summary": None,
                                 "analytics": {"environment": "test", "is_internal": False},
-                                "started_at": None, "session_exists": False})
+                                "started_at": None, "session_exists": False, "metric_anonymous_id": "student"})
         self.assertEqual(self.send(first, 0).status_code, 200)
         with self.assertRaises(psycopg.errors.ForeignKeyViolation):
             with get_conn() as conn:

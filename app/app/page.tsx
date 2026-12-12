@@ -1,4 +1,4 @@
-import { StudentCardSet } from "@/components/StudentCardSet";
+import { StudentWorkspace } from "@/components/StudentWorkspace";
 import { getLatestPublishedSet } from "@/lib/cards";
 
 export const dynamic = "force-dynamic";
@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ src?: string | string[] }>;
+  searchParams: Promise<{ src?: string | string[]; view?: string }>;
 }) {
   const query = await searchParams;
   const source = typeof query.src === "string" ? query.src : "other";
@@ -15,34 +15,12 @@ export default async function HomePage({
 
   try {
     set = await getLatestPublishedSet();
-  } catch (e) {
-    error = "Could not load opportunities. Please refresh and try again.";
+  } catch {
+    error = "კვირის ბარათები ვერ ჩაიტვირთა. განაახლეთ გვერდი და სცადეთ ხელახლა.";
   }
 
-  return (
-    <main>
-      <p className="note">CareerCards · student view</p>
-      <h1>Five openings. One decision each.</h1>
-      <p>
-        Read who can apply, experience, hours, pay and deadline. Tap Apply or Skip —
-        you should not need to open the original post just to see if you qualify.
-      </p>
-      {error ? (
-        <div className="card">
-          <p className="error" role="alert">{error}</p>
-        </div>
-      ) : !set ? (
-        <div className="card">
-          <p>No published set yet.</p>
-          <p className="note">Curator: publish five cards from the admin page first.</p>
-        </div>
-      ) : (
-        <StudentCardSet key={set.id} set={set} source={source} />
-      )}
-      <p className="note">
-        CareerCards is a student project. We record anonymous decisions and completion times.
-        With analytics enabled, we also count visits and card views. We do not ask for names or contact details.
-      </p>
-    </main>
-  );
+  const view = query.view;
+  const initialView = view === "cards" || view === "saved" || view === "notifications" || view === "settings" || view === "history"
+    ? view : query.src ? "cards" : "feed";
+  return <StudentWorkspace cardSet={set} cardError={error} source={source} initialView={initialView} />;
 }

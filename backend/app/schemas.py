@@ -23,7 +23,7 @@ class CardIn(BaseModel):
     field: str
     source: str
     source_url: str
-    students_ok: bool = True
+    students_ok: bool
     experience: str
     hours: str
     pay: str = ""
@@ -111,6 +111,7 @@ class DecisionState(BaseModel):
     analytics: dict
     started_at: datetime | None = None
     session_exists: bool = False
+    metric_anonymous_id: str | None = None
 
 
 class SessionRequest(BaseModel):
@@ -120,3 +121,4 @@ class SessionRequest(BaseModel):
 class SessionResponse(BaseModel):
     started_at: datetime | None
     analytics: dict
+    metric_anonymous_id: str | None = None

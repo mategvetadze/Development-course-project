@@ -18,6 +18,7 @@ const nextConfig = {
       { source: "/ingest/static/:path*", destination: `https://${region}-assets.i.posthog.com/static/:path*` },
       { source: "/ingest/array/:path*", destination: `https://${region}-assets.i.posthog.com/array/:path*` },
       { source: "/ingest/:path*", destination: `https://${region}.i.posthog.com/:path*` },
+      { source: "/service/:path*", destination: `${(process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "")}/:path*` },
     ];
   },
   async headers() {

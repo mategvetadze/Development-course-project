@@ -15,6 +15,16 @@
 | Pitch deck | coming Week 13 |
 | One-pager | coming Week 15 |
 
+## Expanded student application ? 12 December 2026
+
+Implemented on `codex/careercards-student-product`: Georgian responsive Next.js workspace, accounts/preferences, ranked source-backed feed, saved/history, reversible feedback, inbox/email, curator provenance review, safe connectors and durable worker. Stakeholder scope expansion is recorded in DECISIONS.md; this is not new research validation.
+
+Canonical expanded UI: Next.js `/`; anonymous weekly journey: `/?view=cards` (shared `?src=friend` links still work); curator: `/admin`; data notice: `/privacy`. The listed Railway URL was observed serving the supported **Jinja legacy UI**, not this new Next.js workspace. No production deployment or migration was made during implementation.
+
+From `backend/` use the configured Python environment: `python -m scripts.migrate` (inspection), then `python -m scripts.migrate --apply --expect-database YOUR_VERIFIED_DATABASE_NAME`; run `python -m uvicorn app.main:app --reload --port 8000 --no-access-log`. In another terminal run `python -m scripts.worker --loop`. From `app/` run `npm ci` then `npm run dev`. Do not overwrite existing ignored env files. Full Windows commands, alternate local ports, variable names, SMTP/Google setup and worker limits are in [backend setup](backend/README.md) and [frontend setup](app/README.md).
+
+Observed implementation checks and remaining work are in [testing handoff](docs/testing-handoff.md). The separate runtime prompt-design handoff is [ready to paste](docs/prompts/runtime-handoff.txt); expert review remains pending. Prepared six-hour GitHub worker scheduling is opt-in and inactive; no continuous uptime is claimed. Local tests, real public-source fetches, Gemini calls and accepted SMTP test do **not** pass the production course gate below.
+
 ## Current Lab 7 gate
 
 **Not yet verified.** The repo contains a Next.js UI in `app/` (AP frontend), a FastAPI service in `backend/` (MG backend), Neon PostgreSQL schema/migrations, and PostHog instrumentation. A source file or local test is **not** a passed production rung.
