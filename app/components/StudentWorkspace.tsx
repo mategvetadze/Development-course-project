@@ -27,6 +27,7 @@ export function StudentWorkspace({cardSet, cardError, source, initialView}: {car
   const [selected, setSelected] = useState<OpportunityItem | null>(null), [dismiss, setDismiss] = useState<OpportunityItem | null>(null);
   const [pending, setPending] = useState<string | null>(null), [inbox, setInbox] = useState<InboxItem[]>([]), [inboxMore, setInboxMore] = useState(false), [inboxPage, setInboxPage] = useState(1);
   const generation = useRef(0), inFlight = useRef(false), events = useRef<Record<string, string>>({});
+  const detailTrigger = useRef<HTMLElement | null>(null);
   const [challenge, setChallenge] = useState<{action: string; token: string} | null>(null), [newPassword, setNewPassword] = useState("");
 
   useEffect(() => {
@@ -96,6 +97,7 @@ export function StudentWorkspace({cardSet, cardError, source, initialView}: {car
     finally {inFlight.current = false;setPending(null);}
   }
   async function openDetail(item: OpportunityItem) {
+    detailTrigger.current = document.activeElement as HTMLElement | null;
     setError("");setPending(item.id);
     try {setSelected(await request<OpportunityItem>(`/api/opportunities/${item.id}`));}
     catch (e) {setError(e instanceof Error ? e.message : "დეტალები მიუწვდომელია");} finally {setPending(null);}
@@ -152,7 +154,7 @@ export function StudentWorkspace({cardSet, cardError, source, initialView}: {car
         <p className="privacy-line">CareerCards სტუდენტური პროექტია. პროფილი და შენახულები თქვენს ანგარიშს ეკუთვნის. AI გამოიყენება მითითებული პირობებით; ხუთბარათიანი ანონიმური მეტრიკა ცალკე ითვლება. <Link href="/privacy">მონაცემები და კონფიდენციალურობა</Link> · <Link href="/admin">კურატორის სივრცე</Link></p>
       </div>
     </div></main>
-    <Modal open={!!selected} title={selected?.data.title || "შესაძლებლობა"} onClose={() => setSelected(null)}>{selected && <>
+    <Modal open={!!selected} title={selected?.data.title || "შესაძლებლობა"} returnFocusRef={detailTrigger} onClose={() => setSelected(null)}>{selected && <>
       {error && <Notice error>{error}</Notice>}{message && <Notice>{message}</Notice>}
       <p>{selected.data.organization || "ორგანიზაცია უცნობია"} · {CATEGORY_LABELS[selected.data.category]}</p>
       {selected.status === "expired" && <Notice>ამ შესაძლებლობის ვადა დასრულებულია.</Notice>}
@@ -168,7 +170,7 @@ export function StudentWorkspace({cardSet, cardError, source, initialView}: {car
     <Modal open={!!dismiss} title="რატომ არ შეგეფერებათ?" onClose={() => setDismiss(null)}>{error && <Notice error>{error}</Notice>}<p>მიზეზი შემდეგი რეკომენდაციების გაუმჯობესებაში დაგვეხმარება.</p><div className="stack">{Object.entries({not_my_field:"სხვა მიმართულება მაინტერესებს",not_eligible:"მოთხოვნებს ვერ ვაკმაყოფილებ",hours:"განრიგი არ მერგება",pay:"ანაზღაურება არ მერგება",not_interested:"არ მაინტერესებს",other:"სხვა მიზეზი"}).map(([reason,label]) => <Button key={reason} busy={pending === dismiss?.id} onClick={() => {if (dismiss) void feedback(dismiss, "dismiss", reason);}}>{label}</Button>)}</div></Modal>
     <Modal open={!!challenge} title={challenge?.action === "reset_password" ? "ახალი პაროლი" : "ელფოსტის დადასტურება"} onClose={() => setChallenge(null)}><form className="stack" onSubmit={async event => {
       event.preventDefault();if (!challenge) return;setLoading(true);setError("");
-      try {await request(`/api/account/${challenge.action === "reset_password" ? "reset-password" : "verify-email"}`, {method:"POST",body:JSON.stringify({token:challenge.token,...(challenge.action === "reset_password" ? {password:newPassword} : {})})});setChallenge(null);setMessage("მოქმედება წარმატებით დასრულდა. შეგიძლიათ ანგარიშში შესვლა.");navigate("settings");} catch(e){setError(e instanceof Error?e.message:"მოქმედება ვერ შესრულდა");}finally{setLoading(false);}
+      try {await request(`/api/account/${challenge.action === "reset_password" ? "reset-password" : "verify-email"}`, {method:"POST",body:JSON.stringify({token:challenge.token,...(challenge.action === "reset_password" ? {password:newPassword} : {})})});setChallenge(null);navigate("settings");setMessage("მოქმედება წარმატებით დასრულდა. შეგიძლიათ ანგარიშში შესვლა.");} catch(e){setError(e instanceof Error?e.message:"მოქმედება ვერ შესრულდა");}finally{setLoading(false);}
     }}>{challenge?.action === "reset_password" && <Field label="ახალი პაროლი, მინიმუმ 10 სიმბოლო"><input type="password" minLength={10} maxLength={128} autoComplete="new-password" required value={newPassword} onChange={event=>setNewPassword(event.target.value)} /></Field>}<Button type="submit" variant="primary" busy={loading}>{challenge?.action === "reset_password" ? "პაროლის შეცვლა" : "ელფოსტის დადასტურება"}</Button>{error && <Notice error>{error}</Notice>}</form></Modal>
   </>;
 }
