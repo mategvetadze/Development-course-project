@@ -38,10 +38,11 @@ def content_hash(listing):
 
 def ingest(conn, source, listing: Listing):
     url = public_url(listing.url, source["allowed_hosts"])
+    canonical = public_url(listing.canonical_url) if listing.canonical_url else url
     digest = content_hash(listing)
     # Only exact canonical URLs merge automatically. Similar titles/locations
     # require curator review; distinct branches are never collapsed by title.
-    existing = conn.execute("select * from opportunities where canonical_url=%s for update", (url,)).fetchone()
+    existing = conn.execute("select * from opportunities where canonical_url=%s for update", (canonical,)).fetchone()
     now_date = datetime.now(timezone.utc).astimezone(__import__('zoneinfo').ZoneInfo("Asia/Tbilisi")).date()
     expired = listing.data.deadline is not None and listing.data.deadline < now_date
     authority = "structured_source" if listing.structured else "review"
@@ -51,8 +52,10 @@ def ingest(conn, source, listing: Listing):
     status = "expired" if expired else "published" if can_publish else "review"
     data = listing.data.model_dump(mode="json")
     changed = not existing or existing["content_hash"] != digest
+    prefer_existing = bool(existing and source["connector"] in ("jobs", "hr") and conn.execute("""select 1 from opportunity_evidence e
+        join sources s on s.id=e.source_id where e.opportunity_id=%s and s.connector in ('bog','tbc') limit 1""", (existing["id"],)).fetchone())
     if existing:
-        if changed:
+        if changed and not prefer_existing:
             # A changed reviewed listing returns to review; curator corrections
             # are never silently replaced by a later scrape.
             if existing["authority"] == "curator":
@@ -65,7 +68,7 @@ def ingest(conn, source, listing: Listing):
         opportunity_id = existing["id"]
     else:
         opportunity_id = conn.execute("""insert into opportunities(canonical_url,category,data,content_hash,status,authority,deadline,published_date)
-            values (%s,%s,%s,%s,%s,%s,%s,%s) returning id""", (url, listing.data.category, Jsonb(data), digest, status, authority,
+            values (%s,%s,%s,%s,%s,%s,%s,%s) returning id""", (canonical, listing.data.category, Jsonb(data), digest, status, authority,
             listing.data.deadline, listing.data.published_date)).fetchone()["id"]
     # Minimal sanitized evidence projection; contact fields never enter AI input.
     evidence_text = json.dumps({"source_fields": {key: fact.value for key, fact in listing.data.facts.items()}, "description": clean_text(listing.text)}, ensure_ascii=False)[:20000]
@@ -74,7 +77,7 @@ def ingest(conn, source, listing: Listing):
         opportunity_id=excluded.opportunity_id,url=excluded.url,content_hash=excluded.content_hash,text=excluded.text,
         parsing_version=excluded.parsing_version,fetched_at=clock_timestamp(),last_seen_at=clock_timestamp() returning id""",
         (opportunity_id, source["id"], listing.external_id, url, digest, evidence_text, PARSING_VERSION)).fetchone()
-    if changed and status == "review" and authority != "curator":
+    if changed and not prefer_existing and status == "review" and authority != "curator":
         conn.execute("insert into jobs(kind,dedupe_key,payload) values ('extract',%s,%s) on conflict do nothing",
             (f"extract:{opportunity_id}:{digest}", Jsonb({"opportunity_id": str(opportunity_id), "evidence_id": str(evidence["id"]), "content_hash": digest})))
     return opportunity_id, changed
