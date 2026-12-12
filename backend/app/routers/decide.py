@@ -35,6 +35,7 @@ def decision_state(conn, set_id: UUID, anonymous_id: str) -> DecisionState:
         summary=[AppliedSummary(**row) for row in rows if row["decision"] == "apply"] if complete else None,
         analytics=context, started_at=session["started_at"] if session else None,
         session_exists=session is not None,
+        metric_anonymous_id=anonymous_id,
     )
 
 
@@ -80,7 +81,7 @@ def start_set(set_id: UUID, body: StudentSession):
                 "Student card set session created",
                 extra={"component": "student_journey"},
             )
-        return SessionResponse(started_at=session["started_at"], analytics={
+        return SessionResponse(started_at=session["started_at"], metric_anonymous_id=body.anonymous_id, analytics={
             "environment": session["environment"], "is_internal": session["is_internal"]})
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
