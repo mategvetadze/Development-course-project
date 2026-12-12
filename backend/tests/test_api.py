@@ -241,7 +241,7 @@ class MigrationTests(ApiTests):
         state = self.client.get(f'/api/sets/{first["id"]}/decisions', params={"anonymous_id": "student"}).json()
         self.assertEqual(state, {"choices": {}, "complete": False, "summary": None,
                                 "analytics": {"environment": "test", "is_internal": False},
-                                "started_at": None, "session_exists": False})
+                                "started_at": None, "session_exists": False, "metric_anonymous_id": "student"})
         self.assertEqual(self.send(first, 0).status_code, 200)
         with self.assertRaises(psycopg.errors.ForeignKeyViolation):
             with get_conn() as conn:
