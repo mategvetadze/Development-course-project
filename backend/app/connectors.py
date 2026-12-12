@@ -192,7 +192,21 @@ def bank_public_pages(source, limit):
     listings = []
     for url in links[offset:offset + limit]:
         detail = permitted_fetch(url, hosts)
-        listing = structured_listing(detail.url, detail.text)
+        try:
+            listing = structured_listing(detail.url, detail.text)
+        except FetchError:
+            if kind != "tbc":
+                raise
+            parsed = BeautifulSoup(detail.text, "html.parser")
+            title = parsed.select_one("h1.job-title[itemprop=title]")
+            sections = parsed.select("section.job-section")
+            if not title or not sections:
+                raise FetchError("smartrecruiters_detail_parser_changed")
+            content = clean_text(" ".join(section.get_text(" ", strip=True) for section in sections))
+            name = title.get_text(" ", strip=True)
+            data = Opportunity(category=category_from_title(name), title=name[:300], organization="თიბისი",
+                description=content[:12000], review_flags=["deadline_unknown", "eligibility_unknown"])
+            listing = Listing(urlsplit(detail.url).path.split("/")[-1], detail.url, content[:20000], grounded(data, "smartrecruiters.html"))
         listing.structured = True
         # Verified ATS page organization supersedes a job-board display label.
         listings.append(listing)
