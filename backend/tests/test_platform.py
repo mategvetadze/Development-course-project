@@ -89,6 +89,15 @@ class PlatformSmoke(base.DatabaseTestCase):
         self.addCleanup(stranger.close)
         self.register(stranger, "stranger@example.test")
         self.assertEqual(stranger.get("/api/me/notifications").json()["items"], [])
+        # Email remains independently usable with inbox disabled; selection alone
+        # never sends a message, and verification is still required for queuing.
+        self.fixture()
+        with base.get_conn() as conn:
+            conn.execute("update users set email_verified=true,notification_preferences='{\"threshold\":0,\"inbox\":false,\"email\":true}' where id=%s", (user["id"],))
+        self.assertEqual(select_matches(user["id"])["selected"], 1)
+        self.assertEqual(self.client.get("/api/me/notifications").json()["items"], [])
+        with base.get_conn() as conn:
+            self.assertEqual(conn.execute("select count(*) as n from email_outbox where purpose='match'").fetchone()["n"], 1)
 
     def test_canonical_unknowns_categories_and_public_url_guards(self):
         partial = Opportunity(category="internship", title="Junior role", deadline_raw="15 January", deadline_precision="month_day")
