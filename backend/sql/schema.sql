@@ -75,7 +75,7 @@ create table analytics_outbox (
   id uuid primary key default gen_random_uuid(),
   distinct_id text not null,
   event text not null check (event in
-    ('curator_publishes_card_set','student_decides_card','student_completes_card_set')),
+    ('curator_publishes_card_set','student_starts_card_set','student_decides_card','student_completes_card_set')),
   properties jsonb not null,
   occurred_at timestamptz not null default clock_timestamp(),
   delivered_at timestamptz,
