@@ -64,12 +64,13 @@ export function StudentWorkspace({cardSet, cardError, source, initialView}: {car
     } catch (e) {if (current === generation.current) setError(e instanceof Error ? e.message : "სია ვერ ჩაიტვირთა");}
     finally {if (current === generation.current) setLoading(false);}
   }, [category, city, explore, group, search, sort, view, workplace]);
+  const invalidateFeed = useCallback(() => {generation.current++;}, []);
 
   useEffect(() => {
     if (checkingAccount || !["feed", "saved", "history"].includes(view) || ((view === "saved" || view === "history") && !account)) return;
     void loadFeed();
-    return () => {generation.current++;};
-  }, [view, account, checkingAccount, loadFeed, revision]);
+    return invalidateFeed;
+  }, [view, account, checkingAccount, invalidateFeed, loadFeed, revision]);
 
   const loadInbox = useCallback(async (page = 1) => {
     setLoading(true); setError("");
