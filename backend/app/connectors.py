@@ -1,6 +1,6 @@
 """Actual public source parsers; no model is needed to collect grounded evidence."""
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 import html
 import json
 import re
@@ -156,6 +156,69 @@ def wordpress_post(payload, category, provider):
     return Listing(str(payload["id"]), payload["link"], content[:20000], grounded(data, "wp.post"))
 
 
+def bank_collect(source, limit):
+    """Official career-page APIs, verified via the employers' own outbound links."""
+    kind, hosts = source["connector"], source["allowed_hosts"]
+    cursor = source.get("cursor") or {}
+    listings = []
+    if kind == "tbc":
+        offset = cursor.get("offset", 0)
+        response = permitted_fetch(f"https://api.smartrecruiters.com/v1/companies/TBCBANK/postings?limit={limit}&offset={offset}", hosts)
+        try:
+            payload = json.loads(response.text)
+            posts = payload["content"]
+        except (ValueError, KeyError, TypeError):
+            raise FetchError("tbc_api_schema_changed") from None
+        for post in posts:
+            detail_url = f"https://api.smartrecruiters.com/v1/companies/TBCBANK/postings/{post['id']}"
+            detail = json.loads(permitted_fetch(detail_url, hosts).text)
+            sections = detail.get("jobAd", {}).get("sections", {})
+            content = clean_text(" ".join(str(section.get("text", "")) for section in sections.values() if isinstance(section, dict)))
+            if len(content) < 30:
+                raise FetchError("tbc_empty_detail")
+            location = detail.get("location") or {}
+            title = detail["name"]
+            # SmartRecruiters does not guarantee a closing date. Do not guess it.
+            data = Opportunity(category=category_from_title(title), title=title[:300], organization="თიბისი",
+                city=location.get("city"), workplace="remote" if location.get("remote") else "hybrid" if location.get("hybrid") else "unknown",
+                field=(detail.get("function") or {}).get("label"), schedule=(detail.get("typeOfEmployment") or {}).get("label"),
+                published_date=full_date(detail.get("releasedDate")), description=content[:12000], review_flags=["deadline_unknown", "eligibility_unknown"])
+            url = public_url(detail.get("postingUrl") or f"https://jobs.smartrecruiters.com/TBCBANK/{post['id']}", hosts)
+            listings.append(Listing(str(post["id"]), url, content[:20000], grounded(data, "smartrecruiters.posting"), structured=True))
+        total = int(payload.get("totalFound", 0))
+        continuation = {"offset": offset + len(posts) if offset + len(posts) < total else 0}
+    else:
+        page = cursor.get("page", 1)
+        response = permitted_fetch(f"https://bankofgeorgia.ge/api/bog-r/retail/hr-jobs/get-jobs?category=&city=&search=&pageSize={limit}&currentPage={page}", hosts)
+        try:
+            payload = json.loads(response.text)["data"]
+            posts = payload["jobs"]
+        except (ValueError, KeyError, TypeError):
+            raise FetchError("bog_api_schema_changed") from None
+        for post in posts:
+            url = public_url(post["hostedUrl"], hosts)
+            detail = permitted_fetch(url, hosts)
+            soup = BeautifulSoup(detail.text, "html.parser")
+            # HireHive's actual job detail must load before using its API facts.
+            body = soup.select_one(".job-description") or soup.select_one("main") or soup
+            if post["title"].casefold() not in soup.get_text(" ", strip=True).casefold():
+                raise FetchError("bog_detail_title_mismatch")
+            content = clean_text(post.get("description", {}).get("html", ""))
+            if len(content) < 30:
+                raise FetchError("bog_empty_detail")
+            data = Opportunity(category=category_from_title(post["title"]), title=post["title"][:300], organization="საქართველოს ბანკი",
+                city=post.get("location"), field=post.get("category"), schedule=(post.get("type") or {}).get("name"),
+                experience=None if (post.get("experience") or {}).get("type") == "NA" else (post.get("experience") or {}).get("name"),
+                published_date=datetime.fromtimestamp(post["publishedDate"], timezone.utc).date() if post.get("publishedDate") else None,
+                description=content[:12000], review_flags=["deadline_unknown", "eligibility_unknown"])
+            listings.append(Listing(str(post["id"]), url, content[:20000], grounded(data, "bog.hr-jobs"), structured=True))
+        total = int(payload.get("totalCount", 0))
+        continuation = {"page": page + 1 if page * limit < total else 1}
+    if not listings:
+        raise FetchError(f"{kind}_empty_api_page")
+    return listings, continuation, response, True
+
+
 def collect(source, limit=10):
     """Return bounded listings plus durable continuation. Never pretend an empty parse succeeded."""
     hosts = source["allowed_hosts"]
@@ -163,6 +226,8 @@ def collect(source, limit=10):
     cursor = source.get("cursor") or {}
     if kind == "manual":
         raise FetchError("authorized_import_only", 86400)
+    if kind in ("tbc", "bog"):
+        return bank_collect(source, limit)
     url = source["url"]
     if kind == "wordpress":
         parsed = urlsplit(url)
