@@ -95,7 +95,7 @@ def select_matches(user_id):
         if not user:
             return {"selected": 0, "status": "account_deleted"}
         prefs = NotificationPreferences(**user["notification_preferences"])
-        if prefs.paused or not prefs.inbox:
+        if prefs.paused or not (prefs.inbox or prefs.email):
             return {"selected": 0, "status": "paused"}
         snapshot = context(conn, user_id)
         used = conn.execute("select count(*) as n from notifications where user_id=%s and (created_at at time zone 'Asia/Tbilisi')::date=(clock_timestamp() at time zone 'Asia/Tbilisi')::date", (user_id,)).fetchone()["n"]
