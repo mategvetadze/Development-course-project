@@ -37,6 +37,7 @@ def initialize_posthog() -> Posthog | None:
             disable_geoip=True,
             timeout=3,
             max_retries=0,
+            sync_mode=True,
         )
         atexit.register(_client.shutdown)
     return _client
@@ -117,6 +118,7 @@ def capture(distinct_id: str, event: str, properties: dict | None = None, *, tim
             uuid=event_id,
             options={"process_person_profile": False},
         )
+        client.flush()
         return bool(accepted)
     except Exception as error:
         # Do not log SDK exceptions: upstream messages may contain credentials.
