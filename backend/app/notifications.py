@@ -3,6 +3,7 @@ import base64
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 import hashlib
+import hmac
 import json
 import secrets
 import smtplib
@@ -203,7 +204,7 @@ def deliver_email(outbox_id):
                     sent = conn.execute("select count(distinct provider_id) as n from email_outbox where user_id=%s and purpose='match' and accepted_at >= clock_timestamp()-interval '24 hours'", (user["id"],)).fetchone()["n"]
                     if sent >= (prefs.max_per_day if prefs.cadence == "instant" else 1):
                         raise EmailDeferred("user_frequency_limit", 3600)
-                    batch = conn.execute("""select e.id,n.opportunity_id,n.title,n.body,o.* from email_outbox e
+                    batch = conn.execute("""select e.id as outbox_id,n.opportunity_id,n.title,n.body,o.* from email_outbox e
                         join notifications n on n.id=e.notification_id join opportunities o on o.id=n.opportunity_id
                         where e.user_id=%s and e.purpose='match' and e.state='pending' and e.next_attempt_at<=clock_timestamp()
                         order by e.created_at limit %s""", (user["id"], prefs.max_per_day)).fetchall()
@@ -213,13 +214,13 @@ def deliver_email(outbox_id):
                         score = rank(Opportunity(**item["data"]), snapshot)
                         dismissed = conn.execute("select dismissed from user_opportunities where user_id=%s and opportunity_id=%s", (user["id"], item["opportunity_id"])).fetchone()
                         if item["status"] != "published" or (item["deadline"] and item["deadline"] < datetime.now(TBILISI).date()) or score["excluded"] or score["eligibility"] != "eligible" or score["score"] < prefs.threshold or (dismissed and dismissed["dismissed"]):
-                            conn.execute("update email_outbox set state='cancelled' where id=%s", (item["id"],))
+                            conn.execute("update email_outbox set state='cancelled' where id=%s", (item["outbox_id"],))
                         else:
                             valid.append(item)
                     if not valid:
                         return {"status": "cancelled"}
-                    ids = [item["id"] for item in valid]
-                    unsubscribe = secrets.token_urlsafe(40)
+                    ids = [item["outbox_id"] for item in valid]
+                    unsubscribe = hmac.new(settings.token_encryption_key.encode(), str(user["id"]).encode(), hashlib.sha256).hexdigest()
                     conn.execute("update users set unsubscribe_hash=%s where id=%s", (digest(unsubscribe), user["id"]))
                     unsubscribe_url = settings.public_api_url.rstrip("/") + "/api/notifications/unsubscribe?" + urlencode({"token": unsubscribe})
                     lines = ["CareerCards: ახალი შესაბამისი შესაძლებლობები", ""]
