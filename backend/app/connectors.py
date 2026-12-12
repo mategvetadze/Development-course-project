@@ -48,6 +48,17 @@ class Listing:
     text: str
     data: Opportunity
     structured: bool = False
+    canonical_url: str | None = None
+
+
+def verified_application_url(urls):
+    for url in urls:
+        host = urlsplit(url).hostname
+        if host == "jsc-bank-of-georgia.hirehive.com" and len(urlsplit(url).path) > 5:
+            return public_url(url)
+        if host == "jobs.smartrecruiters.com" and re.search(r"/TBCBANK/\d+", urlsplit(url).path):
+            return public_url(url)
+    return None
 
 
 def grounded(data, evidence_id="page"):
@@ -76,7 +87,8 @@ def jobs_detail(url, text):
                        deadline_raw=deadline_raw, deadline=full_date(deadline_raw), deadline_precision="day" if full_date(deadline_raw) else "month_day" if deadline_raw and re.search(r"\d", deadline_raw) else "unknown",
                        review_flags=["eligibility_unknown", "deadline_requires_year"] if not full_date(deadline_raw) else ["eligibility_unknown"])
     # jobs.ge omits the year in visible dates. Never derive it from today's date.
-    return Listing(parse_qs(urlsplit(url).query).get("id", [url])[0], url, content, grounded(data))
+    return Listing(parse_qs(urlsplit(url).query).get("id", [url])[0], url, content, grounded(data),
+                   canonical_url=verified_application_url([urljoin(url, a["href"]) for a in job.select("a[href]")]))
 
 
 def _hr_announcement(soup):
@@ -112,7 +124,8 @@ def hr_detail(url, text):
         deadline=deadline, deadline_raw=payload.get("deadlineDate"), deadline_precision="day" if deadline else "unknown",
         salary_min_gel=int(payload["salaryFrom"]) if payload.get("showSalary") and payload.get("salaryFrom") is not None else None,
         salary=str(payload["salaryFrom"]) + " GEL" if payload.get("showSalary") and payload.get("salaryFrom") is not None else None)
-    return Listing(str(payload["announcementId"]), url, content, grounded(data, "hr.announcement"), structured=True)
+    return Listing(str(payload["announcementId"]), url, content, grounded(data, "hr.announcement"), structured=True,
+                   canonical_url=verified_application_url([(payload.get("applicationDetails") or {}).get("applicationUrl") or ""]))
 
 
 def structured_listing(url, text):
@@ -154,6 +167,36 @@ def wordpress_post(payload, category, provider):
                        description=content[:12000], published_date=full_date(payload.get("date")),
                        review_flags=["registration_status_requires_review", "deadline_unknown"])
     return Listing(str(payload["id"]), payload["link"], content[:20000], grounded(data, "wp.post"))
+
+
+def bank_public_pages(source, limit):
+    """Permitted public ATS pages when crawler access to API paths is denied."""
+    kind, hosts = source["connector"], source["allowed_hosts"]
+    index = "https://careers.smartrecruiters.com/TBCBANK/" if kind == "tbc" else "https://jsc-bank-of-georgia.hirehive.com/"
+    response = permitted_fetch(index, hosts)
+    soup = BeautifulSoup(response.text, "html.parser")
+    links = []
+    for anchor in soup.select("a[href]"):
+        url = urljoin(response.url, anchor["href"])
+        path = urlsplit(url).path
+        if kind == "tbc" and urlsplit(url).hostname == "jobs.smartrecruiters.com" and re.search(r"^/TBCBANK/\d+", path):
+            links.append(url)
+        elif kind == "bog" and urlsplit(url).hostname == "jsc-bank-of-georgia.hirehive.com" and re.search(r"-[a-zA-Z0-9]{5,}$", path):
+            links.append(url)
+    links = list(dict.fromkeys(links))
+    if not links:
+        raise FetchError("official_ats_index_parser_changed")
+    offset = (source.get("cursor") or {}).get("html_offset", 0)
+    if offset >= len(links):
+        offset = 0
+    listings = []
+    for url in links[offset:offset + limit]:
+        detail = permitted_fetch(url, hosts)
+        listing = structured_listing(detail.url, detail.text)
+        listing.structured = True
+        # Verified ATS page organization supersedes a job-board display label.
+        listings.append(listing)
+    return listings, {"html_offset": offset + limit if offset + limit < len(links) else 0}, response, True
 
 
 def bank_collect(source, limit):
@@ -227,7 +270,14 @@ def collect(source, limit=10):
     if kind == "manual":
         raise FetchError("authorized_import_only", 86400)
     if kind in ("tbc", "bog"):
-        return bank_collect(source, limit)
+        try:
+            return bank_collect(source, limit)
+        except FetchError as error:
+            if error.category != "robots_disallowed":
+                raise
+            # Respect API robots policy; use the independently permitted public
+            # career pages linked by the employer, never a blocked API bypass.
+            return bank_public_pages(source, limit)
     url = source["url"]
     if kind == "wordpress":
         parsed = urlsplit(url)
