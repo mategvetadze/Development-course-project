@@ -99,7 +99,7 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
                 return output
             except Exception as error:
                 code = getattr(error, "code", None)
-                error_category = "quota_exhausted" if code == 429 else "provider_unavailable" if code in (500, 502, 503, 504) else "invalid_output" if isinstance(error, ValueError) else "provider_error_" + type(error).__name__
+                error_category = "quota_exhausted" if code == 429 else "provider_unavailable" if code in (500, 502, 503, 504) else "invalid_output" if isinstance(error, ValueError) else "provider_error"
                 delay = 3600 if code == 429 else 300 + random.randint(0, 60)
                 # Read Retry-After when exposed by the SDK without logging it.
                 response = getattr(error, "response", None)
