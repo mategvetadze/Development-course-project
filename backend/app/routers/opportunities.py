@@ -6,9 +6,9 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.accounts import OptionalUser, User, context
-from app.contracts import Category, FeedbackIn, Opportunity
+from app.contracts import Category, FeedbackIn, Opportunity, RankingExplanation
 from app.db import get_conn
-from app.matching import feedback, rank
+from app.matching import CITY_GROUPS, city_key, feedback, rank
 
 router = APIRouter(prefix="/api", tags=["opportunities"])
 
@@ -19,9 +19,18 @@ def serialize(conn, row, snapshot=None, user_id=None, explore=False):
     sources = conn.execute("""select e.source_id,s.name,e.url,e.last_seen_at,s.status as source_status,
               s.last_success_at from opportunity_evidence e join sources s on s.id=e.source_id
               where e.opportunity_id=%s order by (s.connector in ('bog','tbc','wordpress','provider')) desc,e.first_seen_at""", (row["id"],)).fetchall()
+    match = rank(data, snapshot, explore=explore)
+    if snapshot and snapshot.preferences.ai_personalization:
+        key = f"rank:{user_id}:{snapshot.context_version}:{row['id']}:{row['revision']}:%"
+        cached = conn.execute("select result from ai_cache where role='ranking' and cache_key like %s order by created_at desc limit 1", (key,)).fetchone()
+        if cached:
+            explanation = RankingExplanation.model_validate(cached["result"])
+            match["reasons"] = list(dict.fromkeys(match["reasons"] + explanation.reasons))[:4]
+            match["caveats"] = list(dict.fromkeys(match["caveats"] + explanation.caveats))[:4]
+            match["explanation_source"] = "gemini"
     return {"id": str(row["id"]), "url": row["canonical_url"], "status": row["status"], "authority": row["authority"],
             "first_seen_at": row["first_seen_at"], "last_seen_at": row["last_seen_at"], "revision": row["revision"],
-            "data": data.model_dump(mode="json"), "match": rank(data, snapshot, explore=explore),
+            "data": data.model_dump(mode="json"), "match": match,
             "state": state or {"saved": False, "dismissed": False, "opened_at": None}, "sources": sources}
 
 
@@ -54,13 +63,19 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
         clauses.append("o.category=any(%s)")
         args.append(["job", "internship"] if group == "employment" else ["course", "hackathon"])
     if city:
-        clauses.append("o.data->>'city' ilike %s")
-        args.append(f"%{city}%")
+        aliases = next((values for values in CITY_GROUPS if city_key(city) == values[0]), (city,))
+        clauses.append("o.data->>'city' ilike any(%s)")
+        args.append([f"%{value}%" for value in aliases])
     if workplace:
         clauses.append("o.data->>'workplace'=%s")
         args.append(workplace)
     with get_conn() as conn:
         snapshot = context(conn, user["id"]) if user else None
+        if snapshot and (category or group):
+            # Selecting a category is explicit exploration for this request,
+            # without silently changing the user's persisted preferences.
+            selected = [category] if category else ["job", "internship"] if group == "employment" else ["course", "hackathon"]
+            snapshot = snapshot.model_copy(update={"preferences": snapshot.preferences.model_copy(update={"categories": selected})})
         # Bounded pilot candidate pool; filter before this cap. Expose truncation.
         rows = conn.execute("select o.* from opportunities o where " + " and ".join(clauses) + " order by o.last_seen_at desc,o.id limit 2001", args).fetchall()
         bounded = len(rows) > 2000
