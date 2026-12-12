@@ -125,7 +125,10 @@ The repo is a monorepo. If Railway builds from the **repo root**, Railpack fails
 | `ADMIN_TOKEN` | long random string (save it; curator URL uses it) |
 | `APP_ENV` | `production` |
 | `CORS_ORIGINS` | your frontend origin(s), comma-separated (e.g. `https://….vercel.app` or Netlify URL) |
-| `POSTHOG_KEY` | optional for first deploy |
+| `FRONTEND_URL` | actual canonical frontend HTTPS origin |
+| `PUBLIC_API_URL` | API HTTPS origin used for public unsubscribe links |
+| `TOKEN_ENCRYPTION_KEY` | generated Fernet key, identical on API and worker |
+| `POSTHOG_KEY` | exact one-line project ingestion key (required in production) |
 | `POSTHOG_HOST` | `https://eu.i.posthog.com` |
 
 4. With the intended database configured, run `python -m scripts.migrate` and review the target/history, then `python -m scripts.migrate --apply --expect-database YOUR_VERIFIED_DATABASE_NAME`.
