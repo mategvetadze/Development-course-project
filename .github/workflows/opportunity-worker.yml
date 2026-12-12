@@ -1,0 +1,56 @@
+name: Opportunity worker
+on:
+  workflow_dispatch:
+  schedule:
+    # Off the hour to reduce contention; this is recurring work, not 24/7 uptime.
+    - cron: '23 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: careercards-opportunity-worker
+  cancel-in-progress: false
+jobs:
+  scan:
+    # Operator opt-in prevents a newly merged workflow from touching a live DB
+    # before migration/configuration. No paid fallback or hosting deployment.
+    if: vars.OPPORTUNITY_WORKER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: production
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+      POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+      POSTHOG_HOST: https://eu.i.posthog.com
+      CORS_ORIGINS: ${{ vars.FRONTEND_URL }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      GEMINI_FREE_TIER_CONFIRMED: ${{ vars.GEMINI_FREE_TIER_CONFIRMED }}
+      AI_DAILY_REQUESTS: '15'
+      AI_DAILY_TOKENS: '100000'
+      AI_REQUESTS_PER_MINUTE: '2'
+      SOURCE_MAX_LISTINGS: '3'
+      WORKER_MAX_JOBS: '12'
+      TOKEN_ENCRYPTION_KEY: ${{ secrets.TOKEN_ENCRYPTION_KEY }}
+      EMAIL_TRANSPORT: ${{ vars.EMAIL_TRANSPORT }}
+      SMTP_HOST: ${{ vars.SMTP_HOST }}
+      SMTP_PORT: '587'
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      EMAIL_DAILY_LIMIT: '20'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
+      - run: pip install -r requirements.lock
+        working-directory: backend
+      - run: python -m scripts.worker --once
+        working-directory: backend
