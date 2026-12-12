@@ -47,6 +47,7 @@ class DatabaseTestCase(unittest.TestCase):
         with get_conn() as conn:
             conn.execute(self.schema_file.read_text())
             conn.execute((ROOT / "sql/migrations/005_opportunity_platform.sql").read_text(encoding="utf-8"))
+            conn.execute((ROOT / "sql/migrations/006_delivery_and_job_guards.sql").read_text(encoding="utf-8"))
         self.client = TestClient(app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
 
