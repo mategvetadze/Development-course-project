@@ -28,7 +28,7 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { --font-georgian: system-ui; scroll-behavior: smooth; }
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font: var(--text-base)/1.65 var(--font-sans); }
 button, input, select, textarea { font: inherit; }
 a { color: var(--color-primary); text-underline-offset: var(--space-1); }
