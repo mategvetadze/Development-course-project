@@ -46,7 +46,7 @@ button:disabled { opacity: .55; cursor: wait; transform: none; }
 .button-small { font-size: var(--text-sm); padding: var(--space-1) var(--space-3); }
 .button-content { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .icon { display: inline-block; width: var(--space-5); height: var(--space-5); flex-shrink: 0; vertical-align: middle; }
-input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; min-height: var(--control-height); border: var(--border) solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-ink); padding: var(--space-2) var(--space-3); }
+input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; min-height: var(--control-height); border: var(--border) solid var(--color-muted); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-ink); padding: var(--space-2) var(--space-3); }
 textarea { min-height: 8rem; resize: vertical; }
 input[type=checkbox], input[type=radio] { accent-color: var(--color-primary); width: var(--space-5); height: var(--space-5); flex-shrink: 0; }
 label, .field { display: grid; gap: var(--space-2); font-size: var(--text-sm); }
