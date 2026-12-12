@@ -1,5 +1,6 @@
 """Bounded public HTTP retrieval with DNS pinning and redirect/robots checks."""
 from dataclasses import dataclass
+from dataclasses import field
 import http.client
 import ipaddress
 import socket
@@ -26,6 +27,7 @@ class Fetched:
     status: int
     etag: str | None = None
     modified: str | None = None
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 def public_url(url: str, allowed_hosts: list[str] | None = None) -> str:
@@ -129,7 +131,7 @@ def fetch(url, allowed_hosts=None, *, etag=None, modified=None, timeout=15, allo
         content_type = metadata.get("content-type", "").lower()
         if not any(kind in content_type for kind in ("text/", "json", "xml")):
             raise FetchError("unsupported_content_type")
-        return Fetched(url, body.decode("utf-8", errors="replace"), status, metadata.get("etag"), metadata.get("last-modified"))
+        return Fetched(url, body.decode("utf-8", errors="replace"), status, metadata.get("etag"), metadata.get("last-modified"), metadata)
     raise FetchError("redirect_limit")
 
 
