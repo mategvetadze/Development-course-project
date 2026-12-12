@@ -135,6 +135,7 @@ def delete_account(body: ConfirmIn, user: User, response: Response):
     if body.confirm != "DELETE":
         raise HTTPException(400, "დასადასტურებლად ჩაწერეთ DELETE")
     with get_conn() as conn:
+        conn.execute("delete from runtime_runs where user_id=%s", (user["id"],))
         conn.execute("delete from jobs where payload->>'user_id'=%s", (str(user["id"]),))
         conn.execute("delete from ai_cache where cache_key like %s", (f"rank:{user['id']}:%",))
         conn.execute("delete from users where id=%s", (user["id"],))
