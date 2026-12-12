@@ -43,7 +43,7 @@ def rank(opportunity: Opportunity, snapshot: UserPreferenceContext | None, *, ex
         nonlocal score, eligibility
         if not selected:
             return
-        if not actual or actual == "unknown":
+        if actual is None or actual == "" or actual == "unknown":
             if dimension in prefs.hard_constraints:
                 caveats.append(label + ": წყაროში უცნობია")
                 if eligibility != "ineligible":
@@ -61,7 +61,7 @@ def rank(opportunity: Opportunity, snapshot: UserPreferenceContext | None, *, ex
 
     compare("field", [prefs.study_field] if prefs.study_field else [], opportunity.field, 25, "მიმართულება")
     compare("city", prefs.cities, opportunity.city, 15, "ქალაქი",
-            opportunity.workplace == "remote" or city_key(opportunity.city) in {city_key(c) for c in prefs.cities})
+            opportunity.workplace == "remote" or bool({city_key(value) for value in (opportunity.city or "").split(",")} & {city_key(c) for c in prefs.cities}))
     compare("workplace", prefs.workplaces, opportunity.workplace, 10, "სამუშაო ფორმატი")
     compare("schedule", [prefs.schedule] if prefs.schedule else [], opportunity.schedule, 10, "განრიგი",
             normalized(prefs.schedule) in normalized(opportunity.schedule))
