@@ -4,8 +4,8 @@ const api = "http://127.0.0.1:55440";
 test.describe.configure({ mode: "serial" });
 
 test("empty database displays the real empty state", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("No published set yet.")).toBeVisible();
+  await page.goto("/?view=cards");
+  await expect(page.getByRole("heading", {name: "ამ კვირის ხუთეული ჯერ არ გამოქვეყნებულა"})).toBeVisible();
 });
 
 test("existing Lab 5 prototype is served by the production build", async ({ page }) => {
@@ -21,51 +21,52 @@ test("mobile curator → five real saved decisions → completion → resume", a
   // Synthetic opportunity destinations are fulfilled locally; no employer or analytics traffic.
   await context.route("https://example.com/**", route => route.fulfill({ body: "Opportunity test fixture" }));
   await page.goto("/admin");
-  await page.getByLabel("Admin token").fill("test-admin");
-  await page.getByRole("button", { name: "Open publish form" }).click();
+  await page.getByLabel("ადმინისტრატორის ტოკენი").fill("test-admin");
+  await page.getByRole("button", { name: "კურატორის სივრცის გახსნა" }).click();
   const facts = [
-    ["Role", "Engineer"], ["Company", "Example"], ["Field", "IT"], ["Source", "Example"],
-    ["Source URL", "https://example.com/job/"], ["Experience required", "None"],
-    ["Hours", "Part time"], ["Pay", ""], ["Deadline (YYYY-MM-DD)", "2027-01-01"],
+    ["პოზიცია", "Engineer"], ["ორგანიზაცია", "Example"], ["მიმართულება", "IT"], ["წყარო", "Example"],
+    ["წყაროს URL", "https://example.com/job/"], ["მოთხოვნილი გამოცდილება", "None"],
+    ["განრიგი", "Part time"], ["ანაზღაურება", ""], ["ბოლო ვადა (YYYY-MM-DD)", "2027-01-01"],
   ];
   for (let i = 0; i < 5; i++) {
     for (const [label, value] of facts) {
-      const content = label === "Source URL" ? value + i : label === "Role" ? (i === 0 ? "A".repeat(180) : `${value} ${i}`) : value;
+      const content = label === "წყაროს URL" ? value + i : label === "პოზიცია" ? (i === 0 ? "A".repeat(180) : `${value} ${i}`) : value;
       await page.getByLabel(label, { exact: true }).nth(i).fill(content);
     }
+    await page.getByLabel("სტუდენტების დასაშვებობა", {exact: true}).nth(i).selectOption("true");
   }
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(page.getByText(/Published: 5 cards/)).toBeVisible();
+  await page.getByRole("button", { name: "ხუთი ბარათის გამოქვეყნება", exact: true }).click();
+  await expect(page.getByText(/გამოქვეყნებულია 5 ბარათი/)).toBeVisible();
   expect(page.url()).not.toContain("test-admin");
   await page.goto("/?src=friend");
   const cards = page.locator("article.card");
   await expect(cards).toHaveCount(5);
-  await expect(cards.first().getByRole("button", { name: "Apply", exact: true })).toBeEnabled();
+  await expect(cards.first().getByRole("button", { name: "ორიგინალის გახსნა", exact: true })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   async function apply(index: number) {
     const popup = context.waitForEvent("page");
-    await cards.nth(index).getByRole("button", { name: "Apply", exact: true }).click();
+    await cards.nth(index).getByRole("button", { name: "ორიგინალის გახსნა", exact: true }).click();
     const listing = await popup;
     await listing.waitForLoadState("domcontentloaded");
     expect(listing.url()).toBe(`https://example.com/job/${index}`);
     await listing.close();
-    await expect(cards.nth(index).getByText("Applying ↗")).toBeVisible();
+    await expect(cards.nth(index).getByText("ორიგინალი გაიხსნა")).toBeVisible();
   }
   async function skip(index: number) {
-    await cards.nth(index).getByRole("button", { name: "Skip", exact: true }).click();
-    await cards.nth(index).getByRole("button", { name: "Hours don't fit", exact: true }).click();
-    await expect(cards.nth(index).getByText("Skipped", { exact: true })).toBeVisible();
+    await cards.nth(index).getByRole("button", { name: "გამოტოვება", exact: true }).click();
+    await cards.nth(index).getByRole("button", { name: "განრიგი არ მერგება", exact: true }).click();
+    await expect(cards.nth(index).getByText("გამოტოვებულია", { exact: true })).toBeVisible();
   }
   await apply(0);
   await skip(1);
   await page.reload();
-  await expect(cards.nth(0).getByText("Applying ↗")).toBeVisible();
-  await expect(cards.nth(1).getByText("Skipped", { exact: true })).toBeVisible();
+  await expect(cards.nth(0).getByText("ორიგინალი გაიხსნა")).toBeVisible();
+  await expect(cards.nth(1).getByText("გამოტოვებულია", { exact: true })).toBeVisible();
   await apply(2);
   await skip(3);
   await skip(4);
-  await expect(page.getByRole("heading", { name: "Your apply list" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "თქვენი არჩეული შესაძლებლობები" })).toBeVisible();
   await expect(page.locator("section.card li")).toHaveCount(2);
   await page.reload();
   await expect(page.locator("section.card li")).toHaveCount(2);
@@ -84,21 +85,21 @@ test("mobile curator → five real saved decisions → completion → resume", a
 test("restore and write outages never display unsaved success", async ({ page, context, request }) => {
   await context.route("https://example.com/**", route => route.fulfill({ body: "Opportunity test fixture" }));
   await page.route("**/api/sets/*/decisions?*", route => route.abort());
-  await page.goto("/");
+  await page.goto("/?view=cards");
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await expect(page.locator("article button").first()).toBeDisabled();
   await page.unroute("**/api/sets/*/decisions?*");
   await page.reload();
   await page.route("**/api/decide", route => route.fulfill({ status: 503, json: { detail: "Saving unavailable" } }));
   const first = page.locator("article.card").first();
-  await first.getByRole("button", { name: "Skip", exact: true }).click();
-  await first.getByRole("button", { name: "Other", exact: true }).click();
+  await first.getByRole("button", { name: "გამოტოვება", exact: true }).click();
+  await first.getByRole("button", { name: "სხვა", exact: true }).click();
   await expect(page.locator("main").getByRole("alert")).toHaveText("Saving unavailable");
-  await expect(first.getByText("Skipped", { exact: true })).toHaveCount(0);
+  await expect(first.getByText("გამოტოვებულია", { exact: true })).toHaveCount(0);
   const anonymousId = await page.evaluate(() => localStorage.getItem("cc_anon"));
   const beforeRetry = await (await request.get(`${api}/test/state/${anonymousId}`)).json();
   expect(beforeRetry.decisions).toBe(0);
   await page.unroute("**/api/decide");
-  await first.getByRole("button", { name: "Other", exact: true }).click();
-  await expect(first.getByText("Skipped", { exact: true })).toBeVisible();
+  await first.getByRole("button", { name: "სხვა", exact: true }).click();
+  await expect(first.getByText("გამოტოვებულია", { exact: true })).toBeVisible();
 });
