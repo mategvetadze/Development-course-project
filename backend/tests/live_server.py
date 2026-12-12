@@ -37,6 +37,7 @@ if __name__ == "__main__":
         with get_conn() as conn:
             conn.execute((ROOT / "sql/schema.sql").read_text())
             conn.execute((ROOT / "sql/migrations/005_opportunity_platform.sql").read_text(encoding="utf-8"))
+            conn.execute((ROOT / "sql/migrations/006_delivery_and_job_guards.sql").read_text(encoding="utf-8"))
         uvicorn.run(app, host="127.0.0.1", port=55440, log_level="warning")
     finally:
         with psycopg.connect(BASE_URL, autocommit=True) as conn:
