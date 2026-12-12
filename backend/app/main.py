@@ -6,7 +6,9 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from posthog.integrations.asgi import PosthogASGIMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+import psycopg
 
 from app.analytics import (
     dispatch_pending,
@@ -16,7 +18,7 @@ from app.analytics import (
     shutdown_posthog_log_capture,
 )
 from app.config import get_settings
-from app.routers import decide, health, pages, publish, sets
+from app.routers import account, decide, email, health, opportunities, pages, platform_admin, publish, sets
 
 settings = get_settings()
 posthog_client = initialize_posthog()
@@ -63,15 +65,15 @@ app = FastAPI(
 
 app.state.posthog = posthog_client
 
-if posthog_client:
-    app.add_middleware(PosthogASGIMiddleware, client=posthog_client)
+# Only purpose-built allowlisted events/logs are exported. Automatic ASGI
+# exception/request capture can expose OAuth callback queries or profile inputs.
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Admin-Token"],
+    allow_headers=["Content-Type", "X-Admin-Token", "X-Requested-With"],
 )
 
 app.include_router(pages.router)
@@ -79,6 +81,28 @@ app.include_router(health.router)
 app.include_router(sets.router)
 app.include_router(publish.router)
 app.include_router(decide.router)
+app.include_router(account.router)
+app.include_router(opportunities.router)
+app.include_router(email.router)
+app.include_router(platform_admin.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, error):
+    # FastAPI's default includes rejected input values (including passwords).
+    return JSONResponse(status_code=422, content={"detail": [
+        {"loc": list(item["loc"]), "msg": "Invalid value", "type": item["type"]} for item in error.errors()
+    ]})
+
+
+@app.exception_handler(psycopg.Error)
+async def database_error(request, error):
+    return JSONResponse(status_code=503, content={"detail": "მონაცემთა ბაზა ან საჭირო მიგრაცია მიუწვდომელია. სცადეთ ხელახლა"})
+
+
+@app.exception_handler(RuntimeError)
+async def runtime_error(request, error):
+    return JSONResponse(status_code=503, content={"detail": "სერვისი დროებით მიუწვდომელია. სცადეთ ხელახლა"})
 
 _static = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=str(_static)), name="static")
