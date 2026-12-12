@@ -240,7 +240,7 @@ def deliver_email(outbox_id):
                         raise EmailDeferred("test_recipient_missing", 21600)
                     message["Subject"] = "CareerCards · transport test"
                     message.set_content("This is the explicitly configured CareerCards test. Provider acceptance is not confirmed delivery.")
-                conn.execute("update email_outbox set state='sending',attempts=attempts+1 where id=any(%s)", (ids,))
+                conn.execute("update email_outbox set state='sending',sending_started_at=clock_timestamp(),attempts=attempts+1 where id=any(%s)", (ids,))
             # 'sending' commits BEFORE contacting the transport. A crash or an
             # ambiguous network error becomes uncertain, never blindly resent.
             try:
