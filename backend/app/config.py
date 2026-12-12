@@ -69,6 +69,10 @@ class Settings(BaseSettings):
             raise ValueError("Production POSTHOG_KEY must be the exact one-line project ingestion key")
         if self.posthog_host not in ("https://eu.i.posthog.com", "https://us.i.posthog.com"):
             raise ValueError("POSTHOG_HOST must use the configured project region")
+        for value in (self.frontend_url, self.public_api_url):
+            origin = urlsplit(value)
+            if origin.scheme != "https" or not origin.hostname or origin.username or origin.password or origin.query or origin.fragment or origin.path not in ("", "/"):
+                raise ValueError("Production FRONTEND_URL and PUBLIC_API_URL must be HTTPS origins")
         return self
 
     def analytics_context(self, anonymous_id: str) -> dict:
