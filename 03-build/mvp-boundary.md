@@ -18,7 +18,15 @@
 
 **Why this is smallest:** Removing manual curation from step 1 risks unclear eligibility and duplicate posts, the friction reported in logs 01, 06, 07 and 08. Removing the completion summary from step 5 also removes the observable all-five-decisions north star.
 
-## Cut list
+## Scope expansion — 12 December 2026
+
+The stakeholder implementation request in `docs/prompts/codex-implementation.txt` supersedes the historical cuts below for automated collection/deduplication, field/profile preferences, accounts/cross-device saves, email/in-app notifications, search/sort/filters, explicitly selected courses/hackathons and AI explanations. This is stakeholder direction; no new interviews, adoption validation or teammate ownership are claimed.
+
+Expanded journey: account or anonymous entry → editable preferences → grounded category feed/details → save/dismiss/open original with feedback → persisted history/inbox and opted-in email → inspect/reset/delete. The original anonymous five-job-card decision experiment remains separately measured. Feed actions, course registration links and original-link opens never count as submitted applications or five-card completions.
+
+Curator authority, source access rules, free-tier budgets and server-side ownership constrain this scope. Employer applications/CVs, employer self-service, salary fairness scoring, unrestricted LinkedIn search and paid subscriptions remain excluded. Historical research/prototype artifacts remain evidence for the earlier experiment.
+
+## Historical cut list (superseded entries identified above)
 
 | Feature | Reason tied to evidence/value hypothesis | Comes back when |
 |---|---|---|
