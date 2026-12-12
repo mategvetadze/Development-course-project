@@ -22,7 +22,7 @@ Implementation order was additive contracts/storage ? accounts/context/feed ? sa
 | Georgian responsive shared theme/states | shared ui.tsx, globals.css, local licensed font | 375px/desktop/light/dark/focus walked; state contrast sampled, hardcodes/theme refs clean |
 | Clean install/upgrade/readiness | schema.sql, migrations 005?006, scripts.migrate, health | Local target inspected/applied; production Neon inspected read-only; readiness verifies delivery guard column |
 | Architecture/setup/privacy/events/SLO | existing docs updated with dated corrections | Current notice replaces anonymous-only claims; historical research/gates retained without fabricated proof |
-| Per-file commits/secrets/push/PR | explicit-path incremental commits, ignored env | Each source/doc edit committed before next file; final history/secret review and PR preparation in progress |
+| Per-file commits/secrets/push/PR | explicit-path incremental commits, ignored env | History audit found no multi-file implementation commits; credential scan clean; branch pushed and [draft PR #6](https://github.com/mategvetadze/Development-course-project/pull/6) opened |
 | Lab gate/20+ cases/calibration/phone/PostHog reconcile | docs/testing-handoff.md | Pending separate testing/team work; local smoke is not evidence of production course success |
 
 ## Integration and operational boundaries
