@@ -33,7 +33,7 @@ def initialize_posthog() -> Posthog | None:
         _client = Posthog(
             token,
             host=settings.posthog_host,
-            enable_exception_autocapture=True,
+            enable_exception_autocapture=False,
             disable_geoip=True,
             timeout=3,
             max_retries=0,
