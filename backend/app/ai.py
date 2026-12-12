@@ -120,16 +120,41 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
 
 def validate_extraction(output, evidence):
     text = evidence["text"]
+    try:
+        document = json.loads(text)
+        source_fields = document.get("source_fields", {})
+        passages = [text, document.get("description", ""), *source_fields.values()]
+    except (ValueError, AttributeError, TypeError):
+        source_fields, passages = {}, [text]
+    passages = [str(value) for value in passages]
+    unsupported = []
     for field, value in output.model_dump(mode="json").items():
         if field in ("schema_version", "facts", "review_flags", "description") or value is None or value in ([], {}, "", "unknown"):
             continue
         fact = output.facts.get(field)
-        if not fact or fact.evidence_id != evidence["evidence_id"] or fact.quote not in text:
-            raise ValueError("ungrounded_field")
-    if any(fact.evidence_id != evidence["evidence_id"] or fact.quote not in text for fact in output.facts.values()):
-        raise ValueError("fabricated_evidence")
+        if not fact or fact.evidence_id != evidence["evidence_id"] or not any(fact.quote in passage for passage in passages):
+            unsupported.append(field)
+            if field in ("title", "category"):
+                # Core identity comes from the verified deterministic parser,
+                # never a model guess. Unsupported optional claims abstain.
+                if field not in source_fields:
+                    raise ValueError("ungrounded_identity")
+                setattr(output, field, source_fields[field])
+            else:
+                setattr(output, field, Opportunity.model_fields[field].get_default(call_default_factory=True))
+            output.facts.pop(field, None)
+    output.facts = {key: fact for key, fact in output.facts.items() if fact.evidence_id == evidence["evidence_id"] and any(fact.quote in passage for passage in passages)}
+    output.review_flags = list(dict.fromkeys(output.review_flags + ["unsupported_" + field for field in unsupported]))[:29]
     if output.deadline and str(output.deadline.year) not in text:
-        raise ValueError("invented_deadline_year")
+        output.deadline = None
+        output.deadline_precision = "unknown"
+        output.review_flags.append("unsupported_deadline_year")
+    if output.deadline_precision != "day":
+        output.deadline = None
+    elif not output.deadline:
+        output.deadline_precision = "unknown"
+    # A repaired draft still has to satisfy every cross-field canonical rule.
+    Opportunity.model_validate(output.model_dump())
 
 
 def extract_job(job):
