@@ -86,6 +86,8 @@ main { max-width: var(--content-width); margin-inline: auto; padding: var(--spac
 .opportunity-grid { display: grid; gap: var(--space-5); }
 .opportunity-grid .card { margin: 0; display: flex; flex-direction: column; }
 .opportunity-grid .opportunity-footer { margin-top: auto; padding-top: var(--space-5); }
+.opportunity-footer { flex-wrap: wrap; }
+.opportunity-footer button { white-space: nowrap; }
 .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); font-size: var(--text-sm); padding-block: var(--space-4); }
 .meta dt { color: var(--color-muted); margin-bottom: var(--space-1); }
 .meta dd { margin: 0; color: var(--color-ink); }
