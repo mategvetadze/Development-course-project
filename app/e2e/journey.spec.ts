@@ -33,7 +33,7 @@ test("mobile curator → five real saved decisions → completion → resume", a
       const content = label === "წყაროს URL" ? value + i : label === "პოზიცია" ? (i === 0 ? "A".repeat(180) : `${value} ${i}`) : value;
       await page.getByLabel(label, { exact: true }).nth(i).fill(content);
     }
-    await page.getByLabel("სტუდენტების დასაშვებობა", {exact: true}).nth(i).selectOption("true");
+    await page.getByRole("combobox", {name: "სტუდენტების დასაშვებობა", exact: true}).nth(i).selectOption("true");
   }
   await page.getByRole("button", { name: "ხუთი ბარათის გამოქვეყნება", exact: true }).click();
   await expect(page.getByText(/გამოქვეყნებულია 5 ბარათი/)).toBeVisible();
