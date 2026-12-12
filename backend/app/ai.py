@@ -79,7 +79,7 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
                     http_options=types.HttpOptions(timeout=20000, retry_options=types.HttpRetryOptions(attempts=1))) as client:
                     result = client.models.generate_content(model=settings.gemini_model, contents=encoded,
                         config=types.GenerateContentConfig(system_instruction=instruction, response_mime_type="application/json",
-                            response_schema=output_type, max_output_tokens=settings.ai_max_output_tokens, temperature=0))
+                            response_json_schema=output_type.model_json_schema(), max_output_tokens=settings.ai_max_output_tokens, temperature=0))
                 actual = int(getattr(result.usage_metadata, "total_token_count", 0) or 0)
                 if not result.text or len(result.text) > 30000:
                     raise ValueError("bounded_output_missing")
