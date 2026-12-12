@@ -1,6 +1,7 @@
 """PostgreSQL durable queue. Leases recover crashes; handlers must be idempotent."""
 from datetime import datetime, timezone
 import random
+import threading
 from uuid import uuid4
 
 from psycopg.types.json import Jsonb
@@ -41,7 +42,7 @@ def schedule_due():
             enqueue(conn, "email", f"email:{outbox['id']}:{outbox['next_attempt_at'].isoformat()}", {"outbox_id": str(outbox["id"])})
         # A crashed delivery is ambiguous, never silently sent a second time.
         conn.execute("""update email_outbox set state='uncertain',last_error='worker_stopped_during_send'
-                        where state='sending' and created_at<clock_timestamp()-interval '1 hour'""")
+                        where state='sending' and sending_started_at<clock_timestamp()-interval '10 minutes'""")
         conn.execute("""update opportunities set status='expired',updated_at=clock_timestamp()
             where status='published' and (deadline < (clock_timestamp() at time zone 'Asia/Tbilisi')::date
             or (data->>'event_end_date' is not null and (data->>'event_end_date')::date < (clock_timestamp() at time zone 'Asia/Tbilisi')::date))""")
@@ -125,6 +126,19 @@ def run_pass(stop=None):
         job = claim(owner)
         if not job:
             break
+        heartbeat_stop = threading.Event()
+
+        def renew():
+            while not heartbeat_stop.wait(get_settings().worker_lease_seconds / 3):
+                try:
+                    with get_conn() as conn:
+                        conn.execute("""update jobs set lease_until=clock_timestamp()+%s*interval '1 second'
+                            where id=%s and lease_owner=%s and state='running'""", (get_settings().worker_lease_seconds, job["id"], owner))
+                except Exception:
+                    return  # expired leases can be recovered by another process
+
+        heartbeat = threading.Thread(target=renew, daemon=True)
+        heartbeat.start()
         try:
             result = handle(job)
             finish(job, owner, result)
@@ -136,6 +150,9 @@ def run_pass(stop=None):
         except Exception as error:
             # No exception strings: DB/HTTP exceptions can include private inputs.
             fail(job, owner, type(error).__name__)
+        finally:
+            heartbeat_stop.set()
+            heartbeat.join(timeout=1)
     with get_conn() as conn:
         conn.execute("update worker_heartbeats set last_success_at=clock_timestamp(),last_error=null where id='scheduler'")
     return {"completed_jobs": done, "worker_id": str(owner)}
