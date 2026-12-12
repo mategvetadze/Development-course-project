@@ -24,7 +24,7 @@ def ready():
             conn.execute("select context_version from users limit 0")
             conn.execute("select content_hash,authority from opportunities limit 0")
             conn.execute("select lease_until from jobs limit 0")
-            conn.execute("select provider_id from email_outbox limit 0")
+            conn.execute("select provider_id,sending_started_at from email_outbox limit 0")
     except (RuntimeError, psycopg.Error):
         raise HTTPException(status_code=503, detail="Database or required migrations unavailable") from None
     with get_conn() as conn:
