@@ -150,6 +150,7 @@ test('first-view timing survives remount and view analytics fires once per card'
 
 test('views require 50 percent visibility and server context tags every browser event', async () => {
   getState = async () => response({ ...empty, analytics: { environment: 'production', is_internal: true } });
+  startSession = async () => response({ started_at: new Date().toISOString(), analytics: { environment: 'production', is_internal: true } });
   await renderStudent();
   act(() => observer.view(0.1));
   assert.equal(events.filter(e => e[0] === 'student_views_card').length, 0);
