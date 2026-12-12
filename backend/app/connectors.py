@@ -15,7 +15,8 @@ PARSING_VERSION = "connectors.v1"
 
 
 def clean_text(value):
-    text = BeautifulSoup(str(value or ""), "html.parser").get_text(" ", strip=True)
+    value = str(value or "")
+    text = BeautifulSoup(value, "html.parser").get_text(" ", strip=True) if "<" in value else value
     text = re.sub(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}", "[contact removed]", text)
     text = re.sub(r"(?<!\w)(?:\+995[\s()-]*)?(?:\d[\s()-]*){9,}(?!\w)", "[contact removed]", text)
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
@@ -306,7 +307,8 @@ def collect(source, limit=10):
         if not isinstance(posts, list) or not posts:
             raise FetchError("wordpress_empty_page")
         listings = [wordpress_post(p, source["categories"][0], source["name"]) for p in posts]
-        next_page = cursor.get("page", 1) + 1 if len(posts) == limit and cursor.get("page", 1) < 5 else 1
+        total_pages = int(response.headers.get("x-wp-totalpages", "1"))
+        next_page = cursor.get("page", 1) + 1 if cursor.get("page", 1) < min(5, total_pages) else 1
         return listings, {"page": next_page}, response, False
     response = permitted_fetch(url, hosts, etag=source.get("etag") if not cursor.get("offset") else None, modified=source.get("last_modified") if not cursor.get("offset") else None)
     if response.status == 304:
