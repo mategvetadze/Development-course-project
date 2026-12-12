@@ -99,7 +99,7 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
                 return output
             except Exception as error:
                 code = getattr(error, "code", None)
-                error_category = "quota_exhausted" if code == 429 else "provider_unavailable" if code in (500, 502, 503, 504) else "invalid_output" if isinstance(error, ValueError) else "provider_error"
+                error_category = "quota_exhausted" if code == 429 else "provider_unavailable" if code in (500, 502, 503, 504) else "invalid_output" if isinstance(error, ValueError) else "provider_error_" + type(error).__name__
                 delay = 3600 if code == 429 else 300 + random.randint(0, 60)
                 # Read Retry-After when exposed by the SDK without logging it.
                 response = getattr(error, "response", None)
@@ -112,7 +112,8 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
             finally:
                 conn.execute("""insert into runtime_runs(job_id,source_id,opportunity_id,user_id,context_version,role,prompt_version,model,status,usage_tokens,error_category)
                     values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                    (job_id, source_id, opportunity_id, user_id, context_version, role, version, settings.gemini_model, status, actual, error_category))
+                    (job_id, source_id, opportunity_id if conn.execute("select 1 from opportunities where id=%s", (opportunity_id,)).fetchone() else None,
+                     user_id, context_version, role, version, settings.gemini_model, status, actual, error_category))
         finally:
             conn.execute("select pg_advisory_unlock(hashtextextended('careercards:gemini',0))")
 
