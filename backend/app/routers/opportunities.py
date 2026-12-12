@@ -125,6 +125,8 @@ def record_feedback(opportunity_id: UUID, body: FeedbackIn, user: User):
 @router.get("/me/notifications")
 def inbox(user: User, response: Response, page: int = Query(default=1, ge=1, le=10000)):
     response.headers["Cache-Control"] = "no-store"
+    if not user["notification_preferences"].get("inbox", True):
+        return {"items": [], "has_more": False}
     with get_conn() as conn:
         rows = conn.execute("""select n.*,o.canonical_url as url,o.status as opportunity_status,
              e.state as email_status from notifications n join opportunities o on o.id=n.opportunity_id
