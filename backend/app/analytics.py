@@ -1,6 +1,8 @@
-from posthog import Posthog
+import atexit
 import logging
 from uuid import uuid4
+
+from posthog import Posthog
 
 from psycopg.types.json import Jsonb
 
@@ -8,18 +10,84 @@ from app.config import get_settings
 from app.db import get_conn
 
 _client: Posthog | None = None
+_log_provider = None
 logger = logging.getLogger(__name__)
+posthog_log_logger = logging.getLogger("careercards.posthog")
+posthog_log_logger.addHandler(logging.NullHandler())
+posthog_log_logger.propagate = False
+
+
+def initialize_posthog() -> Posthog | None:
+    """Construct the process-wide PostHog client when it is configured."""
+    global _client
+    settings = get_settings()
+    token = settings.posthog_key.strip()
+    if not token:
+        if settings.app_env != "production":
+            logger.warning(
+                "POSTHOG_KEY variable required by PostHog is missing or un-configured, "
+                "this causes events to be silently missed. This error stops appearing once POSTHOG_KEY is configured"
+            )
+        return None
+    if _client is None:
+        _client = Posthog(
+            token,
+            host=settings.posthog_host,
+            enable_exception_autocapture=True,
+            disable_geoip=True,
+            timeout=3,
+            max_retries=0,
+        )
+        atexit.register(_client.shutdown)
+    return _client
 
 
 def get_posthog() -> Posthog | None:
-    global _client
-    settings = get_settings()
-    if not settings.posthog_key:
-        return None
-    if _client is None:
-        _client = Posthog(settings.posthog_key, host=settings.posthog_host,
-                          sync_mode=True, timeout=3, max_retries=0, disable_geoip=True)
+    """Return the client constructed when the FastAPI app was built."""
     return _client
+
+
+def initialize_posthog_log_capture():
+    """Export only purpose-built CareerCards operational logs to PostHog."""
+    global _log_provider
+    settings = get_settings()
+    token = settings.posthog_key.strip()
+    if not token or _log_provider is not None:
+        return _log_provider
+
+    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
+    provider = LoggerProvider()
+    exporter = OTLPLogExporter(
+        endpoint=f"{settings.posthog_host.rstrip('/')}/i/v1/logs",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+    posthog_log_logger.addHandler(LoggingHandler(logger_provider=provider))
+    posthog_log_logger.setLevel(logging.INFO)
+    _log_provider = provider
+    posthog_log_logger.info(
+        "PostHog operational log export configured",
+        extra={"component": "analytics"},
+    )
+    return _log_provider
+
+
+def get_posthog_log_logger() -> logging.Logger:
+    """Return the isolated logger whose purpose-built records are exported."""
+    return posthog_log_logger
+
+
+def shutdown_posthog_log_capture() -> None:
+    """Flush the dedicated log pipeline during application shutdown."""
+    if _log_provider is None:
+        return
+    try:
+        _log_provider.shutdown(timeout_millis=3000)
+    except Exception:
+        logger.warning("PostHog log flush failed during shutdown")
 
 
 def capture(distinct_id: str, event: str, properties: dict | None = None, *, timestamp=None, event_id=None) -> bool:
@@ -27,10 +95,14 @@ def capture(distinct_id: str, event: str, properties: dict | None = None, *, tim
         client = get_posthog()
         if client is None:
             return False
-        accepted, _ = client.capture(distinct_id, event, {**(properties or {}), "$insert_id": str(event_id),
-                                     "$process_person_profile": False, "$ip": None},
-                                     timestamp=timestamp, uuid=event_id)
-        client.flush()
+        accepted = client.capture(
+            event,
+            distinct_id=distinct_id,
+            properties={**(properties or {}), "$insert_id": str(event_id), "$ip": None},
+            timestamp=timestamp,
+            uuid=event_id,
+            options={"process_person_profile": False},
+        )
         return bool(accepted)
     except Exception as error:
         # Do not log SDK exceptions: upstream messages may contain credentials.
