@@ -2,6 +2,11 @@ import { test, expect } from "@playwright/test";
 
 const api = "http://127.0.0.1:55440";
 test.describe.configure({ mode: "serial" });
+test.beforeEach(async ({ context }) => {
+  // Public build-time analytics settings may exist locally. These fixtures must
+  // never emit synthetic student activity to an actual project.
+  await context.route("**/ingest/**", route => route.fulfill({ status: 200, json: {} }));
+});
 
 test("empty database displays the real empty state", async ({ page }) => {
   await page.goto("/?view=cards");
