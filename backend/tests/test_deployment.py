@@ -10,7 +10,7 @@ import test_api as base
 
 PRODUCTION = dict(app_env="production", database_url="postgresql://user:synthetic-password@db.example.test/app?sslmode=require",
                   admin_token="synthetic-admin-token-with-at-least-32-characters", posthog_key="phc_synthetic-test-only",
-                  cors_origins="https://example.test")
+                  cors_origins="https://example.test", frontend_url="https://example.test", public_api_url="https://api.example.test")
 
 
 class ConfigurationTests(unittest.TestCase):
