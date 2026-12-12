@@ -61,6 +61,7 @@ app = FastAPI(
     description="Python backend for Prometheus Sprint 1 journey (publish 5 cards → apply/skip → summary).",
     version="0.1.0",
     lifespan=lifespan,
+    telemetry={"tracing": False, "metrics": False, "logging": False},
 )
 
 app.state.posthog = posthog_client
