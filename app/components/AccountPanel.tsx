@@ -121,7 +121,7 @@ function NotificationSettings({account, configuration, onAccount}: {account: Acc
     <form className="stack" onSubmit={async event => {
       event.preventDefault(); const form = new FormData(event.currentTarget); setBusy(true);setError("");setMessage("");
       const body: NotificationPreferences = {inbox: form.has("inbox"), email: form.has("email"), paused: form.has("paused"), cadence: String(form.get("cadence")) as NotificationPreferences["cadence"], quiet_start: Number(form.get("quiet_start")), quiet_end: Number(form.get("quiet_end")), threshold: Number(form.get("threshold")), max_per_day: Number(form.get("max_per_day"))};
-      try { await request("/api/me/notifications/preferences", {method: "POST", body: JSON.stringify(body)}); onAccount({...account, notification_preferences: body});setMessage("შეტყობინებების არჩევანი შენახულია."); }
+      try { await request("/api/me/notifications/preferences", {method: "POST", body: JSON.stringify(body)}); onAccount(await request<Account>("/api/me"));setMessage("შეტყობინებების არჩევანი შენახულია."); }
       catch (e) {setError(e instanceof Error ? e.message : "შენახვა ვერ მოხერხდა");} finally {setBusy(false);}
     }}>
       <label className="check-label"><input name="inbox" type="checkbox" defaultChecked={prefs.inbox} />შიდა შეტყობინებები</label>
