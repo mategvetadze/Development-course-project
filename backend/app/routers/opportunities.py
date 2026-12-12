@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.accounts import OptionalUser, User, context
+from app.config import get_settings
 from app.contracts import Category, FeedbackIn, Opportunity, RankingExplanation
 from app.db import get_conn
 from app.matching import CITY_GROUPS, city_key, feedback, rank
@@ -99,7 +100,10 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
         items = [serialize(conn, row, snapshot, user["id"] if user else None, explore) for row, _ in scored[start:start + page_size]]
         last = conn.execute("select max(last_success_at) as last from sources where enabled").fetchone()["last"]
         partial = conn.execute("select count(*) as n from sources where enabled and status not in ('ok','unchecked')").fetchone()["n"]
-        ai = conn.execute("select blocked_until from ai_usage where day=current_date").fetchone()
+        settings = get_settings()
+        ai = conn.execute("""select case when requests>=%s or reserved_tokens>=%s
+            then (current_date+1)::timestamptz else blocked_until end as blocked_until
+            from ai_usage where day=current_date""", (settings.ai_daily_requests, settings.ai_daily_tokens)).fetchone()
     return {"items": items, "page": page, "page_size": page_size, "total": len(scored), "has_more": start + page_size < len(scored),
             "candidate_pool_limited": bounded, "context_version": snapshot.context_version if snapshot else None,
             "last_checked_at": last, "partial_sources": partial > 0, "ai_deferred_until": ai["blocked_until"] if ai else None}
