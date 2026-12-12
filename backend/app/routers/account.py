@@ -126,7 +126,8 @@ def notification_preferences(body: NotificationPreferences, user: User):
     if body.email and not user["email_verified"]:
         raise HTTPException(409, "ჯერ დაადასტურეთ ელფოსტა ან დაუკავშირეთ Google ანგარიში")
     with get_conn() as conn:
-        conn.execute("update users set notification_preferences=%s where id=%s", (Jsonb(body.model_dump()), user["id"]))
+        updated = conn.execute("update users set notification_preferences=%s,context_version=context_version+1 where id=%s returning *", (Jsonb(body.model_dump()), user["id"])).fetchone()
+        request_ranking(conn, user["id"], updated["context_version"])
     return {"ok": True, "preferences": body.model_dump()}
 
 
