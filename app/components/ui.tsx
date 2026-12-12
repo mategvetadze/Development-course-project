@@ -22,16 +22,16 @@ export function Icon({ name }: { name: "feed" | "cards" | "save" | "bell" | "set
   return <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 
-export function Modal({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ open, title, onClose, children, returnFocusRef }: { open: boolean; title: string; onClose: () => void; children: ReactNode; returnFocusRef?: { current: HTMLElement | null } }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = returnFocusRef?.current || document.activeElement as HTMLElement | null;
     const element = dialog.current;
     element?.showModal();
     return () => { element?.close(); previous?.focus(); };
-  }, [open]);
+  }, [open, returnFocusRef]);
   if (!open) return null;
   return <dialog ref={dialog} aria-modal="true" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }}>
     <div className="dialog-header"><h2 id={titleId}>{title}</h2><Button variant="ghost" onClick={onClose} aria-label="დახურვა"><Icon name="close" /></Button></div>
