@@ -9,16 +9,18 @@ const emptyCard = () => ({
   field: "",
   source: "",
   source_url: "",
-  students_ok: true,
+  students_ok: "" as boolean | "",
   experience: "",
   hours: "",
   pay: "",
   deadline: "",
 });
 
-export function CuratorForm({ token }: { token: string }) {
+export type DraftCard = ReturnType<typeof emptyCard>;
+
+export function CuratorForm({ token, initialCards = [] }: { token: string; initialCards?: Partial<DraftCard>[] }) {
   const [cards, setCards] = useState(() =>
-    Array.from({ length: 5 }, () => emptyCard())
+    Array.from({ length: 5 }, (_, index) => ({...emptyCard(), ...initialCards[index]}))
   );
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,6 +35,7 @@ export function CuratorForm({ token }: { token: string }) {
     setBusy(true);
     setMessage("");
     try {
+      if (cards.some(card => card.students_ok === "")) throw new Error("ხუთივე ბარათისთვის გადაამოწმეთ სტუდენტების დასაშვებობა. უცნობი პასუხი დასაშვებად არ ითვლება.");
       const res = await fetch(apiUrl("/api/publish"), {
         method: "POST",
         headers: {
@@ -43,7 +46,7 @@ export function CuratorForm({ token }: { token: string }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(apiError(data, "Publish failed"));
-      setMessage(`Published: ${data.card_count} cards (set ${data.set_id})`);
+      setMessage(`გამოქვეყნებულია ${data.card_count} ბარათი (ნაკრები ${data.set_id})`);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Publish failed");
     } finally {
@@ -55,43 +58,41 @@ export function CuratorForm({ token }: { token: string }) {
     <section>
       {cards.map((card, i) => (
         <div className="card" key={i}>
-          <p className="note">Card {i + 1}</p>
+          <p className="note">ბარათი {i + 1}</p>
           {(
             [
-              ["role", "Role"],
-              ["company", "Company"],
-              ["field", "Field"],
-              ["source", "Source"],
-              ["source_url", "Source URL"],
-              ["experience", "Experience required"],
-              ["hours", "Hours"],
-              ["pay", "Pay"],
-              ["deadline", "Deadline (YYYY-MM-DD)"],
+              ["role", "პოზიცია"],
+              ["company", "ორგანიზაცია"],
+              ["field", "მიმართულება"],
+              ["source", "წყარო"],
+              ["source_url", "წყაროს URL"],
+              ["experience", "მოთხოვნილი გამოცდილება"],
+              ["hours", "განრიგი"],
+              ["pay", "ანაზღაურება"],
+              ["deadline", "ბოლო ვადა (YYYY-MM-DD)"],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} style={{ display: "block", marginBottom: "0.4rem" }}>
+            <label key={key} className="field">
               <span className="note">{label}</span>
               <input
-                style={{ width: "100%", padding: "0.45rem" }}
+                type={key === "deadline" ? "date" : key === "source_url" ? "url" : "text"}
                 value={String(card[key])}
                 onChange={(e) => update(i, key, e.target.value)}
               />
             </label>
           ))}
-          <label className="note">
-            <input
-              type="checkbox"
-              checked={card.students_ok}
-              onChange={(e) => update(i, "students_ok", e.target.checked)}
-            />{" "}
-            Students / first-years OK
+          <label className="field">
+            სტუდენტების დასაშვებობა
+            <select value={card.students_ok === "" ? "" : String(card.students_ok)} onChange={e => update(i, "students_ok", e.target.value === "" ? "" : e.target.value === "true")}>
+              <option value="">ჯერ არ გადამიმოწმებია</option><option value="true">წყაროთი დადასტურებულია: დაშვებულია</option><option value="false">წყაროთი დადასტურებულია: არ დაიშვება</option>
+            </select>
           </label>
         </div>
       ))}
       <button type="button" className="apply" disabled={busy} onClick={publish}>
-        {busy ? "Publishing…" : "Publish"}
+        {busy ? "ქვეყნდება…" : "ხუთი ბარათის გამოქვეყნება"}
       </button>
-      {message && <p className="note">{message}</p>}
+      {message && <p className="note" role="status">{message}</p>}
     </section>
   );
 }
