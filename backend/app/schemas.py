@@ -23,7 +23,7 @@ class CardIn(BaseModel):
     field: str
     source: str
     source_url: str
-    students_ok: bool = True
+    students_ok: bool
     experience: str
     hours: str
     pay: str = ""
