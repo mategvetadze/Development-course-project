@@ -1,0 +1,12 @@
+{
+  "manifest_version": "runtime-prompts.v1",
+  "review_status": "provisional_pending_separate_prompt_design_chat",
+  "roles": {
+    "discovery": {"execution": "deterministic", "implementation": "jobs.schedule_due", "authority": "enabled verified source IDs only"},
+    "extraction": {"execution": "gemini_cached", "file": "extraction.provisional.txt", "version": "extraction.provisional.v1", "input": "OpportunityEvidence", "output": "Opportunity", "authority": "review draft only"},
+    "eligibility": {"execution": "deterministic", "implementation": "matching.rank", "authority": "hard constraints and tri-state fit"},
+    "ranking": {"execution": "deterministic_with_optional_gemini_explanation", "file": "ranking.provisional.txt", "version": "ranking.provisional.v1", "input": "UserPreferenceContext + Opportunity + deterministic_match", "output": "RankingExplanation", "authority": "explanations only; no score changes"},
+    "memory": {"execution": "deterministic", "implementation": "matching.feedback", "input": "FeedbackIn + session owner + current context", "authority": "bounded reversible evidence-linked preference signals"},
+    "notification": {"execution": "deterministic", "implementation": "notifications.select_matches", "authority": "grounded templates; application enforces consent and delivery"}
+  }
+}
