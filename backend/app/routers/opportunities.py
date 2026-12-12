@@ -29,7 +29,8 @@ def serialize(conn, row, snapshot=None, user_id=None, explore=False):
 def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_length=120), category: Category | None = None,
          city: str = Query(default="", max_length=120), workplace: Literal["remote", "hybrid", "onsite"] | None = None,
          sort: Literal["recommended", "newest", "deadline"] = "recommended", page: int = Query(default=1, ge=1, le=10000),
-         page_size: int = Query(default=12, ge=1, le=30), saved: bool = False, history: bool = False, explore: bool = False):
+         page_size: int = Query(default=12, ge=1, le=30), saved: bool = False, history: bool = False, explore: bool = False,
+         group: Literal["employment", "learning"] | None = None):
     response.headers["Cache-Control"] = "no-store"
     if (saved or history) and not user:
         raise HTTPException(401, "შენახულებისა და ისტორიის სანახავად შედით ანგარიშში")
@@ -49,6 +50,9 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
     if category:
         clauses.append("o.category=%s")
         args.append(category)
+    if group:
+        clauses.append("o.category=any(%s)")
+        args.append(["job", "internship"] if group == "employment" else ["course", "hackathon"])
     if city:
         clauses.append("o.data->>'city' ilike %s")
         args.append(f"%{city}%")
