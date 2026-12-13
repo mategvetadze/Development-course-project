@@ -149,3 +149,12 @@ Observed production URL: https://development-course-project-production.up.railwa
 **Match:** not established; never fill PostHog with expected zero. **Live:** all six remain pending until the specified independent phone/Activity observation. Current deployment labels completion/outbox rows development and its Jinja path differs from the instrumented Next.js workspace. Correct deployment/configuration and measure new traffic; do not reclassify existing tests as real production users.
 
 Next exact actions, before claiming the gate: independently walk the public journey on mobile data; second observer records each exact event and required properties in Activity; confirm production/internal filters, then run the paired count using the window above or a new jointly recorded window. Add the actual dashboard sharing URL only after a logged-out check and non-team event verification. The professor's GitHub access has separately been verified; it does not grant PostHog access.
+
+
+## Shared dashboard and deployed frontend follow-up - 13 December 2026
+
+[Public PostHog dashboard](https://eu.posthog.com/shared/67lJxilb-Eu69fAB1_PknYQCKFuBlw) supplied by the owner and opened by the assistant in a fresh logged-out Chromium context. Its visible title is Your starter dashboard. Public sharing now has direct observed evidence; [dashboard configuration/acceptance record](dashboard-spec.md) separates this from course-specific event/production/non-team verification.
+
+The original Railway root now redirects to https://devoted-education-production-abcb7661.up.railway.app/, which returns the Georgian CareerCards workspace (HTTP 200). Its /privacy page is public and displays the data notice. Backend /health/ready returns database ready and analytics configured; the latest-set API still returns five cards. The legacy /?legacy=1 page now contains the prepared persistent consent outside the replaced client root. These observations supersede the earlier missing-URL/unpublished-consent status without rewriting the earlier timestamped evidence.
+
+No decisions, new completion, external participant or paired count is inferred from those read-only checks. The earlier SQL window/counts above remain historical measurements; no PostHog count was copied into that table from an unrelated dashboard range. Physical mobile-data and exact event/property evidence must still be recorded before marking all six events Live. The existing m2-quality snapshot remains unchanged; this is a later evidence update on main.

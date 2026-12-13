@@ -9,7 +9,7 @@
 | [05-student-cs.md](../../01-discovery/interview-logs/05-student-cs.md) | both | The student said they missed many public vacancies despite searching, adding a different example of the discovery problem. |
 | [06-student-law.md](../../01-discovery/interview-logs/06-student-law.md) | both | The law student's account added a case of a “junior” role requiring three years of experience and a missed legal clinic. |
 
-I personally asked and logged all four interviews. Two were audio recorded and then transcribed; two were conducted through Discord messages. The existing log headers still say the asker and logger were “not recorded,” although I have confirmed my role here; the interviews were added to the repository in [this commit](https://github.com/mategvetadze/Development-course-project/commit/b4712e6).
+I personally asked and logged all four interviews. Two were audio recorded and then transcribed; two were conducted through Discord messages. The log headers were reconciled with this existing personal confirmation during the 13 December [course audit](https://github.com/mategvetadze/Development-course-project/pull/7); that correction is not a new interview or a changed consent record. The original interviews were added in [b4712e6](https://github.com/mategvetadze/Development-course-project/commit/b4712e6).
 
 **The quote I heard myself that mattered most, with its log number:**
 

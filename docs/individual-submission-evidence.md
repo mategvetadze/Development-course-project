@@ -4,7 +4,7 @@ Audited 13 December 2026 against Lab-2 TEAM-REPO-SETUP, Lab-4/HOMEWORK and Lab-7
 
 | Member | Existing source | Concrete state |
 |---|---|---|
-| AS / Archi-lee-Sun | [HW1](../members/Archi-lee-Sun/hw1.md), [HW2](../members/Archi-lee-Sun/hw2.md), [journal](../members/Archi-lee-Sun/pattern-journal.md) | Files exist; personal statement confirms interviews 03–06, now reflected in headers. Retrospective journal timing stays explicit. Actual LMS submission is not evidenced |
+| AS / Archi-lee-Sun | [HW1](../members/Archi-lee-Sun/hw1.md), [HW2](../members/Archi-lee-Sun/hw2.md), [journal](../members/Archi-lee-Sun/pattern-journal.md) | [Personal index](../members/Archi-lee-Sun/README.md) confirms HW1/HW2/journal are already uploaded; personal statement confirms interviews 03–06, now reflected in headers. Retrospective journal timing stays explicit. Actual LMS submission is not evidenced |
 | AP / ANANKE231 | [HW1](../members/ANANKE231/hw1.md), [HW2](../members/ANANKE231/hw2.md), [journal](../members/ANANKE231/pattern-journal.md) | Files exist; Weeks 5–7 copied into journal from her existing authored HW2, with provenance. No new experience or production walk attributed to AP |
 | MG / mategvetadze | [HW1](../members/mategvetadze/hw1.md), [journal](../members/mategvetadze/pattern-journal.md) | HW2 and Weeks 5–7 personal reflection are not supplied. His real commit evidence is listed below so he can write and commit his own report |
 | ST / tabukashvilisaba | [HW1](../members/tabukashvilisaba/hw1.md), [HW2](../members/tabukashvilisaba/hw2.md), [journal](../members/tabukashvilisaba/pattern-journal.md) | Journal consolidated verbatim from existing HW1/HW2; not claimed contemporaneous. HW2 retains a missing walkthrough-commit citation; no supporting commit was invented |
@@ -30,3 +30,10 @@ MG must supply his own Weeks 5–7 pattern/agency/test reflections, what he pers
 - Each student submits their own HW1/HW2 forms and prohibited-AI quizzes/watch-checks through the actual Teams/LMS links. No form, quiz answer or completion receipt is fabricated by this work.
 
 The journal consolidations preserve previously authored material and its retrospective disclosure. They do not change who authored the original reflections or establish that every student made a fresh own-account submission commit. A genuine final review and each person's actual submission remain necessary.
+
+
+## AS upload and M2 form clarification - 13 December follow-up
+
+AS's HW1, HW2 and journal already exist on GitHub and in the m2-quality snapshot. The new [personal index](../members/Archi-lee-Sun/README.md) makes the paths directly accessible. Lab 9 HOMEWORK specifies a team M2 submission; Lab 10 HOMEWORK specifies team model/pricing files. Neither creates an additional personal hw3.md upload.
+
+The owner has supplied the actual dashboard URL, independently opened without login, and the deployed Georgian frontend/legacy consent have been observed. Those later facts are linked in AS's HW2 as an assistant-attributed follow-up; no personal phone experience or raw grading is fabricated. The course form submission itself remains the user's action. The existing tag is not moved by later documentation updates.
