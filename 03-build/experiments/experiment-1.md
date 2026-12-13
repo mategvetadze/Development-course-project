@@ -2,7 +2,7 @@
 
 **The drop this is about:** between "named" and "link sent": 3 people named in sprint-2.md, 0 links sent during the field week (break-readout.md, section 3).
 
-**Frozen baseline claim, evidence corrected 13 December:** the field table reports 0 links delivered during Lab 7?8 and therefore no known externally recruited completions. The original text attributed zero open/completion events to PostHog, but no matching export is attached; those analytics counts remain unverified. Do not equate expected zero with a measured pair.
+**Frozen baseline claim, evidence corrected 13 December:** the field table reports 0 links delivered during Lab 7-8 and therefore no known externally recruited completions. The original text attributed zero open/completion events to PostHog, but no matching export is attached; those analytics counts remain unverified. Do not equate expected zero with a measured pair.
 
 ## The bet
 
@@ -31,7 +31,7 @@ Correction (13 Dec): the first draft of this log said T3 finished all five cards
 
 Delivered: 2 · Opened: 2 · Finished: 0.
 Fewer than 4 links were delivered, so by our own decision rule we run 7 more days and claim nothing. Both people opened the page and neither finished all five cards, so the failure case "opens but no finishes" applies: ST asks both why they stopped and we log the answers. Both are warm contacts (interviewees), so this says nothing about strangers.
-## Audit scope and restart boundary ? 13 December 2026
+## Audit scope and restart boundary - 13 December 2026
 
 This is the canonical lecturer path. The original filename experiment1.md remains a pointer so historical citations still resolve. Hypothesis, one-change protocol, thresholds and original dates above are historical; no claim is made that an extension was actually launched.
 
