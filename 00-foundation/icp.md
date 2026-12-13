@@ -20,7 +20,6 @@ Name (invented) and one-line sketch: Nino, a third-year student at a Georgian un
 | Lado, CS student | ani purtskhvanidze | yes |
 | Ana, management student | saba tabukashvili | yes |
 | Karli, CS student | saba tabukashvili | yes |
-
 | CS-6, first-year CS student (interview 10) | MG, who asked/logged the interview | Interview recorded; current outreach booking not supplied |
 | CS-7, fourth-year CS student (interview 11) | MG, who asked/logged the interview | Interview recorded; current outreach booking not supplied |
 
