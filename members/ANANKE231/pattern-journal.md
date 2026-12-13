@@ -53,4 +53,3 @@ During Week 6, my assigned frontend responsibilities included displaying five op
 ### Week 7 · Ship to learn
 
 During Week 7, I ran the Next.js frontend and FastAPI backend locally to test their integration. Both applications started, but the opportunities could not load because my local database connection or required migrations were unavailable. Saba's report confirms that he subsequently walked the five-card journey on the Railway production website, which showed that the deployed version could complete the main interaction. However, I learned that working frontend functionality and verified analytics are different things. Our team still needs evidence that browser events reach PostHog from the version actually served in production.
-
