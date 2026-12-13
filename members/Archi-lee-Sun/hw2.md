@@ -50,3 +50,10 @@ The [plan](../../02-design/user-testing/test-plan.md) and [findings](../../02-de
 **The field-week person I am responsible for:** not selected. **How and when the link reaches them:** not arranged. Classmates or close friends were possibilities, but no session was booked; W4 PDF p. 22 and W7 PDF p. 4 require suitable participants outside this course. This requirement remains incomplete.
 
 Lecture references use PDF page numbers: W4 = *PDFSE-W4-LECTURE-SLIDES (1).pdf*; W5 = *PDFSE-W5-F26 (1).pdf*; W6 = *PDFSE-W6-Lecture-Slides (1).pdf*; W7 = *PDFSE-W7-F26.pdf*.
+
+
+## Submission follow-up - 13 December 2026
+
+The historical ship report and personal reflection above retain their original dates and scope. HW1, HW2 and the pattern journal are already committed; the [personal coursework index](README.md) gives direct submission links. Lab 9 M2 is the team deliverable, not an additional invented personal assignment.
+
+The owner has now supplied the [shared dashboard](https://eu.posthog.com/shared/67lJxilb-Eu69fAB1_PknYQCKFuBlw). The assistant verified that it opens without login, and separately observed the deployed Georgian frontend redirect, public privacy page and legacy persistent consent. These observations are documented in the [dashboard record](../../03-build/analytics/dashboard-spec.md) and [event-schema follow-up](../../03-build/analytics/event-schema.md). They do not retroactively certify a personal phone walk or independently reconciled production events. No new first-person reflection, participant or judge vote has been added.
