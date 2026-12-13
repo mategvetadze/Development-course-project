@@ -39,9 +39,9 @@ Success: 2 or more of 5. Failure: 0 or 1. There is no between with five people.
 If it succeeds: the Pay row in the model changes from guessed to observed, with "n of 5, December 2026" beside it, and we keep the student subscription. If it fails: we do not lower the price. The teammate who asked goes back to each student who said no with one question: "Who do you think should pay for this, if not you?" Our first candidate for the next test is the counter-move in unit-economics.md section 5: a letter of intent from KIU's career services or from two employers whose posts we curate.
 
 
-## 7. Recorded outcomes and cutoff review ? 13 December 2026
+## 7. Recorded outcomes and cutoff review - 13 December 2026
 
-Sections 1?6 above remain the historical precommitted test. The 11 December deadline is past; missing results cannot be repaired by changing its date or inventing asks.
+Sections 1-6 above remain the historical precommitted test. The 11 December deadline is past; missing results cannot be repaired by changing its date or inventing asks.
 
 | Code | Ask evidence | Recorded action | Exact words / payment evidence |
 |---|---|---|---|
