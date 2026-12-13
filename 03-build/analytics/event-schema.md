@@ -20,6 +20,7 @@ The `Live` column stays `pending` until a separate teammate observes that exact 
 | Supply (precursor) | `curator_publishes_card_set` | Curator's Publish action; FastAPI after database write | `set_id`, `card_count`, `environment`, `is_internal` | MG | pending |
 | Acquisition | `student_opens_card_set` | Student opening the five-card page; browser | `set_id`, `source` (`friend`, `groupchat`, `other`), `environment`, `is_internal` | AP | pending |
 | Activation (precursor) | `student_views_card` | Student viewing at least 50% of a card; browser | `set_id`, `card_id`, `position`, `environment`, `is_internal` | AP | pending |
+| Activation (session start) | `student_starts_card_set` | First successful session start; FastAPI after persistence | `set_id`, `environment`, `is_internal`; anonymous browser ID as distinct_id | MG | pending |
 | Activation (precursor) | `student_decides_card` | Student making a newly saved choice; FastAPI records it | `set_id`, `card_id`, `position`, `decision`, `skip_reason`, `ms_on_card`, `environment`, `is_internal` | AP | pending |
 | Activation (north star) | `student_completes_card_set` | Student finishing five distinct decisions; FastAPI after persistence | `set_id`, `apply_count`, `skip_count`, `ms_total`, `qualifies`, `completion_id`, `metric_version`, `environment`, `is_internal` | MG | pending |
 
@@ -53,7 +54,7 @@ Independently compare the north-star distinct student count against `card_set_co
 
 ## Implementation measurement correction — 12 December 2026
 
-First successful session start queues `student_starts_card_set` once, separately from a browser open. Its properties are `set_id`, `anonymous_id`, `environment`, `is_internal`; the DB timestamp is authoritative. Clean `schema.sql` and migration 004 now agree. The six allowed names are `curator_publishes_card_set`, `student_opens_card_set`, `student_views_card`, `student_starts_card_set`, `student_decides_card`, `student_completes_card_set`. Decisions/completion queue events transactionally; duplicate requests do not queue duplicates.
+First successful session start queues `student_starts_card_set` once, separately from a browser open. Its properties are `set_id`, `environment`, `is_internal`; anonymous ID is the event distinct_id; the DB timestamp is authoritative. Clean `schema.sql` and migration 004 now agree. The six allowed names are `curator_publishes_card_set`, `student_opens_card_set`, `student_views_card`, `student_starts_card_set`, `student_decides_card`, `student_completes_card_set`. Decisions/completion queue events transactionally; duplicate requests do not queue duplicates.
 
 **Account identity rule:** session ownership protects private data independently of measurement. An account's first linked anonymous metric ID is reused on subsequent authenticated devices; APIs return `metric_anonymous_id` to align the browser. Historical anonymous rows are never renamed/backfilled, and existing completions are not re-emitted. Multiple anonymous IDs used before linking remain a historical limitation; they cannot be claimed as verified natural persons.
 
@@ -118,10 +119,18 @@ Set the team's real `cc_anon` values in the backend's `INTERNAL_ANONYMOUS_IDS` b
 
 **Checked by:** PENDING — AP checks browser events with another teammate; MG verifies backend and database counts.
 
-**Events still not Live:** All five until production phone walks and Activity evidence are captured. Assigned owners are in the Events table.
+**Events still not Live:** All six until production phone walks and Activity evidence are captured. Assigned owners are in the Events table.
 
 **Local diagnostic (AP, 25 Nov 2026):** `/health` succeeded, but `/health/ready` returned `Database or required migrations unavailable` and `/api/sets/latest` returned `Database unavailable; please try again`.
 
 This does not establish any production count.
 
 MG must verify the configured Neon connection and migrations; AP can then retry the five-card phone journey.
+
+
+## Lab 9 QA status — 13 December 2026
+
+The README Railway URL was opened in a desktop Chrome browser during this audit. The page returned the student view with five Apply/Skip cards and the text "Anonymous decisions only. No names or contact details." This independently confirms public reachability and the displayed consent/information line. It does **not** confirm a mobile-data walk, a newly persisted production completion or PostHog delivery. No choices were submitted by the auditor (to avoid contaminating the real-user metric). The historical field-week note reports ST's 24 Nov phone completion; no mobile-data or Activity capture accompanies that report.
+
+Source review found all six event names in the schema and implementation: browser open/view in `app/components/StudentCardSet.tsx`, server start/decide/complete in `backend/app/routers/decide.py`, publish in `backend/app/routers/publish.py`. Source evidence is not PostHog evidence; every Live status therefore remains pending. The browser property allowlist is in `app/lib/posting-client.ts`. Its source normalizer maps `instagram` to `other`, so the experiment's Instagram-tagged URLs cannot be used as a distinct PostHog channel yet. Use the manually recorded channel until a verified instrumentation change is deployed.
+

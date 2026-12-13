@@ -6,10 +6,10 @@ Our state: **B — live, nobody came.** The product was live, but no real person
 
 | Source | Count of student_completes_card_set from people who are not our team | Window | How it was counted |
 |---|---|---|---|
-| PostHog | [MG: count] | Lab 7 (17 Nov) to Lab 8 (24 Nov) | Trends insight, total count, internal-user filter on |
-| Database | [AP: count] | same | `select count(*) from (select anonymous_id, set_id from decisions where created_at between '2026-11-17' and '2026-11-24' group by 1, 2 having count(*) = 5) t;` minus our own test ids |
+| PostHog | Not verified — no PostHog export attached | Lab 7 (17 Nov) to Lab 8 (24 Nov) | Trends insight, total count, internal-user filter on |
+| Database | Not verified — no Neon query result attached | same | `select count(*) from (select anonymous_id, set_id from decisions where created_at between '2026-11-17' and '2026-11-24' group by 1, 2 having count(*) = 5) t;` minus our own test ids |
 
-Match: [yes/no]. Checked by AP.
+Match: not verified. Expected zero from the field outreach table; no paired measurement is attached.
 
 Expected: 0 in both, because no link reached a real person before 24 Nov 23:57 (section 3). Any count above 0 is our own testing; ST's own production walk on 24 Nov is one of those and must be excluded.
 
@@ -80,16 +80,16 @@ Wk8 · Field-week read: state B, predicted 2 completions from real people, real 
 
 ## 8. Who is next
 
-Our field table as a funnel: named 3 · link delivered 1 (T3, 24 Nov) · opened 1 · finished 1
+Our field table as a funnel: named 3 · link delivered 1 (T3, 24 Nov) · opened 1 · finished 0 (corrected against Experiment 1 recount on 13 Dec; a second link was delivered later)
 
 | Next person | Channel, and our evidence for it | Sent by | Sent in the lab? |
 |---|---|---|---|
 | T3, management student (interview 01) | Instagram: the channel we interviewed her on (log 01) | ST | Yes: 24 Nov 23:57 |
-| T1, 3rd-year CS student (interview 07) | Messenger, the channel AP used for her interviews | AP | [yes/no] |
-| T2, 2nd-year business student (interview 08) | Messenger | AP | [yes/no] |
-| CS-6, 1st-year CS student (interview 10) | Messenger | MG | [yes/no] |
-| CS-7, 4th-year CS student (interview 11) | Messenger | MG | [yes/no] |
-| CSM-1, CS and Math student (interview 09) | Instagram, as in log 09 | ST | [yes/no] |
+| T1, 3rd-year CS student (interview 07) | Messenger, the channel AP used for her interviews | AP | Not recorded |
+| T2, 2nd-year business student (interview 08) | Messenger | AP | Not recorded |
+| CS-6, 1st-year CS student (interview 10) | Messenger | MG | Not recorded |
+| CS-7, 4th-year CS student (interview 11) | Messenger | MG | Not recorded |
+| CSM-1, CS and Math student (interview 09) | Instagram, as in log 09 | ST | Not recorded |
 
 **The exact message we sent:** "Hi! A few weeks ago you told us about searching for internships. We made a page with 5 openings; for each one, tap Apply or Skip. It takes a few minutes. It's a student project: we count clicks and decisions, never names." followed by the production URL with `?src=instagram` or `?src=friend`.
 
