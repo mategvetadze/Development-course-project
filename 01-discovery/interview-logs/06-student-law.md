@@ -1,6 +1,6 @@
 # Interview 06 · Second-year Law student · (code name: Law-1)
 
-Week: not recorded · Asker: not recorded (source supplied by Archil) · Logger: not recorded · Consent: participant knew the interview would be used for a student project (confirmed by team member on 2026-10-11); recording consent for this individual interview not separately documented · Real or practice: real interview (confirmed by team member); course participation not separately documented
+Week: not recorded · Asker: AS, per existing personal HW1 confirmation · Logger: AS, per the same confirmation · Consent: participant knew the interview would be used for a student project (confirmed by team member on 2026-10-11); recording consent for this individual interview not separately documented · Real or practice: real interview (confirmed by team member); course participation not separately documented
 
 **Context:** Second-year Law student at Akaki Tsereteli State University, not working or interning. Interview source: `archilisinterviews.pdf`, page 4. Public log uses a code name.
 
