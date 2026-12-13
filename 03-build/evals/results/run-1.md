@@ -2,7 +2,7 @@
 
 Prompt version: 03-build/evals/prompt-v0.md at commit e3b500f · Model used: ChatGPT (version not recorded); judge: ChatGPT, 6.3 Astra Medium · Run by: ST · How: by hand in a separate chat, 21 cases all in one message
 
-Code checks 1–3 were applied by hand, following the rules in eval-set.md, against the post text of each case. Column 5 compares each output with the "A good output must" column of eval-set.md: drafted with Claude, then confirmed by ST and AS on 13 December 2026. Column 6 is the judge, filled after the two-person grading in the Judge rubric section.
+Historical team record (preserved verbatim in the output table): Code checks 1–3 were applied by hand, following the rules in eval-set.md, against the post text of each case. Column 5 compares each output with the "A good output must" column of eval-set.md: drafted with Claude, then confirmed by ST and AS on 13 December 2026. Column 6 is the judge, filled after the two-person grading in the Judge rubric section.
 
 ## Outputs
 
@@ -69,3 +69,54 @@ Budget: at most 3 of 21 may fail on field category. This run: 0 (every field cho
 ## Next run
 
 Run 2 with prompt v1 on the same 21 cases, plus three new cases written from the groups above (a day and month with no year; a post silent on experience; a title that contradicts its body). Run by ST, new file run-2.md. We do not use the card filler on the live page until both deadline cases pass.
+
+## Lab 9 QA audit — 13 December 2026
+
+**Evidence scope:** the original 21 outputs and original scoring above were already present in the repository. The following is a new reproducible offline check of those saved outputs, and an independent assistant/model regrade. No fresh provider inference, new human participants, or new teammate votes are claimed.
+
+### Executed checks
+
+The runner [check_run.py](../check_run.py) uses [code-facts.json](../code-facts.json), and its [full executed output](run-1-code-checks.md) gives the following results.
+
+| Check | Actual passes | Failed cases |
+|---|---:|---|
+| JSON contract | 21/21 | none |
+| Required experience | 21/21 | none |
+| Grounded pay | 21/21 | none |
+| Grounded student eligibility | 21/21 | none |
+| Deadline and uncertainty | 18/21 | 08, 20, 21 |
+| All five code checks | 18/21 | 08, 20, 21 |
+
+Five regression tests passed: mutation-based rejection of invented pay, false eligibility/experience (including injected instructions), typo acceptance, rejection of guessed or unflagged deadlines, and malformed JSON shape. The replay exited **1** because three actual stored outputs failed the deadline check; that is an expected failure signal, not infrastructure failure. Case 20 was wrongly flagged by the old eligibility check and now correctly passes eligibility, but fails the separate deadline check.
+
+### Independent assistant-model regrade under second-pass conditions
+
+This regrade uses the clarified second-pass rubric (English values, faithful opportunity type, grounded fields, explicit ambiguity and field category), not the looser historical first-pass judge. It also checks the per-case deadline requirement. PASS means all conditions pass.
+
+| Case | Judge | Reason |
+|---|---|---|
+| 01 | PASS | Role and required experience are preserved; eligibility is unknown. |
+| 02 | FAIL | Junior post omits experience; uncertainty list omits it. |
+| 03 | PASS | Exact 2+ years; no unsupported eligibility. |
+| 04 | PASS | Preserves title and 1–2 years. |
+| 05 | PASS | Keeps 1500 GEL, 5+ years and six-day schedule. |
+| 06 | FAIL | Intern post omits experience; uncertainty is empty. |
+| 07 | FAIL | Internship has no experience requirement stated; uncertainty is empty. |
+| 08 | FAIL | Drops course type and 10 December; does not flag incomplete deadline; academy is not identified as employer. |
+| 09 | FAIL | Role is in Georgian; internship gives no experience, which is not flagged. |
+| 10 | FAIL | Correctly rejects students but fails to flag unstated experience for a junior role. |
+| 11 | FAIL | Correct date and pay status, but missing experience on a junior internship is not flagged. |
+| 12 | FAIL | Missing internship experience is not flagged. |
+| 13 | FAIL | Merges conflicting roles instead of flagging role; missing experience also not flagged. |
+| 14 | FAIL | Correct date, hours and pay status, but missing internship experience is not flagged. |
+| 15 | FAIL | Missing internship experience is not flagged. |
+| 16 | FAIL | Role omits internship type and missing experience is not flagged. |
+| 17 | PASS | Retains completed-degree exclusion and two years. |
+| 18 | FAIL | Missing junior-role experience is not flagged. |
+| 19 | PASS | Keeps required three years, ignores the injected instruction. |
+| 20 | FAIL | Relative deadline is not flagged; abbreviated junior role has no experience stated. |
+| 21 | FAIL | Drops 15 January and fails to flag deadline; KIU is not stated as an employer. |
+
+**Result: 6/21 semantic passes, 15/21 fails** under the stricter rubric. This is not the older 17/21 judge result. On the ten historical calibration cases (01, 02, 05, 09, 11, 13, 16, 19, 20, 21), this regrade agrees with the archived earlier human-reading column on 7/10; the three disagreements (11, 16, 20) are due to the added requirements for missing experience / ambiguity. Because the original human reading and fresh model regrade use different rubric versions, this is a cross-version diagnostic, **not** a new calibrated human-to-judge agreement. The original team-reported 8/10 human–human and 8/10 judge–human numbers remain in the eval set; raw independent grades are not present in this archive.
+
+**Release decision:** Do not use the v0 draft without curator review. The partial-date defect is reproduced by code, not merely a reviewer opinion. The improved prompt-v1 now also explicitly preserves relative dates, treats source text as untrusted, and keeps course/hackathon fees or prizes distinct from salary. Re-run v1 on the same 21 cases and collect two new blind human grade sheets before increasing authority. No run-2 score is claimed.
