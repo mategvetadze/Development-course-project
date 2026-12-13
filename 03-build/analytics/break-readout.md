@@ -41,7 +41,7 @@ Our field table as a funnel, Lab 7 to Lab 8:
 
 **Widest drop:** between "named" and "link sent": 3 named, 0 sent.
 
-What the product did in the same week: the production URL loaded and the five-card journey finished on a phone (ST, 24 Nov: five cards, Apply or Skip on each, "Your apply list" appeared). So the drop is not in the product; it is before anyone reached it.
+What the product did in the same week: the production URL loaded and the five-card journey finished on a phone (ST, 24 Nov: five cards, Apply or Skip on each, "Your apply list" appeared). That is an attributed internal walk, not a verified mobile-data test or proof that the product caused no drop-off. Current expired cards and incomplete source links make that causal claim unsafe.
 
 ## 4. Who is standing at the drop
 
@@ -66,7 +66,7 @@ Why: sprint-2.md tied every send to "after rung 3", and rung 3 (north star event
 
 ## 6. Claims
 
-**Direction:** The product works end to end on a phone; the field week failed on distribution: 3 people named, 0 links sent.
+**Direction:** The team records an internal phone walk, while the field outreach log drops from 3 named to 0 links sent in the original window. This supports a distribution gap; it does not independently establish end-to-end production analytics or rule out product defects.
 
 **Not yet:** anything about whether students decide faster with cards. We have no real-user event to support it, and we make no claim about it.
 
@@ -94,3 +94,13 @@ Our field table as a funnel: named 3 · link delivered 1 (T3, 24 Nov) · opened 
 **The exact message we sent:** "Hi! A few weeks ago you told us about searching for internships. We made a page with 5 openings; for each one, tap Apply or Skip. It takes a few minutes. It's a student project: we count clicks and decisions, never names." followed by the production URL with `?src=instagram` or `?src=friend`.
 
 **Target before Lab 9:** 6 links delivered, 3 people finish all five cards.
+
+## Evidence correction and present state ? 13 December 2026
+
+The state B description above is the team's historical field-week classification. Today the **course gate remains state C: not independently closed**. HTTP reachability is confirmed, but mobile-data walk, paired PostHog/DB count and public dashboard are not. Do not move the old prediction or infer a retroactive experiment launch.
+
+[Read-only production observation](production-observation-2026-12-13.json): live and inspected Neon set match; 15 decisions and 3 completions exist, all completions labelled development. All 19 outbox rows are acknowledged development events (publish 1, decisions 15, completions 3). No production completion is eligible for the north star; acknowledgement is not a PostHog query. Browser open/view and session-start Activity evidence is not present in that outbox. Zero production rows cannot establish a zero-zero parity claim without PostHog.
+
+The current page has two expired deadlines and all five original links point to board indexes. Its short notice omits PostHog/timing and the longer source notice is inside a client-replaced container. These concrete findings put content/consent/measurement verification on the plan before new distribution; they do not justify invented participant interviews or conversions.
+
+Next observation: have the independent reviewer record the mobile-data walk and a second teammate observe exact Activity names; verify updated original details and consent, then send a separately dated, precommitted cohort through the same working URL. Existing ST/AP/MG/AS responsibilities remain proposals until their actual actions are logged. Participant recruitment and new quotes have not been fabricated.
