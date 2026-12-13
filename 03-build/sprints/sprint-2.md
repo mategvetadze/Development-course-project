@@ -33,11 +33,11 @@
 
 | Initials | Hours free | When, specifically |
 |---|---|---|
-| AP — Ani Purtskhvanidze | 5 hours reported; remaining availability to confirm | Frontend integration and testing; exact remaining slots TBD |
-| MG — Mate Gvetadze | TBD | Confirm with MG |
-| AS — Archil Sanikidze | TBD | Confirm with AS |
-| ST — Saba Tabukashvili | TBD | Confirm with ST |
-| **Total confirmed future capacity** | **TBD** | Confirm remaining AP hours and teammates' availability |
+| AP — Ani Purtskhvanidze | 5 hours reported; remaining availability to confirm | Frontend integration and testing; exact remaining slots not recorded |
+| MG — Mate Gvetadze | Not recorded | Confirm with MG |
+| AS — Archil Sanikidze | Not recorded | Confirm with AS |
+| ST — Saba Tabukashvili | Not recorded | Confirm with ST |
+| **Total confirmed future capacity** | **Not recorded** | Confirm remaining AP hours and teammates' availability |
 
 ## Stories this week
 
@@ -101,7 +101,7 @@
 
 **Owner:** MG  
 **Reviewer:** ST  
-**Estimated hours:** TBD
+**Estimated hours:** Not recorded; owner must estimate after confirming remaining scope and actual availability
 
 **Acceptance criteria:**
 
@@ -116,7 +116,7 @@
 
 **Owner:** MG  
 **Reviewer:** AS  
-**Estimated hours:** TBD
+**Estimated hours:** Not recorded; owner must estimate after confirming remaining scope and actual availability
 
 **Acceptance criteria:**
 
@@ -131,7 +131,7 @@
 
 **Owner:** AS  
 **Reviewer:** ST  
-**Estimated hours:** TBD
+**Estimated hours:** Not recorded; owner must estimate after confirming remaining scope and actual availability
 
 **Acceptance criteria:**
 
