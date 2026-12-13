@@ -51,6 +51,6 @@ Committing this file is signing it.
 | Ani | @ANANKE231 | September 28, 2026 |
 | Saba | @tabukashvilisaba | September 28, 2026 |
 
-## Record clarification ? 13 December 2026
+## Record clarification - 13 December 2026
 
 The two unfilled outreach cells above now cite actual existing interview/HW records rather than invented first targets. Participant surnames were removed from the outreach column. Mate's canonical GitHub handle is mategvetadze, matching this repository and his member folder. These are source-backed documentation corrections; the historical signatures/date and team agreements are not a new signing event. No teammate's availability, first-message date or fresh agreement is fabricated.
