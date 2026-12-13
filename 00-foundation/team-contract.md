@@ -10,12 +10,12 @@ Accountabilities below say who makes sure something happens. They do not say who
 
 ## Members and primary accountabilities
 
-| Name | GitHub | Primary accountability | First outreach target (a real person) |
+| Name | GitHub | Primary accountability | Recorded outreach evidence (historical first target where known) |
 | :--- | :--- | :--- | :--- |
-| Archil Sanikidze | @Archi-lee-Sun | Discovery: interview quality, synthesis | [we will write] |
-| Mate Gvetadze | @mate_gvetadze | Build: repo, fullstack development, code | [we will write] |
-| Ani purtskhvanidze | @ANANKE231 | Build: fullstack development, deployment | lado sitchinava |
-| Saba | @tabukashvilisaba | Delivery: deadlines, submissions, milestone tags | anna pakhuridze |
+| Archil Sanikidze | @Archi-lee-Sun | Discovery: interview quality, synthesis | CS student in interview 03; AS confirms asking/logging in members/Archi-lee-Sun/hw1.md; earliest target not dated |
+| Mate Gvetadze | @mategvetadze | Build: repo, fullstack development, code | CS-6 in interview 10; MG recorded as asker/logger; earliest target not dated |
+| Ani purtskhvanidze | @ANANKE231 | Build: fullstack development, deployment | Lado, CS student |
+| Saba | @tabukashvilisaba | Delivery: deadlines, submissions, milestone tags | Ana, management student |
 
 > **Note on 4-member setup:** Build accountability is shared between Mate and Ani across fullstack development (both frontend and backend) and deployment to satisfy the 4-member structure requirement.
 
@@ -47,6 +47,10 @@ Committing this file is signing it.
 | Name | GitHub | Date |
 | :--- | :--- | :--- |
 | Archil Sanikidze | @Archi-lee-Sun | September 28, 2026 |
-| Mate Gvetadze | @mate_gvetadze | September 28, 2026 |
+| Mate Gvetadze | @mategvetadze | September 28, 2026 |
 | Ani | @ANANKE231 | September 28, 2026 |
 | Saba | @tabukashvilisaba | September 28, 2026 |
+
+## Record clarification ? 13 December 2026
+
+The two unfilled outreach cells above now cite actual existing interview/HW records rather than invented first targets. Participant surnames were removed from the outreach column. Mate's canonical GitHub handle is mategvetadze, matching this repository and his member folder. These are source-backed documentation corrections; the historical signatures/date and team agreements are not a new signing event. No teammate's availability, first-message date or fresh agreement is fabricated.
