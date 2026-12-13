@@ -1,6 +1,6 @@
 # Interview 05 · Third-year Computer Science student · (code name: CS-4)
 
-Week: not recorded · Asker: not recorded (source supplied by Archil) · Logger: not recorded · Consent: participant knew the interview would be used for a student project (confirmed by team member on 2026-10-11); recording consent for this individual interview not separately documented · Real or practice: real interview (confirmed by team member); course participation not separately documented
+Week: not recorded · Asker: AS, per existing personal HW1 confirmation · Logger: AS, per the same confirmation · Consent: participant knew the interview would be used for a student project (confirmed by team member on 2026-10-11); recording consent for this individual interview not separately documented · Real or practice: real interview (confirmed by team member); course participation not separately documented
 
 **Context:** Third-year Computer Science student, not working. The source contains answers only, without question text. Interview source: `archilisinterviews.pdf`, page 3. Public log uses a code name.
 
