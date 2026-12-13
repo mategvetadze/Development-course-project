@@ -33,11 +33,11 @@
 
 | Initials | Hours free | When, specifically |
 |---|---|---|
-| AP — Ani Purtskhvanidze | 5 hours reported; remaining availability to confirm | Frontend integration and testing; exact remaining slots TBD |
-| MG — Mate Gvetadze | TBD | Confirm with MG |
-| AS — Archil Sanikidze | TBD | Confirm with AS |
-| ST — Saba Tabukashvili | TBD | Confirm with ST |
-| **Total confirmed future capacity** | **TBD** | Confirm remaining AP hours and teammates' availability |
+| AP — Ani Purtskhvanidze | 5 hours reported; remaining availability to confirm | Frontend integration and testing; exact remaining slots not recorded |
+| MG — Mate Gvetadze | Not recorded | Confirm with MG |
+| AS — Archil Sanikidze | Not recorded | Confirm with AS |
+| ST — Saba Tabukashvili | Not recorded | Confirm with ST |
+| **Total confirmed future capacity** | **Not recorded** | Confirm remaining AP hours and teammates' availability |
 
 ## Stories this week
 
@@ -101,7 +101,7 @@
 
 **Owner:** MG  
 **Reviewer:** ST  
-**Estimated hours:** TBD
+**Estimated hours:** Not recorded; owner must estimate after confirming remaining scope and actual availability
 
 **Acceptance criteria:**
 
@@ -116,7 +116,7 @@
 
 **Owner:** MG  
 **Reviewer:** AS  
-**Estimated hours:** TBD
+**Estimated hours:** Not recorded; owner must estimate after confirming remaining scope and actual availability
 
 **Acceptance criteria:**
 
@@ -131,7 +131,7 @@
 
 **Owner:** AS  
 **Reviewer:** ST  
-**Estimated hours:** TBD
+**Estimated hours:** Not recorded; owner must estimate after confirming remaining scope and actual availability
 
 **Acceptance criteria:**
 
@@ -169,3 +169,21 @@ This is the original prediction target, not a claim about the actual result. Do 
 ## The DECISIONS.md line
 
 `Wk7 · Gate open at rung 0 (unverified): production phone access, completed journey, PostHog Activity, reconciliation and dashboard still require evidence; owners and remaining work in sprint-2.md · evidence: README.md, 03-build/analytics/event-schema.md, 03-build/sprints/sprint-2.md · owner: AP`
+
+## Current handoff - 13 December 2026
+
+The tables above record the original Lab 7-8 plan, not a newly verified sprint review. The actual later experiment delivered two links and recorded two opens/zero finishes; see [canonical Experiment 1](../experiments/experiment-1.md). Do not overwrite its frozen prediction or infer that each historic participant row has a new completed session.
+
+| Gate/action | Observed now | Next accountable action |
+|---|---|---|
+| Public URL | Railway returns HTTP 200 and five legacy cards | Owner/friend supplies exact updated frontend URL; retain old URL as legacy until checked |
+| Independent phone journey | Not observed on mobile data | Actual tester records date/time, host, five choices, final summary and any failure; record reviewer identity with consent |
+| Current, real content | Two expired cards; five generic board-index links | Curator verifies exact detail pages/facts, replaces expired listings, reviews and publishes five supported cards |
+| Consent | Persistent explanatory copy prepared outside legacy client root | Deployment operator publishes correct revision; reviewer verifies displayed persistent notice on actual live journey |
+| Events | Development database/outbox evidence only | Analytics owner checks exact six event names/properties in production PostHog Activity; distinguish curator vs student actors |
+| Reconciliation | Production/non-internal DB eligible denominator 0; PostHog not queried | Compare both sources in the same explicit window/filters and record counts. Development completions cannot count as external users |
+| Dashboard | Configuration ready; share not supplied | Owner shares three-tile dashboard, checks incognito and records real non-team event |
+
+These are proposed responsibilities following existing roles, not claims that MG/AP/ST accepted fresh hours or performed these actions. The user says a friend is running the updated app and will supply phone/PostHog results later. No date is invented for that delivery. AS coordinates the requested audit; assistant source/document changes do not constitute the independent teammate review.
+
+Until the physical and analytics evidence exists, keep the gate open and freeze growth claims. Record raw observations in [event schema](../analytics/event-schema.md), cross-link the [production observation](../analytics/production-observation-2026-12-13.json), and update this table only when the relevant action actually occurs. The course [requirement ledger](../../docs/course-requirements.md) separates remaining personal research/submission obligations.

@@ -1,0 +1,120 @@
+{
+  "observed_at": "2026-12-13T21:26:24.352898+04:00",
+  "observer": "Codex assistant; HTTP and read-only SQL, not a human phone walk",
+  "production_url": "https://development-course-project-production.up.railway.app",
+  "http_status": {
+    "/": 200,
+    "/health": 200,
+    "/health/ready": 200,
+    "/api/sets/latest": 200
+  },
+  "ui": "legacy Jinja",
+  "readiness": {
+    "ok": true,
+    "database": "ready",
+    "analytics_configured": true
+  },
+  "render_scope": "HTTP source and public latest-set JSON; no browser decisions submitted",
+  "visible_source_notice": "Anonymous decisions only. No names or contact details.",
+  "transient_source_notice": "We record your Apply and Skip taps with a random id, never your name. CareerCards is a student project at KIU.",
+  "transient_notice_location": "inside #root, replaced by client rendering",
+  "cards": [
+    {
+      "role": "Backend Intern",
+      "deadline": "2026-12-15",
+      "source_url": "https://www.linkedin.com/jobs/"
+    },
+    {
+      "role": "Junior QA Intern",
+      "deadline": "2026-12-10",
+      "source_url": "https://jobs.ge/"
+    },
+    {
+      "role": "Frontend Intern",
+      "deadline": "2026-12-20",
+      "source_url": "https://www.hr.ge/"
+    },
+    {
+      "role": "Data Assistant Intern",
+      "deadline": "2026-12-08",
+      "source_url": "https://jobs.ge/"
+    },
+    {
+      "role": "Junior Software Engineer",
+      "deadline": "2026-12-30",
+      "source_url": "https://www.linkedin.com/jobs/"
+    }
+  ],
+  "expired_roles": [
+    "Junior QA Intern",
+    "Data Assistant Intern"
+  ],
+  "source_link_limit": "All five source_url values are generic board indexes, not verifiable original detail pages. No replacement facts invented.",
+  "database": {
+    "transaction_read_only": true,
+    "matches_live_set": true,
+    "tables": [
+      "analytics_outbox",
+      "card_set_completions",
+      "card_sets",
+      "cards",
+      "decisions",
+      "student_set_sessions"
+    ],
+    "row_counts": {
+      "analytics_outbox": 19,
+      "card_set_completions": 3,
+      "card_sets": 1,
+      "cards": 5,
+      "decisions": 15,
+      "student_set_sessions": 11
+    },
+    "completions_by_environment": [
+      {
+        "environment": "development",
+        "is_internal": false,
+        "completion_events": 3,
+        "qualifying_events": 3,
+        "min_ms_total": 51332,
+        "max_ms_total": 137945
+      }
+    ],
+    "outbox_by_event_environment": [
+      {
+        "event": "curator_publishes_card_set",
+        "environment": "development",
+        "queued": 1,
+        "acknowledged": 1
+      },
+      {
+        "event": "student_completes_card_set",
+        "environment": "development",
+        "queued": 3,
+        "acknowledged": 3
+      },
+      {
+        "event": "student_decides_card",
+        "environment": "development",
+        "queued": 15,
+        "acknowledged": 15
+      }
+    ]
+  },
+  "slo_28_days": {
+    "start_inclusive": "2026-11-15T21:26:24.352898+04:00",
+    "end_exclusive": "2026-12-13T21:26:24.352898+04:00",
+    "environment": "production",
+    "is_internal": false,
+    "denominator": 0,
+    "within_five_minutes": 0,
+    "attainment_percent": null,
+    "qualifying_distinct_students": 0
+  },
+  "not_verified": [
+    "mobile-data phone journey",
+    "independent teammate Activity observation",
+    "non-team status of historic development identities",
+    "PostHog query parity and public dashboard",
+    "live deployment of current repository template"
+  ]
+}

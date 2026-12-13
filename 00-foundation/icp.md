@@ -12,14 +12,18 @@ Name (invented) and one-line sketch: Nino, a third-year student at a Georgian un
 
 **What they are NOT:** Experienced developers looking for senior or full-time roles; they search with different requirements and often through recruiters.
 
-**How we reach four of them this week:**
+**Documented contact routes (not a new booking claim):**
 
 | Person or channel | Who on our team | Contacted? |
 |---|---|---|
-| Murtaz Babunashvili | saba tabukashvili | yes |
-| Lado Sitchinava | ani purtskhvanidze | yes |
-| Anna Pakhuridze | saba tabukashvili | yes |
-| karli mukbaniani | saba tabukashvili | yes |
+| Murtaz, student | saba tabukashvili | yes |
+| Lado, CS student | ani purtskhvanidze | yes |
+| Ana, management student | saba tabukashvili | yes |
+| Karli, CS student | saba tabukashvili | yes |
+| CS-6, first-year CS student (interview 10) | MG, who asked/logged the interview | Interview recorded; current outreach booking not supplied |
+| CS-7, fourth-year CS student (interview 11) | MG, who asked/logged the interview | Interview recorded; current outreach booking not supplied |
+
+The first four contacted statuses are historical team records. The extra two are existing interview contacts, not invented recruits or completed prototype sessions. No personal surnames/contact details belong in this public file. Confirm current availability before planning a new five-person test.
 
 **Evidence so far:** `00-foundation/problem-pool.md`; interview logs `01-discovery/interview-logs/01` to `09` (details cited by number above).
 

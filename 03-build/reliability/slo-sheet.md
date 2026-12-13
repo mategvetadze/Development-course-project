@@ -37,3 +37,15 @@ where environment = 'production' and is_internal = false
 ```
 
 For parity, also exclude the same known internal anonymous IDs in both systems. `null` is the correct percentage for an empty denominator. This query is provided for execution against Neon by the team; no production result is claimed here. Report actual numerator/denominator and window, not only a percentage. The SLO says nothing about people who never finish; track abandonment separately using session starts versus completion.
+
+## Executed read-only measurement - 13 December 2026
+
+The matching live Neon database was queried in a read-only transaction. Evidence: [dated aggregate observation](../analytics/production-observation-2026-12-13.json). This upgrades the earlier unexecuted query plan to an actual DB observation; it does not claim a PostHog or mobile verification.
+
+Window: **[2026-11-15T21:26:24.352898+04:00, 2026-12-13T21:26:24.352898+04:00)**, Asia/Tbilisi. Filters: `environment='production'`, `is_internal=false`. Denominator: **0**; within five minutes: **0**; attainment: **N/A (empty denominator)**. Qualifying distinct students in that same window: **0**.
+
+All-time diagnostic, kept outside the SLO: 3 completions exist, all environment=development, is_internal=false. Each qualifies by stored timing (range 51,332-137,945 ms), but none may enter the production numerator or denominator. These IDs are not independently classified as real external users. Do not relabel old rows as production or claim that three tests passed the real-user SLO.
+
+The all-time analytics outbox has 19 acknowledged development rows: publish 1, decision 15, completion 3. Provider acknowledgement is not a query of PostHog, nor does it prove the required browser events fired. The exact PostHog window/filters and dashboard remain to be checked with read/query access. Keep the first mismatch/absence instead of replacing it with an expected zero.
+
+Recovery action before the next real cohort: correct the deployed environment/internal-traffic configuration, deploy the persistent notice, verify current source detail links and have an independent phone walk observed in Activity. Then collect a new real production sample. No historical evidence or genuine user session has been manufactured to improve the indicator.

@@ -4,13 +4,16 @@
 <p class="note">CareerCards · legacy five-card view · <a href="{{ frontend_url }}">Open the Georgian student workspace</a></p>
 <h1>Five openings. One decision each.</h1>
 <p>Read who can apply, experience, hours, pay and deadline. Tap Apply or Skip — you should not need to open the original post just to see if you qualify.</p>
-<div id="root">
-  
-<p class="note">
-  We record your Apply and Skip taps with a random id,
-  never your name. CareerCards is a student project at KIU.
+<p class="note" id="privacy-notice">
+  CareerCards is a KIU student project. We store your Apply/Skip choices,
+  skip reasons and server-measured completion time with a random browser ID
+  in Neon PostgreSQL, and send defined pseudonymous events to PostHog (EU).
+  This five-card flow does not ask for your name or email.
+  For deletion requests, contact
+  <a href="https://www.instagram.com/Saba_Tabukashvili/">@Saba_Tabukashvili</a>
+  and share your browser ID privately.
 </p>
-
+<div id="root">
   <div class="card"><p class="note">Loading…</p></div>
 </div>
 <p class="note">This legacy five-card page stores anonymous decisions and server-derived timing. The separate account workspace stores profiles and optional email preferences. Read its privacy notice before creating an account.</p>

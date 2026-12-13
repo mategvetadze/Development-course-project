@@ -1,9 +1,14 @@
-# Outreach Tracker
+# Outreach tracker
 
-| Who (first name or code, role) | Fits our ICP because | Channel | Sent (week, by) | Reply | Interview (day, time, asker, logger) |
+Existing team records normalized on 13 December 2026; no new messages sent or response dates invented. First names/codes only. Historical outreach is distinct from prototype sessions, field-week links and paid commitments.
+
+| Contact and role | ICP fit / evidence | Channel recorded | Sent record | Reply record | Interview record |
 |---|---|---|---|---|---|
-| Murtaz, KIU student | 20, studies programming, wants a part-time web developer job, searches LinkedIn and social networks | massanger | Wk2, Ani | yes | 8 octomber 9pm saba tabukashvili |
-| Lado, computer science student | he is a third year student and still trying to find job  | face-to-face | Wk2, Ani | massanger | yes | 7 octomber 2 pm , ani purtskhvanidze |
-| Ana, management student at kiu | she also trying to find job but her priority is to get experience and knowledge of her profesion and not money , without experience it is hard for her | instagram | Wk2, Saba | yes | 8 octomber 10pm saba tabukashvili |
-| Karli, computer science student at free university  | he wants to start job as java developer  and also wants to be private teacher in math and physics , but his problem also is to still trying to find normal job like that  | instagram | Wk2, Saba | yes | 7 octomber 1 pm saba tabukashvili |
+| Murtaz, KIU programming student | Seeks part-time field-related work | Messenger (legacy spelling corrected) | Wk2, Ani | Yes, historical report | 8 October, 21:00; Saba; year/context as historical team file |
+| Lado, third-year CS student | Searching for first field-related job | Face-to-face and Messenger both occur in original malformed row; order unverified | Wk2, Ani | Yes reported; exact text unavailable | 7 October, 14:00; Ani |
+| Ana, KIU management student | Wants experience/knowledge; lacks job experience | Instagram | Wk2, Saba | Yes, historical report | 8 October, 22:00; Saba |
+| Karli, CS student | Seeks Java development/tutoring work | Instagram | Wk2, Saba | Yes, historical report | 7 October, 13:00; Saba |
+| CS-6, first-year CS student | Interview 10: inexperienced job seeker, saved posts without applying | Channel not recorded in interview; pricing plan proposes Messenger | Original invitation date not recorded; interview exists | Interview participation recorded, no new outreach reply claimed | MG asked/logged interview 10; date not recorded |
+| CS-7, fourth-year CS student | Interview 11: internship experience and continued field-relevant search | Channel not recorded in interview; pricing plan proposes Messenger | Original invitation date not recorded; interview exists | Interview participation recorded, no new outreach reply claimed | MG asked/logged interview 11; date not recorded |
 
+Six actual recorded contact routes satisfy a contact-list count, not six confirmed upcoming appointments. Private contact details stay with the real sender. Links to [interview 10](interview-logs/10-student-cs.md), [interview 11](interview-logs/11-student-cs.md), [prototype plan](../02-design/user-testing/test-plan.md) and [pricing outcomes](../04-gtm/pricing-test.md) distinguish which actions are actually evidenced. Do not retrospectively turn a proposed channel into a delivered product link.

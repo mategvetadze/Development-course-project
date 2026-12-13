@@ -87,6 +87,8 @@ The script exits 1 when model outputs fail any deterministic check, and 2 for fa
 
 ## Judge rubric
 
+The exact ten inputs, saved outputs, hashes and current conditions are now collected in [the blind calibration pack](calibration-pack.md). ST and AS must each provide their own independent vote record; no assistant-generated grade is attributed to them. The historical aggregate agreements below remain reported figures until their raw sheets are available.
+
 **First pass (team-reported historical calibration).** Graded by hand first by: ST and AS, on outputs for cases 01, 02, 05, 09, 11, 13, 16, 19, 20, 21. We agreed on: 7 of 10. Judge against human, same ten outputs: agreed on 6 of 10. Both under 8, so the conditions were too vague to grade by.
 
 First-pass conditions (replaced):

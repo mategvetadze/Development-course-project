@@ -1,23 +1,23 @@
 # CareerCards pilot privacy notice
 
-Updated 13 December 2026. A student project, not a company. The visible notice in the product is `/privacy` (Next.js app); the legacy Jinja page carries a one-line note that links to it. Production has not been redeployed with the expanded app; see "The consent line".
+Updated 13 December 2026. A student project. The supplied Railway root currently serves the legacy anonymous Jinja journey. A read-only inspection confirmed only six original tables in its matching Neon database: card_sets, cards, decisions, student_set_sessions, card_set_completions and analytics_outbox. The account/profile/email rows below describe the expanded repository implementation, not data proved to exist in that deployed database. Next.js /privacy exists in source; a live Railway privacy route or expanded deployment has not been verified. See the dated production observation and consent section.
 
 ## What we hold
 
 | What we hold | Why | Where it lives | Who can see it | How long |
 |---|---|---|---|---|
-| `decisions.anonymous_id` (random browser ID), `decision`, `skip_reason`, `ms_on_card`, `created_at` | To count how many students finish five apply-or-skip decisions (our course experiment) | Our PostgreSQL database (Neon) | Project operators with database access (the four team members) | Until semester end, February 2027, or until a deletion request |
+| `decisions.anonymous_id` (random browser ID), `decision`, `skip_reason`, `ms_on_card`, `created_at` | To count how many students finish five apply-or-skip decisions (our course experiment) | Our PostgreSQL database (Neon) | Authorized project operators with database access; individual grants not audited | Until semester end, February 2027, or until a deletion request |
 | `student_set_sessions`, `card_set_completions`: `anonymous_id`, `started_at`, `completed_at`, `ms_total`, `apply_count`, `skip_count` | To measure how long the five cards take | Our database | Project operators | Same |
 | PostHog events `student_opens_card_set`, `student_views_card`, `student_decides_card`, `student_completes_card_set`: `set_id`, `card_id`, `decision`, `skip_reason`, `ms_total`, `source`, pseudonymous ID | To read the same counts in a dashboard | PostHog, EU host | Project operators | PostHog project retention (not yet verified by us) |
 | `users.email`, password hash (scrypt) or Google subject ID | So you can sign in and keep saves across devices | Our database | Project operators; the app only shows you your own | Until you delete your account |
 | `account_sessions` (hashed), `account_challenges` (reset and verify links) | Keeps you signed in; recovery | Our database | Project operators | Sessions expire by policy; reset links expire in 30 minutes |
 | Profile labels, preferences, inferred preferences, `feedback_events`, saved and history state | To rank openings for you and let you reverse it | Our database | You (settings); project operators | Until you reset memory, reset the profile, or delete the account |
-| `notifications`, `email_outbox` | Opted-in email about matching openings | Our database; sender SMTP or Gmail API | You; project operators; the mail sender | Until you pause, unsubscribe or delete the account |
+| `notifications`, `email_outbox` | Opted-in email about matching openings | Our database; sender SMTP or Gmail API | You; project operators; the mail sender | Until account deletion or a verified retention purge; pause/unsubscribe stops future mail, not existing history |
 | Public opening text, URLs, content hashes, `opportunity_evidence` | Show where each card came from; remove duplicates | Our database | Project operators; curator | Shared source data is not removed by account deletion |
 | Job and run records, `admin_audit` | Reliability and curator review | Our database | Project operators | Sanitized: no passwords or profile text |
 | Sender refresh token (optional Gmail API) | Send alert emails from one sender account | Our database, encrypted | Project operators | Until disconnected |
 
-## Source-level personal-data inventory
+## Source-level personal-data inventory (deployed scope distinguished above)
 
 The following inventory was cross-checked against the database
 schema, migrations, application contracts and analytics events.
@@ -54,7 +54,7 @@ prompts or analytics events.
 
 Production retention settings and migration status require
 independent confirmation.
-## What our AI feature sends out of our product
+## External processing when the expanded feature is enabled
 
 - **Card and source extraction:** public opening text, with contact patterns removed first, goes to Google Gemini (Developer API, free tier). Output is a draft. A curator checks it and the model cannot publish.
 - **Personalized explanation:** off by default; switched on by a checkbox in your profile. It sends only matching attributes, bounded preference context and the one opening concerned.
@@ -67,25 +67,19 @@ independent confirmation.
 - **Anonymous data:** message Instagram @Saba_Tabukashvili (a team member reads it). Send your browser ID privately, never publicly. We will find the pseudonymous rows before deleting them.
 - **Not removed automatically:** older anonymous course records, provider copies and hosting backups. Semester-end deletion in February 2027 is team work we still have to do and verify.
 
-## The consent line
+## The consent line and exact deployment evidence
 
-The exact sentence on our page, and where it appears:
+**Observed live at 13 December, 21:23 Asia/Tbilisi:** `https://development-course-project-production.up.railway.app/` returns the old persistent footer: "Anonymous decisions only. No names or contact details." Another source paragraph says choices are recorded with a random ID, but is inside #root and is replaced by client rendering. Neither observation proves the updated copy has been deployed.
 
-- Next.js app, under the five-card flow: "ანონიმური გადაწყვეტილებები და დასრულების დრო ინახება. PostHog-ში მხოლოდ განსაზღვრული მოქმედებები იგზავნება." followed by a link to `/privacy` (`app/components/StudentWorkspace.tsx`).
-- Legacy Jinja page (the one the Railway URL served when last observed): "This legacy five-card page stores anonymous decisions and server-derived timing. The separate account workspace stores profiles and optional email preferences. Read its privacy notice before creating an account." (`backend/app/templates/student.html`).
+**Prepared persistent five-card notice** in backend/app/templates/student.html, above #root and therefore above the first card after client rendering:
 
-**Observed live link:** https://development-course-project-production.up.railway.app/
+> CareerCards is a KIU student project. We store your Apply/Skip choices, skip reasons and server-measured completion time with a random browser ID in Neon PostgreSQL, and send defined pseudonymous events to PostHog (EU). This five-card flow does not ask for your name or email. For deletion requests, contact @Saba_Tabukashvili and share your browser ID privately.
 
-The public student page was checked on 13 December 2026.
-The following existing notice was visible:
+This is an information/consent line about the anonymous course flow; it does not assert that a separate legal opt-in checkbox exists. Expanded AI explanation/email each have explicit account opt-in controls. Student Google sign-in does not grant inbox read or sender permission.
 
-"Anonymous decisions only. No names or contact details."
+The Next.js five-card notice remains: anonymous decisions and completion time are stored; only defined actions go to PostHog, with a link to /privacy. Its presence in source is not production publication.
 
-This is evidence of the existing live information notice.
-If an explicit consent statement is required, the wording must
-be verified on the deployed page.
-
-No new production decisions were submitted during this check.
+**Publication status:** current repository copy prepared; live replacement not yet observed. The owner must deploy the reviewed commit on Railway and verify the exact persistent text after cards load/reload. A Git merge alone is not evidence of that host update. [HTTP and SQL evidence](../03-build/analytics/production-observation-2026-12-13.json) contains no student IDs, tokens or private contact information. No production decisions were submitted for the audit.
 
 ## What we checked
 
