@@ -1,6 +1,19 @@
 # Problem hypothesis — Week 4 retrospective structure
 
-The six-section structure was added in Week 4 after the first interviews to organize the original hypothesis. The falsification criterion was also written after the first interviews, not before them. The headings have not been verified against the course template.
+The six-section structure was added in Week 4 after the first interviews to organize the original hypothesis. The falsification criterion was also written after the first interviews, not before them. The Lab-2 template has now been checked: its six slots are who / struggle / when / cost / workaround / falsification. The mapping below reconstructs their content from existing records without claiming they were frozen before interviewing.
+
+## Six-slot reconstruction checked against the lecturer template
+
+| Required slot | Existing source-backed content | Timing status |
+|---|---|---|
+| We believe: who | Georgian university students seeking an internship/entry-level role in their study field | Original broad target; narrowed by ICP and logs 01?09 |
+| Struggle with | Original belief: too few field-relevant opportunities or unfair requirements/pay | Original hypothesis; later verdict killed, not current validated claim |
+| When | When opening and sorting job posts while trying to find work compatible with studies | Retrospective specificity from logs 01, 04, 06?09 |
+| Costs them | Reported search time, unclear eligibility and missed deadlines; no invented aggregate cost | Specific costs now sourced in problem-statement.md, not pre-interview observations |
+| Today they | Search job boards, company/social/university channels and ask friends or posters | Logs 01, 04?09; not a solution pitch |
+| We are wrong if | Students do not spontaneously raise too few field-relevant jobs or unfair pay/requirements before prompting | Written retrospectively; cannot satisfy the pre-interview timing requirement |
+
+Individual silent beliefs and a contemporaneous pre-interview falsification freeze are not archived. They cannot be supplied by the assistant. Git history records a first hypothesis entry on 10 October and interview-log commits on 11 October, while the outreach tracker describes interviews on 7?8 October; a commit before the logs is therefore not proof of a hypothesis before the interviews. The historical Week 3 killed verdict is preserved below and in DECISIONS.md. No commit dates or original evidence were rewritten.
 
 ## 1. Target group
 University students in Georgia seeking field-relevant employment while studying.
