@@ -135,7 +135,7 @@ The README Railway URL was opened in a desktop Chrome browser during this audit.
 Source review found all six event names in the schema and implementation: browser open/view in `app/components/StudentCardSet.tsx`, server start/decide/complete in `backend/app/routers/decide.py`, publish in `backend/app/routers/publish.py`. Source evidence is not PostHog evidence; every Live status therefore remains pending. The browser property allowlist is in `app/lib/posting-client.ts`. Its source normalizer maps `instagram` to `other`, so the experiment's Instagram-tagged URLs cannot be used as a distinct PostHog channel yet. Use the manually recorded channel until a verified instrumentation change is deployed.
 
 
-## Actual gate observation ? 13 December 2026
+## Actual gate observation - 13 December 2026
 
 Observed production URL: https://development-course-project-production.up.railway.app/. HTTP root, health, readiness and latest-set all returned 200; five cards are present in the public API. This is a desktop HTTP/read-only SQL observation by the Codex assistant, not a teammate's phone on mobile data. The matching live set was confirmed without exporting anonymous IDs.
 
