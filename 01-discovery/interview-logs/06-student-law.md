@@ -22,3 +22,5 @@ Week: not recorded · Asker: not recorded (source supplied by Archil) · Logger:
 **Next:** Ask to examine the last rejected listing and distinguish missing information from a genuinely unavailable suitable role.
 
 **Source and verification:** `archilisinterviews.pdf`, p. 4. A team member confirmed on 2026-10-11 that the interview was real and the participant knew it would be used for a student project. Interview date, interviewer/logger, individual recording consent and course participation remain undocumented in the PDF.
+
+Record clarification, 13 December 2026: authorship is sourced to members/Archi-lee-Sun/hw1.md, where AS explicitly confirms asking/logging interviews 03?06. This does not add a new interview, consent record, quotation, date or contemporary verification.
