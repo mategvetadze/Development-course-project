@@ -23,4 +23,4 @@ The current DB has only development completions. Keep them out of all three prod
 
 Current result: **not performed without dashboard/query access**. The independent mobile-data walk is also outstanding. Existing teammate responsibility: MG creates, AS reviews; this is not a claim they have done it.
 
-Configuration references: [lecturer three-tile guide](../../../docs/course-requirements.md), [PostHog dashboards](https://posthog.com/docs/product-analytics/dashboards), [Trends](https://posthog.com/docs/product-analytics/trends/overview), [Retention](https://posthog.com/docs/product-analytics/retention). The lecturer source is read-only; the course requirements ledger identifies its exact local paths.
+Configuration references: [lecturer three-tile guide](../../docs/course-requirements.md), [PostHog dashboards](https://posthog.com/docs/product-analytics/dashboards), [Trends](https://posthog.com/docs/product-analytics/trends/overview), [Retention](https://posthog.com/docs/product-analytics/retention). The lecturer source is read-only; the course requirements ledger identifies its exact local paths.
