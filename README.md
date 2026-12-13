@@ -7,15 +7,18 @@
 
 | Link | Status |
 |---|---|
-| Prototype v1 | [Open clickable prototype preview](https://htmlpreview.github.io/?https://github.com/mategvetadze/Development-course-project/blob/main/02-design/prototype/index.html) · **verify it actually works on a phone**; replace with deployed `/prototype/index.html` when available |
-| Live product | [Railway deployment URL](https://development-course-project-production.up.railway.app/) (student) · [Admin](https://development-course-project-production.up.railway.app/admin) — **listed in repo, but production phone test not verified** |
-| Analytics dashboard (PostHog) | **PENDING** — MG: insert shareable three-insight dashboard URL, verified in a logged-out browser |
-| GitHub Projects board | **PENDING** — add the actual four-column board link (next / doing / review / done) |
-| 12-month model | https://docs.google.com/spreadsheets/d/1CVLShvWeG_G3IxJlVKXPJFQtDuB0y7o60hywDkLHQ_A/edit?usp=sharing |
-| Pitch deck | coming Week 13 |
-| One-pager | coming Week 15 |
+| Prototype v1 | [Clickable historical prototype](https://htmlpreview.github.io/?https://github.com/mategvetadze/Development-course-project/blob/main/02-design/prototype/index.html); three documented real participant sessions remain open |
+| Live product | [Railway legacy student app](https://development-course-project-production.up.railway.app/) / [Admin](https://development-course-project-production.up.railway.app/admin): HTTP 200 observed 13 December; mobile-data journey unverified. Updated frontend URL awaited from owner |
+| Analytics dashboard | [Three-tile setup and sharing instructions](03-build/analytics/dashboard-spec.md); public PostHog share link and incognito verification await owner |
+| Sprint board | Required next / doing / review / done workflow is documented; actual GitHub Projects board URL is not supplied |
+| 12-month model | [Editable Excel workbook](04-gtm/financials/model-12-month.xlsx) / [CSV export](04-gtm/financials/model-12-month.csv) / [assumptions and sensitivity](04-gtm/financials/unit-economics.md). Owner must import and share an editable CareerCards Google Sheet; prior linked sheet was a different course example |
+| Course evidence | [Labs 1-10 requirement ledger](docs/course-requirements.md) / [M2 audited status](03-build/MILESTONE-2-AUDIT.md) / [individual submissions](docs/individual-submission-evidence.md) |
 
-## Expanded student application ? 12 December 2026
+**13 December evidence correction:** The supplied Neon database matches the live latest set, but all three saved completions are marked development. The production/non-internal SLO denominator is zero (N/A), not proof of real-user success. Two cards are expired and all five source links are generic board indexes; see [exact content review](03-build/content-review-2026-12-13.md) and [read-only observation](03-build/analytics/production-observation-2026-12-13.json). Explicit persistent consent is prepared in source but not verified deployed. The owner will provide the updated frontend URL and phone/PostHog results. ZA-KIU repository access was verified (GitHub HTTP 204).
+
+Pitch/one-pager future weeks are outside the available Labs 1-10 scope. Actual human calibration, personal coursework and submission receipts remain explicit in the evidence ledger.
+
+## Expanded student application - 12 December 2026
 
 Implemented on `codex/careercards-student-product`: Georgian responsive Next.js workspace, accounts/preferences, ranked source-backed feed, saved/history, reversible feedback, inbox/email, curator provenance review, safe connectors and durable worker. Stakeholder scope expansion is recorded in DECISIONS.md; this is not new research validation.
 
@@ -27,7 +30,7 @@ Observed implementation checks and remaining work are in [testing handoff](docs/
 
 ## Current Lab 7 gate
 
-**Not yet verified.** The repo contains a Next.js UI in `app/` (AP frontend), a FastAPI service in `backend/` (MG backend), Neon PostgreSQL schema/migrations, and PostHog instrumentation. A source file or local test is **not** a passed production rung.
+**Production gate remains open.** Desktop HTTP availability and database readiness were observed on 13 December; this does not replace the physical phone test. The repo contains a Next.js UI in `app/` (AP frontend), a FastAPI service in `backend/` (MG backend), Neon PostgreSQL schema/migrations, and PostHog instrumentation. A source file or local test is **not** a passed production rung.
 
 Obtain, in order:
 
@@ -41,7 +44,7 @@ Record the real evidence in `03-build/analytics/event-schema.md` and `03-build/s
 
 **Local check (AP, 25 Nov 2026):** The Next.js page opened and the FastAPI `/health` returned `{"ok":true,"service":"careercards-backend"}`, but `/health/ready` and `/api/sets/latest` reported the database or required migrations unavailable.
 
-These local tests do not verify the Railway deployment.ფ
+These local tests do not verify the Railway deployment.
 
 **North star:** Number of students who complete apply-or-skip decisions for all five job cards within five minutes, per week. Event: `student_completes_card_set` (`qualifies = true`, distinct anonymous students, production and non-internal traffic).
 
@@ -82,4 +85,4 @@ https://development-course-project-production.up.railway.app/
 
 Public desktop availability was observed on 13 December 2026.
 Production mobile-data completion and PostHog verification
-must be confirmed before final milestone submission.
+must be confirmed before claiming the production rubric rows passed. A tagged audit snapshot does not certify the still-open checks or submit the Teams form.
