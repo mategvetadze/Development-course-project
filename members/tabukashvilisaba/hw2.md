@@ -15,7 +15,7 @@ AI use: I used Claude to draft the Lab 6 planning files and Sprint 2, and to rev
 | Browser events `student_opens_card_set` and `student_views_card`, Apply opening on iPhone, double-tap guard, in `StudentCardSet.tsx` | Sprint 2, ST1 | [32c7c8d](https://github.com/mategvetadze/Development-course-project/commit/32c7c8d) | No: same reason, MG moved the student page into `backend/` | n/a |
 | Event schema: where each event fires, plus the live column and reconcile table | Rung 4 (prepared for AP's check) | [55335e8](https://github.com/mategvetadze/Development-course-project/commit/55335e867612057fe55e32d436760704ce3b2276) | n/a | Not yet |
 | README rows for Live product, dashboard and board | Rungs 1 and 5 | [83e9d25](https://github.com/mategvetadze/Development-course-project/commit/83e9d25f10a17bc97f31061704554215efc0de97) | MG later filled the Live product row with the Railway URL; dashboard row still pending | n/a |
-| Walked the full journey on production as the reviewer: the Railway URL loads, five cards, Apply or Skip on each, "Your apply list" appears with five deadlines (rungs 1 and 2) | Rungs 1–3, reviewer | [LINK: your sprint-2.md gate-table commit] | Yes | Me, 24 Nov |
+| Walked the full journey on production as the reviewer: the Railway URL loads, five cards, Apply or Skip on each, "Your apply list" appears with five deadlines (rungs 1 and 2) | Rungs 1–3, reviewer | Not supplied: no contemporaneous walkthrough/gate-table commit identified | Yes | Me, 24 Nov |
 
 **The piece I am least sure works for a real person, and how I will know by Lab 8:** the browser events. The live student page is now served from `backend/`, not from the `app/` page I fixed, so I do not know whether `student_opens_card_set` and `student_views_card` fire in production. When T3 opens the link, I will check PostHog's Activity view for those two events next to her `student_decides_card` rows: decisions with no open event mean the browser side is still not wired.
 
@@ -46,3 +46,7 @@ I committed this line ([a50c966](https://github.com/mategvetadze/Development-cou
 ## 4. My person this week
 
 The field-week person I am responsible for: T3, 3rd-year management student (interview 01) · how and when the link reaches them: an Instagram message with the production URL ending in `?src=instagram`, after I confirm with AS that the five cards on the live page are real openings, not test data, so she never taps Apply on a job that does not exist.
+
+## Citation clarification - 13 December 2026
+
+The walkthrough row above is ST's existing historical self-report. Its original missing-link template has been replaced with explicit evidence status; no supporting commit or new production review has been invented. The 13 December assistant HTTP/SQL observation is a separate desktop/read-only check and cannot certify ST's 24 November phone journey. ST should attach the actual contemporaneous record if available, using his own account.
