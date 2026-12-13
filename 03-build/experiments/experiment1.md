@@ -1,4 +1,4 @@
-# Experiment 1 ? historical filename
+# Experiment 1 - historical filename
 
 The complete, source-corrected experiment is now at the lecturer's required path:
 [experiment-1.md](experiment-1.md).
