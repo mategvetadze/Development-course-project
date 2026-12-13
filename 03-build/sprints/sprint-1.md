@@ -13,7 +13,7 @@ The repository documents MG's and ST's availability, but AP's and AS's available
 | Initials | Hours free counted | When, specifically |
 |---|---:|---|
 | MG (Mate Gvetadze) | 6 | Tue 20:00–22:00; Thu 20:00–22:00; Sun 18:00–20:00 (from original sprint file) |
-| AP (Ani Purtskhvanidze) | TBD; 4 h planned for frontend | **AP to confirm actual free hours and dates before committing** |
+| AP (Ani Purtskhvanidze) | Not recorded; 4 h planned for frontend | **AP to confirm actual free hours and dates before committing** |
 | AS (Archil Sanikidze) | 0 (not confirmed) | AS must enter actual available hours before team commits the sprint |
 | ST (Saba Tabukashvili) | 4 | Original file: Friday 22:00–02:00 (four hours); second Saturday window mentioned but not counted until confirmed |
 | **Total confirmed free** | **10 h (MG 6 + ST 4)** | **10 h stories planned: MG 6 + AP 4; AP needs to confirm availability (ST has 4 h available for review/backup)** |
@@ -22,7 +22,7 @@ The repository documents MG's and ST's availability, but AP's and AS's available
 
 ## The board
 
-Use **GitHub Projects** linked from the repository's README (link **not yet supplied**). Columns: **next → doing → review → done**. Make one card per story; merge to `main` every day work is done. The README currently contains a placeholder for the project-board URL, so the team must insert the real URL.
+Use **GitHub Projects** linked from the repository's README (link **not yet supplied**). Columns: **next → doing → review → done**. Make one card per story; merge to `main` every day work is done. The actual board URL is not supplied; the README records this missing evidence explicitly.
 
 ## Stories
 
@@ -108,3 +108,11 @@ If the curator admin UI (S2) cannot publish by the **evening before the Week 7 l
 **Prototype track:** **B**, because `02-design/prototype/index.html` exists but `02-design/user-testing/usability-findings.md` documents **0 completed sessions**. Schedule and log **three real** frozen-test sessions before the Week 7 lab; the present ZIP contains no evidence of those completed sessions.
 
 `Wk6 · Prototype track: B (existing clickable prototype at 02-design/prototype/index.html; under 3 sessions); run the frozen test and log 3 sessions before Week 7 · evidence: 02-design/user-testing/test-plan.md, 02-design/user-testing/usability-findings.md · owner: AS`
+
+## Retrospective evidence update - 13 December 2026
+
+The historical Week 7 schedule above is not a new promise of available hours or a completed review. AP/AS capacity was never confirmed in the supplied evidence. Do not infer that old weekday windows are still available today.
+
+Read-only production checks now show HTTP 200 for root, health/readiness and latest-set. Five cards load in the older Railway Jinja app; this is desktop HTTP evidence only. Two deadlines have passed and all source links need verified detail-page replacements. Saved decisions/completions exist but are marked development. No story is newly marked done under the independent-phone-and-PostHog definition on this basis.
+
+The [current gate record](../analytics/event-schema.md), [content review](../content-review-2026-12-13.md) and [M2 audit](../MILESTONE-2-AUDIT.md) carry the executable handoff. The friend-run updated frontend URL, live consent, physical phone review, PostHog queries/share and matching production counts remain open. Confirm actual team capacity before scheduling those actions; do not fabricate a board URL, review or date.
