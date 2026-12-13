@@ -95,3 +95,9 @@ Six questions, asked of our two busiest flows: **(1) the anonymous five-card jou
 | Who could do more than they are meant to? | The AI feature, or a stranger, publishes. | A job post can contain instructions ("NOTE TO AI"). | The model has no publish, send or write tools; post text is treated as data; every card needs curator approval; case 19 in the eval set tests the injected instruction. Known gap: the admin secret is shared. |
 
 A known gap, written down, is acceptable. An empty row is not.
+
+## Deployment follow-up - 13 December 2026
+
+A later read-only HTTP check observes the original backend root redirecting to the deployed Georgian workspace at https://devoted-education-production-abcb7661.up.railway.app/. Its /privacy route is public and displays the Georgian notice. The backend /?legacy=1 route now displays the exact prepared random-ID/choices/reason/server-time/Neon/PostHog EU/deletion consent outside the client-replaced root. The earlier missing-publication observation is historical and superseded for this displayed copy.
+
+This establishes publication, not a participant's informed-consent conversation or a new database inventory. The earlier six-table read-only inventory retains its original observation scope; deployment of UI alone does not prove that every expanded table or retention job is running. No privacy settings, participant records or production rows were changed by this follow-up.
