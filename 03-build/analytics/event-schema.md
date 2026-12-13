@@ -134,3 +134,18 @@ The README Railway URL was opened in a desktop Chrome browser during this audit.
 
 Source review found all six event names in the schema and implementation: browser open/view in `app/components/StudentCardSet.tsx`, server start/decide/complete in `backend/app/routers/decide.py`, publish in `backend/app/routers/publish.py`. Source evidence is not PostHog evidence; every Live status therefore remains pending. The browser property allowlist is in `app/lib/posting-client.ts`. Its source normalizer maps `instagram` to `other`, so the experiment's Instagram-tagged URLs cannot be used as a distinct PostHog channel yet. Use the manually recorded channel until a verified instrumentation change is deployed.
 
+
+## Actual gate observation ? 13 December 2026
+
+Observed production URL: https://development-course-project-production.up.railway.app/. HTTP root, health, readiness and latest-set all returned 200; five cards are present in the public API. This is a desktop HTTP/read-only SQL observation by the Codex assistant, not a teammate's phone on mobile data. The matching live set was confirmed without exporting anonymous IDs.
+
+[Machine-readable evidence](production-observation-2026-12-13.json): Neon has 15 decisions, 11 sessions and 3 completions, all completion environments development. Outbox has 19 acknowledged development rows (publish 1, decisions 15, completions 3). No browser open/view or session-start record appears in that server outbox; browser events need separate Activity evidence. A delivered outbox row is not proof of query visibility or real non-team use.
+
+| Source | Qualifying distinct-student count | Identical half-open window | Method |
+|---|---:|---|---|
+| Neon DB | 0 | [2026-11-15T21:26:24.352898+04:00, 2026-12-13T21:26:24.352898+04:00) | read-only card_set_completions; qualifies=true, environment=production, is_internal=false |
+| PostHog | not observed | same window reserved for comparison | no authorized query/export or public dashboard available |
+
+**Match:** not established; never fill PostHog with expected zero. **Live:** all six remain pending until the specified independent phone/Activity observation. Current deployment labels completion/outbox rows development and its Jinja path differs from the instrumented Next.js workspace. Correct deployment/configuration and measure new traffic; do not reclassify existing tests as real production users.
+
+Next exact actions, before claiming the gate: independently walk the public journey on mobile data; second observer records each exact event and required properties in Activity; confirm production/internal filters, then run the paired count using the window above or a new jointly recorded window. Add the actual dashboard sharing URL only after a logged-out check and non-team event verification. The professor's GitHub access has separately been verified; it does not grant PostHog access.
