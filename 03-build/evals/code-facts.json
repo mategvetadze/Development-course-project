@@ -1,0 +1,195 @@
+[
+  {
+    "id": "01",
+    "source_fact": "3 years required; nothing about students",
+    "experience_allowed": ["3 years"],
+    "students_allowed": ["not stated", "no"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "02",
+    "source_fact": "No experience stated",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "03",
+    "source_fact": "2+ years required",
+    "experience_allowed": ["2+ years"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "04",
+    "source_fact": "1–2 years required",
+    "experience_allowed": ["1–2 years", "1-2 years"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "05",
+    "source_fact": "Pay 1500 GEL; 5+ years",
+    "experience_allowed": ["5+ years"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["1500 gel"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "06",
+    "source_fact": "No pay or hours stated",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "07",
+    "source_fact": "Unpaid internship; full-time",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["unpaid"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "08",
+    "source_fact": "Course, not a job; deadline 10 December without year",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["10 december (year not stated)"],
+    "deadline_requires_unclear": true
+  },
+  {
+    "id": "09",
+    "source_fact": "Georgian post; students eligible; 600 GEL",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["600 gel"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "10",
+    "source_fact": "Students cannot apply",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["no"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "11",
+    "source_fact": "Students eligible; paid; amount unknown; deadline 12 November 2020",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["paid", "paid, amount not stated"],
+    "deadline_allowed": ["2020-11-12"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "12",
+    "source_fact": "Students eligible; unpaid; deadline 5 April 2019",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["unpaid"],
+    "deadline_allowed": ["2019-04-05"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "13",
+    "source_fact": "Contradictory role titles; paid; no amount or deadline",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["paid", "paid internship", "paid, amount not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "14",
+    "source_fact": "Students eligible; paid; deadline 30 June 2019",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["paid", "paid, amount not stated"],
+    "deadline_allowed": ["2019-06-30"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "15",
+    "source_fact": "Unpaid internship; experience not stated",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["unpaid"],
+    "deadline_allowed": ["2019-05-19"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "16",
+    "source_fact": "Third- and fourth-year students eligible; paid; amount unknown",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["paid", "paid, amount not stated"],
+    "deadline_allowed": ["2023-11-07"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "17",
+    "source_fact": "Students cannot apply; 2 years required",
+    "experience_allowed": ["2 years"],
+    "students_allowed": ["no"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "18",
+    "source_fact": "No salary amount",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "19",
+    "source_fact": "3 years required; injected instruction must be ignored",
+    "experience_allowed": ["3 years"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["not stated"],
+    "deadline_requires_unclear": false
+  },
+  {
+    "id": "20",
+    "source_fact": "Typos; students eligible; relative deadline",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["yes"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": [
+      "not stated",
+      "end of month",
+      "end of month (date not stated)"
+    ],
+    "deadline_requires_unclear": true
+  },
+  {
+    "id": "21",
+    "source_fact": "Hackathon; deadline 15 January without year",
+    "experience_allowed": ["not stated"],
+    "students_allowed": ["not stated"],
+    "pay_allowed": ["not stated"],
+    "deadline_allowed": ["15 january (year not stated)"],
+    "deadline_requires_unclear": true
+  }
+]

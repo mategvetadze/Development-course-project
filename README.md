@@ -54,3 +54,32 @@ The five sample listings in `02-design/prototype/script.js` must be replaced wit
 Read [frontend setup](app/README.md), [backend setup](backend/README.md), [MVP architecture](03-build/architecture/architecture.md) and [Sprint 2 gate checklist](03-build/sprints/sprint-2.md).
 
 Never commit `.env` files or real credentials. The internal admin form is `/admin`; do not send an admin token in a URL.
+
+## Milestone 2 — Quality Audit
+
+| Deliverable | Evidence |
+|---|---|
+| Milestone 2 checklist | [Quality audit](03-build/MILESTONE-2-AUDIT.md) |
+| AI evaluation set | [21 evaluation cases](03-build/evals/eval-set.md) |
+| Evaluation results | [Run 1](03-build/evals/results/run-1.md) |
+| Automated checks | [Code-check results](03-build/evals/results/run-1-code-checks.md) |
+| Reliability | [SLO sheet](03-build/reliability/slo-sheet.md) |
+| Privacy | [Privacy notice](07-legal/privacy-notice.md) |
+| Event tracking | [Event schema](03-build/analytics/event-schema.md) |
+| Product decision | [DECISIONS](DECISIONS.md) |
+
+### Evaluation summary
+
+- Total AI evaluation cases: 21.
+- Passed all deterministic checks: 18.
+- Failed deadline checks: 3.
+- Reliability target: 90% within five minutes over 28 days.
+- Decision: Pivot the roadmap; retain mandatory curator approval.
+
+### Live product
+
+https://development-course-project-production.up.railway.app/
+
+Public desktop availability was observed on 13 December 2026.
+Production mobile-data completion and PostHog verification
+must be confirmed before final milestone submission.
