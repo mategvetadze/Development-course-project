@@ -35,3 +35,22 @@ Evidence:
 - [Patterns analysis](../../01-discovery/synthesis/patterns-analysis.md)
 - [DECISIONS.md](../../DECISIONS.md) (Wk4 problem-statement line)
 - [Prototype plan](../../02-design/prototype-plan.md)
+
+## Weeks 5 to 7 - existing HW2 record
+
+Consolidated on 13 December 2026 from Ani's already committed [HW2](hw2.md), verbatim below. This is not a new assistant-authored personal experience, same-week journal or independent verification of the attributed production walk.
+
+These entries were reconstructed from project commits, documentation and my local testing.
+
+### Week 5 · One metric that matters
+
+During Week 5, I contributed to our clickable CareerCards prototype using HTML, CSS and JavaScript. Building a quick prototype let us explore the student journey without waiting for the backend. I learned that counting page visits does not tell us whether students actually benefit from our product. A better metric is how many students finish all five Apply/Skip decisions within five minutes.
+
+### Week 6 · The smallest complete journey
+
+During Week 6, my assigned frontend responsibilities included displaying five opportunities, showing their important details and supporting Apply/Skip interactions. I also contributed to planning and documentation beyond my assigned development work. I learned that an MVP must provide a complete experience, not just attractive screens. The student should finish the journey with a useful list of opportunities.
+
+### Week 7 · Ship to learn
+
+During Week 7, I ran the Next.js frontend and FastAPI backend locally to test their integration. Both applications started, but the opportunities could not load because my local database connection or required migrations were unavailable. Saba's report confirms that he subsequently walked the five-card journey on the Railway production website, which showed that the deployed version could complete the main interaction. However, I learned that working frontend functionality and verified analytics are different things. Our team still needs evidence that browser events reach PostHog from the version actually served in production.
+
