@@ -24,8 +24,10 @@
 ## Run log
 
 Day 0 (24 Nov): 1 link delivered (T3, Instagram, 23:57). Opened: yes.
-Day 1 (25 Nov): T3 finished all five cards around 02:00, Apply on all five. Running total: 1 delivered, 1 opened, 1 finished.
+By 2 Dec: a second link was delivered. Running total: 2 delivered, 2 opened, 0 finished.
+Correction (13 Dec): the first draft of this log said T3 finished all five cards on 25 Nov. On recount, neither person finished all five, so that line was wrong and is replaced.
 
 ## Result (filled in when it ends, not before)
 
-Not yet.
+Delivered: 2 · Opened: 2 · Finished: 0.
+Fewer than 4 links were delivered, so by our own decision rule we run 7 more days and claim nothing. Both people opened the page and neither finished all five cards, so the failure case "opens but no finishes" applies: ST asks both why they stopped and we log the answers. Both are warm contacts (interviewees), so this says nothing about strangers.
