@@ -95,7 +95,7 @@ Our field table as a funnel: named 3 · link delivered 1 (T3, 24 Nov) · opened 
 
 **Target before Lab 9:** 6 links delivered, 3 people finish all five cards.
 
-## Evidence correction and present state ? 13 December 2026
+## Evidence correction and present state - 13 December 2026
 
 The state B description above is the team's historical field-week classification. Today the **course gate remains state C: not independently closed**. HTTP reachability is confirmed, but mobile-data walk, paired PostHog/DB count and public dashboard are not. Do not move the old prediction or infer a retroactive experiment launch.
 
