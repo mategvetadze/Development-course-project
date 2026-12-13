@@ -1,4 +1,3 @@
-
 Wk2 · Investigate: how students in Kutaisi search for a job and why most applications go unanswered · evidence: 00-foundation/problem-pool.md (Saba, Giorgi), 00-foundation/four-filters-scorecard.md · runner-up: beginner tutors finding students · owner: AS
 
 Wk3 · Prediction "We are wrong if students describing their job search do not raise on their own, before we mention it, either that there are too few jobs in their field or that the pay and requirements offered are unfair." verdict: killed · evidence: 01-discovery/interview-logs/01-student-management.md, 01-discovery/interview-logs/02-student-cs.md, 01-discovery/interview-logs/03-student-cs.md, 01-discovery/interview-logs/04-student-cs.md, 01-discovery/interview-logs/05-student-cs.md, 01-discovery/interview-logs/06-student-law.md, 01-discovery/interview-logs/07-student-cs.md, 01-discovery/interview-logs/08-student-business.md · owner: AS
@@ -25,7 +24,6 @@ Wk7 · Verification update (recorded 25 Nov): Railway URL is listed in README bu
 
 
 
-Wk9 · Pivot the roadmap: the card filler stays a draft and loses authority over deadlines: AS writes the deadline and eligibility by hand on every card until run 2 passes cases 08 and 21 (run 1 dropped dates with no year); we keep five curated cards a week and recruit students by direct message, where 1 of 1 messaged student finished all five cards · evidence: 03-build/analytics/break-readout.md, 03-build/experiments/experiment-1.md, 03-build/evals/results/run-1.md · owner: ST
 
 
 
@@ -37,3 +35,5 @@ Wk10 · Kill assumption: the business fails if fewer than 1 in 5 students who fi
 2026-12-12 · Implementation authority: FastAPI remains the only application backend; Next.js is the canonical expanded UI and proxies browser sessions through /service. The listed Railway production root was observed returning the existing Jinja UI, which remains supported and links to configured FRONTEND_URL. No production deployment was performed. Structured public source facts may publish under deterministic policy; ambiguous/AI extraction remains a curator-review draft, and the curated five-card set is always manually approved. · evidence: backend/app/sources.py, backend/app/routers/platform_admin.py, backend/app/routers/pages.py, docs/prompts/runtime-handoff.txt · implementation: Codex assistant.
 
 2026-12-12 · Free runtime choice: use the owner-confirmed billing-disabled Gemini Developer API project with configurable GEMINI_MODEL and no paid fallback. Generation on gemini-2.5-flash-lite was rejected as unavailable to new users; the provider-directed gemini-3.5-flash-lite replacement is listed as free for text input/output in official pricing and passed a real structured explanation smoke request. Sender SMTP accepted one explicitly authorized test message; acceptance is not confirmed delivery. Profiles and optional email now exist, so the old privacy statement is superseded by the current notice. · evidence: https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite, backend/app/ai.py, backend/app/notifications.py, 07-legal/privacy-notice.md · implementation: Codex assistant; external quota numbers and production gate remain unverified.
+
+Wk9 · Pivot the roadmap: the card filler stays a draft and loses authority over deadlines and eligibility: AS writes both by hand on every card until run 2 passes cases 08 and 21 (run 1 dropped a day-and-month deadline in both, 2 of 21 cases); field week showed the bigger gap was distribution (3 named, 0 links sent), so we keep five curated cards a week and recruit students by direct message (1 link delivered, 1 student finished all five; too few to claim more) · evidence: 03-build/analytics/break-readout.md, 03-build/experiments/experiment1.md, 03-build/evals/results/run-1.md · owner: ST

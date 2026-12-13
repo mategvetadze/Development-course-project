@@ -1,31 +1,55 @@
 # CareerCards pilot privacy notice
 
-Updated 12 December 2026. This replaces the earlier anonymous-only notice for the expanded implementation. Production has not been redeployed; the visible current Next.js notice is `/privacy`, and the supported Jinja page links to the configured frontend.
+Updated 13 December 2026. A student project, not a company. The visible notice in the product is `/privacy` (Next.js app); the legacy Jinja page carries a one-line note that links to it. Production has not been redeployed with the expanded app; see "The consent line".
 
-| Data | Purpose and access | Retention/control |
-|---|---|---|
-| Random browser metric ID, five-card decisions/reasons, DB-derived timing | Course experiment; PostgreSQL and allowlisted PostHog EU events; project operators | Semester-end deletion is team work planned for February 2027, not an implemented automatic purge |
-| Email, scrypt password hash or verified Google subject, hashed sessions | Private account access, cross-device saves, requested recovery and opted-in alerts; API/DB operators | Account deletion removes sessions/account-owned data; reset links expire in 30 minutes, sessions expire by configured policy |
-| Study/profile labels, explicit preferences, feedback events, bounded inferred preferences, saved/history state | Deterministic matching and reversible personalization; session ownership prevents other students accessing it | Inspect/reset memory, reset profile, or delete account in settings |
-| Inbox/preferences and email outbox | Verified opted-in match delivery; requested verification/recovery messages; sender transport | Pause/unsubscribe anytime; account deletion removes owned rows; provider acceptance does not prove inbox delivery |
-| Public listing text, canonical URLs, content hashes and field evidence | Source provenance, curation, freshness and deduplication | Shared source data stays independent of account deletion; source refresh/expiry is not a retention purge |
-| Sanitized job/runtime/audit status and counts | Reliability, budget enforcement and curator review | Operators; no raw credentials or private profile text in analytics/logs |
-| Sender refresh token (optional Gmail API) | Narrow `gmail.send`, never inbox read | Encrypted server-side with `TOKEN_ENCRYPTION_KEY`; explicit revoke/disconnect |
+## What we hold
 
-## External processing
+| What we hold | Why | Where it lives | Who can see it | How long |
+|---|---|---|---|---|
+| `decisions.anonymous_id` (random browser ID), `decision`, `skip_reason`, `ms_on_card`, `created_at` | To count how many students finish five apply-or-skip decisions (our course experiment) | Our PostgreSQL database (Neon) | Project operators with database access (the four team members) | Until semester end, February 2027, or until a deletion request |
+| `student_set_sessions`, `card_set_completions`: `anonymous_id`, `started_at`, `completed_at`, `ms_total`, `apply_count`, `skip_count` | To measure how long the five cards take | Our database | Project operators | Same |
+| PostHog events `student_opens_card_set`, `student_views_card`, `student_decides_card`, `student_completes_card_set`: `set_id`, `card_id`, `decision`, `skip_reason`, `ms_total`, `source`, pseudonymous ID | To read the same counts in a dashboard | PostHog, EU host | Project operators | PostHog project retention (not yet verified by us) |
+| `users.email`, password hash (scrypt) or Google subject ID | So you can sign in and keep saves across devices | Our database | Project operators; the app only shows you your own | Until you delete your account |
+| `account_sessions` (hashed), `account_challenges` (reset and verify links) | Keeps you signed in; recovery | Our database | Project operators | Sessions expire by policy; reset links expire in 30 minutes |
+| Profile labels, preferences, inferred preferences, `feedback_events`, saved and history state | To rank openings for you and let you reverse it | Our database | You (settings); project operators | Until you reset memory, reset the profile, or delete the account |
+| `notifications`, `email_outbox` | Opted-in email about matching openings | Our database; sender SMTP or Gmail API | You; project operators; the mail sender | Until you pause, unsubscribe or delete the account |
+| Public opening text, URLs, content hashes, `opportunity_evidence` | Show where each card came from; remove duplicates | Our database | Project operators; curator | Shared source data is not removed by account deletion |
+| Job and run records, `admin_audit` | Reliability and curator review | Our database | Project operators | Sanitized: no passwords or profile text |
+| Sender refresh token (optional Gmail API) | Send alert emails from one sender account | Our database, encrypted | Project operators | Until disconnected |
 
-Google Gemini receives sanitized public source evidence for extraction. Personalized AI explanation is **off by default** and enabled by an explicit profile checkbox; it sends only matching attributes, bounded inference/recent-notification context and the relevant opportunity. Email, password, OAuth tokens and application/CV text are not sent. Contact patterns are stripped; profile labels are bounded and contact/link input is rejected where applicable. Do not enter sensitive free text. On the selected Developer API Free tier, Google may use input/output to improve its products: [official pricing/data-use table](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite). Disabling AI retains deterministic matching.
+## What our AI feature sends out of our product
 
-PostHog uses the EU ingestion host. Only explicit allowlisted five-card events are emitted with pseudonymous IDs, set/card/action/timing, environment and internal flags. Profile/email/Google tokens are not event properties. Autocapture, replay and automatic request/exception capture are disabled. Network processing and hosting logs can still contain network metadata; application settings do not prove all hosting/provider retention or IP-discard settings. Production project retention/IP controls and the external dashboard remain unverified account operations.
+- **Card and source extraction:** public opening text, with contact patterns removed first, goes to Google Gemini (Developer API, free tier). Output is a draft. A curator checks it and the model cannot publish.
+- **Personalized explanation:** off by default; switched on by a checkbox in your profile. It sends only matching attributes, bounded preference context and the one opening concerned.
+- **Never sent:** email, password, OAuth tokens, CV or application text.
+- On the free tier Google may use inputs and outputs to improve its products ([pricing and data-use table](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)). Do not type sensitive free text into your profile. Turning AI off keeps the rule-based matching.
 
-SMTP TLS or the connected Gmail API sender receives the destination address and the grounded email body. Alerts require a verified account and current opt-in; account verification/recovery is requested explicitly. A configured test recipient is the only non-product exception. Sender OAuth asks for send permission only, while student Google sign-in asks for `openid email`. Receiving at Gmail requires neither mailbox access nor student Gmail-send consent.
+## How to ask us to delete your data
 
-## Access, reset and deletion
+- **With an account:** Settings, typed account deletion. It removes profile, feedback, saved and history, notifications, outbox rows, sessions, ranking cache and account jobs.
+- **Anonymous data:** message Instagram @Saba_Tabukashvili (a team member reads it). Send your browser ID privately, never publicly. We will find the pseudonymous rows before deleting them.
+- **Not removed automatically:** older anonymous course records, provider copies and hosting backups. Semester-end deletion in February 2027 is team work we still have to do and verify.
 
-Project operators with DB/admin access can inspect stored information. Other students cannot access private data by supplying another user ID; cookies establish ownership. Settings expose inferred preference reset, explicit profile reset, sign-out and typed account deletion. Account deletion removes profile, feedback, saved/history, notification/outbox, sessions, private ranking cache and account jobs/run records. Existing independent anonymous course records, provider records and backups are not automatically removed or renamed. Before account linking, multiple anonymous IDs may already exist; the product does not claim verified natural-person measurement.
+## The consent line
 
-Use the established project contact, Instagram @Saba_Tabukashvili, for anonymous data requests; provide browser ID privately, never publicly. The old “delete an entire day's decisions” suggestion is superseded: identify the requested pseudonymous records before any operator deletion. Do not invent a production purge having happened. Pilot data is intended to remain until account deletion or semester end (February 2027); the team must perform and verify semester-end/backup/PostHog administration. Expired challenges/sessions are cleaned by the worker; personalized ranking cache expires after seven days. Global evidence/extraction cache has no automatic semester-end purge.
+The exact sentence on our page, and where it appears:
 
-## Boundaries still requiring verification
+- Next.js app, under the five-card flow: "ანონიმური გადაწყვეტილებები და დასრულების დრო ინახება. PostHog-ში მხოლოდ განსაზღვრული მოქმედებები იგზავნება." followed by a link to `/privacy` (`app/components/StudentWorkspace.tsx`).
+- Legacy Jinja page (the one the Railway URL served when last observed): "This legacy five-card page stores anonymous decisions and server-derived timing. The separate account workspace stores profiles and optional email preferences. Read its privacy notice before creating an account." (`backend/app/templates/student.html`).
 
-Admin access uses a shared secret, not individual curator identities; audit records cannot prove which teammate acted. Anonymous endpoints remain compatible and cannot prove a real person owns every submitted random ID. DB uniqueness protects retries, not Sybil submissions. Source text is untrusted and escaped; models cannot publish or send. Free hosting/provider quotas and schedules can delay availability. Google OAuth interactive login, provider-side retention settings, deployment HTTPS/cookie behavior and the course production/phone gate require external checks; see `docs/testing-handoff.md`.
+Screenshot or link: **[TEAM: paste the screenshot path or live URL here before tagging]**
+
+## What we checked
+
+Six questions, asked of our two busiest flows: **(1) the anonymous five-card journey** and **(2) account sign-in, profile and saves**.
+
+| Question | What could happen | Why it is possible today | What we did, or "known gap" |
+|---|---|---|---|
+| Who could pretend to be someone else? | (1) Someone submits decisions under another browser ID, or many IDs. (2) Someone guesses a password or abuses reset. | (1) The ID is random and unauthenticated. (2) Email and password are the only proof. | (1) Known gap: we cannot prove one person per ID, and we do not claim to. (2) Register, login and verify are rate-limited; passwords are scrypt-hashed; reset links expire in 30 minutes. |
+| What could be changed that should not be? | (1) A decision overwritten. (2) A profile changed by another site. | (1) Anyone holding the ID can write. (2) Cross-site requests. | (1) One row per (set, card, ID) in the database, so a retry cannot duplicate or inflate. Known gap: the ID holder can still write. (2) Account endpoints check the request origin. |
+| What could someone do and then deny? | A curator publishes or edits a card and denies it. | Admin uses one shared secret. | Known gap: `admin_audit` records the action but cannot prove which teammate acted. Individual curator logins are the fix. |
+| What could the wrong person see? | (1) Another student's decisions. (2) Another student's profile or saves. | (1) IDs are in the browser only. (2) Ownership must come from the session. | (1) Decisions are returned only for the exact browser ID supplied, and we never publish IDs. Known gap: anyone who learned an ID could read that browser's decisions. (2) Private APIs take ownership from a hashed HttpOnly session cookie, not a user ID in the request. Known gap: operators with database access can read everything. |
+| What could be made unavailable? | The site, the database or the AI stops. | Free hosting, one database, free Gemini quota (15 attempts per day by default). | Known gap. The API has `/health` and `/health/ready`; when AI quota ends, rule-based matching still works. On 25 Nov the local database was unavailable, and we do not claim production uptime. |
+| Who could do more than they are meant to? | The AI feature, or a stranger, publishes. | A job post can contain instructions ("NOTE TO AI"). | The model has no publish, send or write tools; post text is treated as data; every card needs curator approval; case 19 in the eval set tests the injected instruction. Known gap: the admin secret is shared. |
+
+A known gap, written down, is acceptable. An empty row is not.

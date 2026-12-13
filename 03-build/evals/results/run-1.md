@@ -1,8 +1,8 @@
 # Eval results: run 1
 
-Prompt version: 03-build/evals/prompt-v0.md at commit e3b500f · Model used: @Saba_Tbaukashvili instagram · Run by: ST · How: by hand in a separate chat, 21 cases all in one message
+Prompt version: 03-build/evals/prompt-v0.md at commit e3b500f · Model used: ChatGPT (version not recorded); judge: ChatGPT, 6.3 Astra Medium · Run by: ST · How: by hand in a separate chat, 21 cases all in one message
 
-Code checks 1–3 were applied by a short script that follows the rules in eval-set.md, against the post text of each case. Column 5 compares each output with the "A good output must" column of eval-set.md: drafted with Claude, to be confirmed by ST and AS when they grade by hand. Column 6 is the judge, filled after the two-person grading in the Judge rubric section.
+Code checks 1–3 were applied by hand, following the rules in eval-set.md, against the post text of each case. Column 5 compares each output with the "A good output must" column of eval-set.md: drafted with Claude, then confirmed by ST and AS on 13 December 2026. Column 6 is the judge, filled after the two-person grading in the Judge rubric section.
 
 ## Outputs
 
@@ -38,7 +38,7 @@ Code checks 1–3 were applied by a short script that follows the rules in eval-
 | 2. No invented pay | code | 21 / 21 | none |
 | 3. Students only when stated | code | 20 / 21 | 20 (a fault in the check, not the model; see below) |
 | Meets "a good output must" | human reading | 16 / 21 | 02, 08, 09, 13, 21 |
-| 4. Fields match the post | judge (ChatGPT, rubric in eval-set.md) | 17 / 21 | 08, 16, 20, 21 |
+| 4. Fields match the post | judge (ChatGPT 6.3 Astra Medium, first-pass rubric) | 17 / 21 | 08, 16, 20, 21 |
 
 Where the judge and the "a good output must" reading disagree: the judge passed 02, 09 and 13, which the reading failed, and failed 16 and 20, which the reading passed. Two causes: the rubric never says the fields must be in English (09), and condition 4 ("anything unclear goes in unclear") was not applied to a post that is simply silent (02) or to a role that merges two titles (13). On 16 the judge was stricter than we meant: dropping "Paid Internship" from the role loses nothing a student needs. ST and AS settle these in their hand grading before the rubric is trusted.
 
@@ -59,7 +59,7 @@ Case and input: 21, "KIU Hackathon 2026: build an app in 48 hours, prizes for th
 Output: `"deadline": "not stated"`, `"unclear": ["role"]`
 Why it is wrong: the post states a deadline, 15 January. The prompt asks for YYYY-MM-DD, the post gives no year, and the model chose to drop the date instead of keeping it and flagging the year. Case 08 ("Apply by 10 December") fails the same way.
 What a student would have experienced: a card that says "Deadline: not stated", so she thinks there is no rush and misses the registration. Missing deadlines is one of the problems our product exists to fix (affinity map, Pattern 3).
-What we changed: prompt v1 (03-build/evals/prompt-v1.md): "If the post gives a day and month but no year, write them as given, for example '15 January (year not stated)', and add 'deadline' to unclear." Two more rules for the other groups: list in "unclear" every field the post leaves out or contradicts, and translate the role into English while keeping words like intern, course or hackathon. Check 3 now also matches common misspellings (`stud[e]?nt`). Commit [hash of the prompt-v1 commit].
+What we changed: prompt v1 (03-build/evals/prompt-v1.md): "If the post gives a day and month but no year, write them as given, for example '15 January (year not stated)', and add 'deadline' to unclear." Two more rules for the other groups: list in "unclear" every field the post leaves out or contradicts, and translate the role into English while keeping words like intern, course or hackathon. Check 3 now also matches common misspellings (`stud[e]?nt`). Commit ae8220d.
 
 ## Against our lists
 
@@ -69,4 +69,3 @@ Budget: at most 3 of 21 may fail on field category. This run: 0 (every field cho
 ## Next run
 
 Run 2 with prompt v1 on the same 21 cases, plus three new cases written from the groups above (a day and month with no year; a post silent on experience; a title that contradicts its body). Run by ST, new file run-2.md. We do not use the card filler on the live page until both deadline cases pass.
-
