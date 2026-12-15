@@ -28,4 +28,4 @@ Test: read each one to a teammate. If they agree in under a second, it costs not
 
 ## 4. Who agreed
 
-Sent to the team chat on [day]. Every member replied "that is what we are building": [initials, or what someone disagreed with and what we changed].
+Sent to the team chat on Tuesday 15 December. Every member replied "that is what we are building": ST, MG, AP, AS.
