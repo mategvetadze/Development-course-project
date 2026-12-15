@@ -12,6 +12,7 @@
 | Analytics dashboard | [Public PostHog dashboard](https://eu.posthog.com/shared/67lJxilb-Eu69fAB1_PknYQCKFuBlw), opened without login in a fresh browser context on 13 December. [Course configuration and evidence scope](03-build/analytics/dashboard-spec.md) |
 | Sprint board | Required next / doing / review / done workflow is documented; actual GitHub Projects board URL is not supplied |
 | 12-month model | [Editable Excel workbook](04-gtm/financials/model-12-month.xlsx) / [CSV export](04-gtm/financials/model-12-month.csv) / [assumptions and sensitivity](04-gtm/financials/unit-economics.md). Owner must import and share an editable CareerCards Google Sheet; prior linked sheet was a different course example |
+| Pitch deck | [Pitch deck v1, Google Slides](https://docs.google.com/presentation/d/1TTa_u3zvY5JIIv4jG7T9uVCZsszbTzDM/edit?usp=sharing) · [PDF](05-fundraising/pitch-deck-v1.pdf) |
 | Course evidence | [Labs 1-10 requirement ledger](docs/course-requirements.md) / [M2 audited status](03-build/MILESTONE-2-AUDIT.md) / [individual submissions](docs/individual-submission-evidence.md) |
 
 **Earlier 13 December evidence correction:** The supplied Neon database matches the live latest set, but all three saved completions are marked development. The production/non-internal SLO denominator is zero (N/A), not proof of real-user success. Two cards are expired and all five source links are generic board indexes; see [exact content review](03-build/content-review-2026-12-13.md) and [read-only observation](03-build/analytics/production-observation-2026-12-13.json). Those observations refer to the earlier legacy deployment and are retained with their timestamp. A later read-only check verified the deployed persistent consent at /?legacy=1, the new Georgian frontend redirect, and its public privacy page. The shared dashboard opens without login; physical mobile-data and production event/count evidence remain separate. ZA-KIU repository access was verified (GitHub HTTP 204).
@@ -88,3 +89,10 @@ https://development-course-project-production.up.railway.app/
 Public desktop availability was observed on 13 December 2026.
 Production mobile-data completion and PostHog verification
 must be confirmed before claiming the production rubric rows passed. A tagged audit snapshot does not certify the still-open checks or submit the Teams form.
+
+
+
+
+
+
+
