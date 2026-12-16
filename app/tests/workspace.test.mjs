@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
-import {formatDate} from "../lib/platform.ts";
-import {ENGLISH_UI,uiCopy} from "../lib/ui-copy.ts";
-import {interfaceError,translateServiceText,validLocale} from "../lib/translations.ts";
+import platformModule from "../lib/platform.ts";
+import copyModule from "../lib/ui-copy.ts";
+import translationModule from "../lib/translations.ts";
+const {formatDate}=platformModule;
+const {ENGLISH_UI,uiCopy}=copyModule;
+const {interfaceError,translateServiceText,validLocale}=translationModule;
 
 test("Georgian is the default and account errors translate in both directions",()=>{
   assert.equal(validLocale(undefined),"ka");assert.equal(validLocale("xx"),"ka");assert.equal(validLocale("en"),"en");
