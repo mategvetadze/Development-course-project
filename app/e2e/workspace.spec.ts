@@ -48,7 +48,7 @@ test("registration, saved profile, personal results, empty result and failed sea
   await expect(page.getByRole("heading",{name:"No matches for these preferences yet",exact:true})).toBeVisible();
   await page.route("**/service/api/opportunities?**",route=>route.fulfill({status:503,json:{detail:"Service temporarily unavailable"}}));
   await page.getByRole("button",{name:"Find matching opportunities",exact:true}).click();
-  await expect(page.getByRole("alert")).toContainText("Search could not complete");
+  await expect(page.getByRole("region",{name:"Search results"}).getByRole("alert")).toContainText("Search could not complete");
   await expect(page.getByRole("heading",{name:"No matches for these preferences yet",exact:true})).toHaveCount(0);
   await page.unroute("**/service/api/opportunities?**");
   await page.getByRole("link",{name:"My profile",exact:true}).click();
