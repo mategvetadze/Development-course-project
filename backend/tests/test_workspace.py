@@ -69,9 +69,9 @@ class WorkspaceJourneys(base.DatabaseTestCase):
     def test_unsubscribe_uses_account_locale_and_get_does_not_change_consent(self):
         account = self.register()
         token = "syntheticUnsubscribeToken123"
-        self.preferences(email=True)
         with get_conn() as conn:
-            conn.execute("update users set unsubscribe_hash=%s where id=%s", (digest(token), account["id"]))
+            conn.execute("update users set unsubscribe_hash=%s,email_verified=true where id=%s", (digest(token), account["id"]))
+        self.preferences(email=True)
         page = self.client.get("/api/notifications/unsubscribe", params={"token": token})
         self.assertIn('lang="en"', page.text)
         self.assertIn("Pause email notifications", page.text)
