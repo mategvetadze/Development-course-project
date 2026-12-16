@@ -109,6 +109,8 @@ def select_matches(user_id):
         prefs = NotificationPreferences(**user["notification_preferences"])
         if prefs.paused or not (prefs.inbox or prefs.email):
             return {"selected": 0, "status": "paused"}
+        if not user["onboarding_complete"]:
+            return {"selected": 0, "status": "profile_incomplete"}
         snapshot = context(conn, user_id)
         used = conn.execute("select count(*) as n from notifications where user_id=%s and (created_at at time zone 'Asia/Tbilisi')::date=(clock_timestamp() at time zone 'Asia/Tbilisi')::date", (user_id,)).fetchone()["n"]
         rows = conn.execute("""select o.* from opportunities o where status='published'
