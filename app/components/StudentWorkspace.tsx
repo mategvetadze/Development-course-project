@@ -31,6 +31,10 @@ export function StudentWorkspace({cardSet,cardError,source,initialView}: {
   const [busy,setBusy]=useState(false),[leaveTo,setLeaveTo]=useState<View|"logout"|null>(null);
   const [challenge,setChallenge]=useState<{action:string;token:string}|null>(null),[password,setPassword]=useState("");
   const dirty=useRef(false);
+  const heading=useRef<HTMLHeadingElement|null>(null),previousView=useRef(view);
+  useEffect(()=>{
+    if(previousView.current!==view){heading.current?.focus();previousView.current=view;}
+  },[view]);
   const onDirtyChange=useCallback((value:boolean)=>{dirty.current=value;},[]);
   const checkAccount=useCallback(async()=>{
     setChecking(true);setAccountError(null);
@@ -49,6 +53,7 @@ export function StudentWorkspace({cardSet,cardError,source,initialView}: {
     }
   },[checkAccount]);
   function commitNavigation(next:View){
+    if(next===view)return;
     setView(next);setError(null);
     const query=new URLSearchParams(window.location.search);query.set("view",next);
     for(const key of ["q","city","workplace","category","sort"])query.delete(key);
@@ -102,7 +107,7 @@ export function StudentWorkspace({cardSet,cardError,source,initialView}: {
       {nav.map(item=><Link key={item.id} href={"/?view="+item.id} aria-current={view===item.id?"page":undefined} onClick={event=>navigationClick(event,item.id)}><Icon name={item.icon}/><span>{item.label}</span></Link>)}
       <div className="nav-bottom"><Link href="/?view=account" aria-current={view==="account"?"page":undefined} onClick={event=>navigationClick(event,"account")}><Icon name="settings"/>{t("ანგარიში","Account")}</Link><p>{t("მეტი სიცხადე. თქვენი შემდეგი ნაბიჯი.","A clearer path to your next step.")}</p></div>
     </nav>
-    <main id="content" className="workspace-main"><div className="page-header"><h1>{titles[view]}</h1>{view==="saved"&&<Button small onClick={()=>navigate("history")}>{t("ისტორიის ნახვა","View history")}</Button>}</div>
+    <main id="content" className="workspace-main"><div className="page-header"><h1 ref={heading} tabIndex={-1}>{titles[view]}</h1>{view==="saved"&&<Button small onClick={()=>navigate("history")}>{t("ისტორიის ნახვა","View history")}</Button>}</div>
       {!!accountError&&<Notice error>{t("ანგარიშის მდგომარეობა ვერ შემოწმდა. საჯარო სია კვლავ ხელმისაწვდომია.","Your account status could not be checked. You can still browse public listings.")}<Button small onClick={()=>void checkAccount()}>{t("ხელახლა შემოწმება","Check again")}</Button></Notice>}
       {!!error&&!challenge&&<Notice error>{interfaceError(error,locale)}</Notice>}
       {checking&&privateView?<Notice>{t("ანგარიშის შემოწმება…","Checking account…")}</Notice>:privateView&&!account&&!accountError?<AuthPanel configuration={configuration} onAccount={updateAccount}/>:view==="profile"&&account?<ProfileForm key={account.id} account={account} onAccount={updateAccount} onDirtyChange={onDirtyChange} onFind={()=>navigate("feed")}/>:view==="account"&&account?<AccountPanel account={account} configuration={configuration} onAccount={updateAccount}/>:view==="notifications"&&account?<>
