@@ -118,3 +118,11 @@ class WorkspaceJourneys(base.DatabaseTestCase):
         second = rank(listing, snapshot.model_copy(update={"preferences": en}))
         self.assertFalse(first["excluded"])
         self.assertEqual(first["score"], second["score"])
+
+    def test_personal_search_does_not_present_base_only_listings_as_matches(self):
+        user = self.register()
+        preferences = user["preferences"] | {"study_field": "Unrelated field", "cities": [], "languages": [], "exploration": False}
+        self.client.post("/api/me/preferences", json={"context_version": user["context_version"], "preferences": preferences}, headers=self.headers)
+        self.fixture()
+        self.assertEqual(self.client.get("/api/opportunities?personalized=true").json()["items"], [])
+        self.assertEqual(len(self.client.get("/api/opportunities").json()["items"]), 1)
