@@ -103,8 +103,8 @@ export function StudentWorkspace({cardSet,cardError,source,initialView}: {
       <div className="nav-bottom"><Link href="/?view=account" aria-current={view==="account"?"page":undefined} onClick={event=>navigationClick(event,"account")}><Icon name="settings"/>{t("ანგარიში","Account")}</Link><p>{t("მეტი სიცხადე. თქვენი შემდეგი ნაბიჯი.","A clearer path to your next step.")}</p></div>
     </nav>
     <main id="content" className="workspace-main"><div className="page-header"><h1>{titles[view]}</h1>{view==="saved"&&<Button small onClick={()=>navigate("history")}>{t("ისტორიის ნახვა","View history")}</Button>}</div>
-      {accountError&&<Notice error>{t("ანგარიშის მდგომარეობა ვერ შემოწმდა. საჯარო სია კვლავ ხელმისაწვდომია.","Your account status could not be checked. You can still browse public listings.")}<Button small onClick={()=>void checkAccount()}>{t("ხელახლა შემოწმება","Check again")}</Button></Notice>}
-      {error&&!challenge&&<Notice error>{interfaceError(error,locale)}</Notice>}
+      {!!accountError&&<Notice error>{t("ანგარიშის მდგომარეობა ვერ შემოწმდა. საჯარო სია კვლავ ხელმისაწვდომია.","Your account status could not be checked. You can still browse public listings.")}<Button small onClick={()=>void checkAccount()}>{t("ხელახლა შემოწმება","Check again")}</Button></Notice>}
+      {!!error&&!challenge&&<Notice error>{interfaceError(error,locale)}</Notice>}
       {checking&&privateView?<Notice>{t("ანგარიშის შემოწმება…","Checking account…")}</Notice>:privateView&&!account&&!accountError?<AuthPanel configuration={configuration} onAccount={updateAccount}/>:view==="profile"&&account?<ProfileForm key={account.id} account={account} onAccount={updateAccount} onDirtyChange={onDirtyChange} onFind={()=>navigate("feed")}/>:view==="account"&&account?<AccountPanel account={account} configuration={configuration} onAccount={updateAccount}/>:view==="notifications"&&account?<>
         <NotificationSettings key={account.id} account={account} configuration={configuration} onAccount={updateAccount} onDirtyChange={onDirtyChange} onProfile={()=>navigate("profile")} onAccountSettings={()=>navigate("account")}/>
         <NotificationInbox key={account.id+":"+account.context_version}/>
@@ -121,6 +121,6 @@ export function StudentWorkspace({cardSet,cardError,source,initialView}: {
       try{await request("/api/account/"+(challenge.action==="reset_password"?"reset-password":"verify-email"),{method:"POST",body:JSON.stringify({token:challenge.token,...(challenge.action==="reset_password"?{password}:{})})});setChallenge(null);await checkAccount();navigate("account");}
       catch(e){setError(e);}finally{setBusy(false);}
     }}>{challenge?.action==="reset_password"&&<Field label={t("ახალი პაროლი, მინიმუმ 10 სიმბოლო","New password, at least 10 characters")}><input type="password" name="new_password" minLength={10} maxLength={128} required autoComplete="new-password" value={password} onChange={event=>setPassword(event.target.value)}/></Field>}
-      {error&&<Notice error>{interfaceError(error,locale)}</Notice>}<Button type="submit" variant="primary" busy={busy}>{challenge?.action==="reset_password"?t("პაროლის შეცვლა","Change password"):t("ელფოსტის დადასტურება","Verify email")}</Button></form></Modal>
+      {!!error&&<Notice error>{interfaceError(error,locale)}</Notice>}<Button type="submit" variant="primary" busy={busy}>{challenge?.action==="reset_password"?t("პაროლის შეცვლა","Change password"):t("ელფოსტის დადასტურება","Verify email")}</Button></form></Modal>
   </>;
 }
