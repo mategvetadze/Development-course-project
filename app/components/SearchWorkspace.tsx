@@ -31,14 +31,16 @@ export function SearchWorkspace({view, account, ready, onNavigate}: {
     try{const data=await request<Feed>("/api/opportunities?"+query);if(current===generation.current)setFeed(old=>page>1&&old?{...data,items:[...old.items,...data.items.filter(item=>!old.items.some(row=>row.id===item.id))]}:data);}
     catch(e){if(current===generation.current)setError(e);}finally{if(current===generation.current)setLoading(false);}
   },[view]);
+  const accountId=account?.id;
   useEffect(()=>{
     if(!ready)return;
+    const counter=generation;
     const query=new URLSearchParams(window.location.search);
     const restored={...DEFAULT,q:query.get("q")||"",city:query.get("city")||"",workplace:query.get("workplace")||"",category:query.get("category")||"",sort:query.get("sort")||"recommended"};
     setFilters(restored);
-    if(view!=="feed"||!account)void load(1,restored,account?"personal":"public");
-    return()=>{generation.current++;};
-  },[ready,account?.id,load,view]);
+    if(view!=="feed"||!accountId)void load(1,restored,accountId?"personal":"public");
+    return()=>{counter.current++;};
+  },[ready,accountId,load,view]);
   function search(event?:FormEvent,mode:Mode=account?.onboarding_complete?"personal":"public"){
     event?.preventDefault();setNotice(null);
     const query=new URLSearchParams(window.location.search);
