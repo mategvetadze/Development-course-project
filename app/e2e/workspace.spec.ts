@@ -21,8 +21,10 @@ async function saveProfile(page:Page) {
   await page.getByLabel("Study or professional field",{exact:true}).fill("Law");
   await page.getByLabel("Skills",{exact:true}).fill("Excel, research");
   await page.getByLabel("Languages",{exact:true}).fill("English");
+  await page.getByLabel("Experience, years",{exact:true}).fill("");
   await page.getByLabel("Remote",{exact:true}).check();
   await expect(page.getByLabel("Remote",{exact:true})).toBeChecked();
+  await expect(page.getByLabel("Experience, years",{exact:true})).toHaveValue("0");
   await expect(page.getByLabel("Remote",{exact:true}).locator("..")).toHaveClass(/is-selected/);
   await page.getByRole("button",{name:"Save profile",exact:true}).click();
   await expect(page.getByText("Profile saved. Your next search will use these preferences.",{exact:true})).toBeVisible();
@@ -64,6 +66,13 @@ test("automatic opt-in, immediate/daily, restart, disable and real inbox deliver
   await page.getByRole("link",{name:"Notifications",exact:true}).click();
   await expect(page.getByLabel("Automatic notifications",{exact:true})).not.toBeChecked();
   await page.getByLabel("Automatic notifications",{exact:true}).check();
+  await page.getByLabel("In the app",{exact:true}).uncheck();
+  await expect(page.getByLabel("Automatic notifications",{exact:true})).toBeChecked();
+  await expect(page.getByLabel("In the app",{exact:true})).toBeEnabled();
+  await page.getByRole("button",{name:"Save notification preferences",exact:true}).click();
+  await expect(page.locator(".notification-form").getByRole("alert")).toContainText("Choose at least one delivery channel");
+  await expect(page.getByLabel("In the app",{exact:true})).toBeFocused();
+  await page.getByLabel("In the app",{exact:true}).check();
   await page.getByLabel("As soon as a match is found",{exact:true}).check();
   await page.getByText("Quiet hours & more preferences",{exact:true}).click();
   await page.getByLabel("Quiet hours start",{exact:true}).fill("00:00");
