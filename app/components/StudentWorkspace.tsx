@@ -1,197 +1,126 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { request } from "@/lib/api";
+import { APIError, request } from "@/lib/api";
 import { CardSet } from "@/lib/cards";
-import { Account, CATEGORY_LABELS, Category, Feed, formatDate, InboxItem, OpportunityItem, ProductConfiguration, WORKPLACE_LABELS } from "@/lib/platform";
+import { LanguageSwitch, useLocale } from "@/lib/locale";
+import { Account, ProductConfiguration } from "@/lib/platform";
+import { interfaceError, Locale } from "@/lib/translations";
 import { AccountPanel } from "./AccountPanel";
+import { AuthPanel } from "./AuthPanel";
+import { NotificationInbox } from "./NotificationInbox";
+import { NotificationSettings } from "./NotificationSettings";
+import { ProfileForm } from "./ProfileForm";
+import { SearchWorkspace } from "./SearchWorkspace";
 import { StudentCardSet } from "./StudentCardSet";
 import { Button, Empty, Field, Icon, Modal, Notice } from "./ui";
 
-type View = "feed" | "cards" | "saved" | "notifications" | "settings" | "history";
-const NAV: {id: View; label: string; icon: "feed" | "cards" | "save" | "bell" | "settings"}[] = [
-  {id: "feed", label: "რეკომენდაციები", icon: "feed"}, {id: "cards", label: "კვირის ხუთი ბარათი", icon: "cards"},
-  {id: "saved", label: "შენახული", icon: "save"}, {id: "notifications", label: "შეტყობინებები", icon: "bell"},
-  {id: "settings", label: "პროფილი და პარამეტრები", icon: "settings"},
-];
-
-export function StudentWorkspace({cardSet, cardError, source, initialView}: {cardSet: CardSet | null; cardError: string | null; source: string; initialView: View}) {
-  const [view, setView] = useState<View>(initialView);
-  const [account, setAccount] = useState<Account | null>(null), [configuration, setConfiguration] = useState<ProductConfiguration | null>(null);
-  const [checkingAccount, setCheckingAccount] = useState(true), [feed, setFeed] = useState<Feed | null>(null);
-  const [loading, setLoading] = useState(false), [error, setError] = useState(""), [message, setMessage] = useState("");
-  const [category, setCategory] = useState<Category | "">(""), [group, setGroup] = useState("employment");
-  const [search, setSearch] = useState(""), [city, setCity] = useState(""), [workplace, setWorkplace] = useState("");
-  const [sort, setSort] = useState("recommended"), [explore, setExplore] = useState(false), [revision, setRevision] = useState(0);
-  const [selected, setSelected] = useState<OpportunityItem | null>(null), [dismiss, setDismiss] = useState<OpportunityItem | null>(null);
-  const [pending, setPending] = useState<string | null>(null), [inbox, setInbox] = useState<InboxItem[]>([]), [inboxMore, setInboxMore] = useState(false), [inboxPage, setInboxPage] = useState(1);
-  const generation = useRef(0), inFlight = useRef(false), events = useRef<Record<string, string>>({});
-  const detailTrigger = useRef<HTMLElement | null>(null);
-  const [challenge, setChallenge] = useState<{action: string; token: string} | null>(null), [newPassword, setNewPassword] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    void request<Account>("/api/me").then(user => {if (active) setAccount(user);}).catch(() => {}).finally(() => {if (active) setCheckingAccount(false);});
-    void request<ProductConfiguration>("/api/account/configuration").then(value => {if (active) setConfiguration(value);}).catch(() => {});
-    const query = new URLSearchParams(window.location.search);
-    if (query.get("token") && ["verify_email", "reset_password"].includes(query.get("action") || "")) {
-      setChallenge({action: query.get("action")!, token: query.get("token")!});
-      window.history.replaceState(null, "", window.location.pathname);
+type View = "feed" | "cards" | "saved" | "notifications" | "profile" | "account" | "history";
+const privateViews: View[] = ["saved","history","profile","account","notifications"];
+function parseView(value: string | null): View {
+  return value === "settings" ? "profile" : ["cards","saved","notifications","profile","account","history"].includes(value || "") ? value as View : "feed";
+}
+export function StudentWorkspace({cardSet,cardError,source,initialView}: {
+  cardSet: CardSet | null; cardError: string | null; source: string; initialView: View | "settings";
+}) {
+  const {locale,t,serviceText}=useLocale();
+  const [view,setView]=useState<View>(parseView(initialView));
+  const [account,setAccount]=useState<Account|null>(null),[configuration,setConfiguration]=useState<ProductConfiguration|null>(null);
+  const [checking,setChecking]=useState(true),[accountError,setAccountError]=useState<unknown>(null),[error,setError]=useState<unknown>(null);
+  const [busy,setBusy]=useState(false),[leaveTo,setLeaveTo]=useState<View|"logout"|null>(null);
+  const [challenge,setChallenge]=useState<{action:string;token:string}|null>(null),[password,setPassword]=useState("");
+  const dirty=useRef(false);
+  const onDirtyChange=useCallback((value:boolean)=>{dirty.current=value;},[]);
+  const checkAccount=useCallback(async()=>{
+    setChecking(true);setAccountError(null);
+    try{setAccount(await request<Account>("/api/me"));}
+    catch(e){if(e instanceof APIError&&e.status===401)setAccount(null);else setAccountError(e);}
+    finally{setChecking(false);}
+  },[]);
+  useEffect(()=>{
+    void checkAccount();
+    void request<ProductConfiguration>("/api/account/configuration").then(setConfiguration).catch(()=>{});
+    const query=new URLSearchParams(window.location.search);
+    if(query.get("token")&&["verify_email","reset_password"].includes(query.get("action")||"")){
+      setChallenge({action:query.get("action")!,token:query.get("token")!});
+      query.delete("token");query.delete("action");
+      window.history.replaceState(null,"",window.location.pathname+"?"+query);
     }
-    return () => {active = false;};
-  }, []);
-
-  function navigate(next: View) {
-    setView(next); setError(""); setMessage("");
-    const query = new URLSearchParams(window.location.search); query.set("view", next);
-    window.history.replaceState(null, "", `${window.location.pathname}?${query}`);
+  },[checkAccount]);
+  function commitNavigation(next:View){
+    setView(next);setError(null);
+    const query=new URLSearchParams(window.location.search);query.set("view",next);
+    for(const key of ["q","city","workplace","category","sort"])query.delete(key);
+    window.history.pushState(null,"",window.location.pathname+"?"+query);
   }
-  function updateAccount(user: Account | null) {setAccount(user); setRevision(v => v + 1);}
-
-  const loadFeed = useCallback(async (page = 1) => {
-    const current = ++generation.current;
-    setLoading(true); setError("");
-    const query = new URLSearchParams({page: String(page), q: search, sort, explore: String(explore)});
-    if (category) query.set("category", category);
-    if (view === "feed") query.set("group", group);
-    if (city) query.set("city", city);
-    if (workplace) query.set("workplace", workplace);
-    if (view === "saved") query.set("saved", "true");
-    if (view === "history") query.set("history", "true");
-    try {
-      const data = await request<Feed>(`/api/opportunities?${query}`);
-      if (current === generation.current) setFeed(previous => page > 1 && previous ? {...data, items: [...previous.items, ...data.items.filter(item => !previous.items.some(old => old.id === item.id))]} : data);
-    } catch (e) {if (current === generation.current) setError(e instanceof Error ? e.message : "სია ვერ ჩაიტვირთა");}
-    finally {if (current === generation.current) setLoading(false);}
-  }, [category, city, explore, group, search, sort, view, workplace]);
-  const invalidateFeed = useCallback(() => {generation.current++;}, []);
-
-  useEffect(() => {
-    if (checkingAccount || !["feed", "saved", "history"].includes(view) || ((view === "saved" || view === "history") && !account)) return;
-    void loadFeed();
-    return invalidateFeed;
-  }, [view, account, checkingAccount, invalidateFeed, loadFeed, revision]);
-
-  const loadInbox = useCallback(async (page = 1) => {
-    setLoading(true); setError("");
-    try {const data = await request<{items: InboxItem[]; has_more: boolean}>(`/api/me/notifications?page=${page}`); setInbox(old => page === 1 ? data.items : [...old, ...data.items]); setInboxMore(data.has_more);setInboxPage(page);}
-    catch (e) {setError(e instanceof Error ? e.message : "შეტყობინებები ვერ ჩაიტვირთა");} finally {setLoading(false);}
-  }, []);
-  useEffect(() => {if (view === "notifications" && account) void loadInbox();}, [view, account, loadInbox]);
-
-  async function feedback(item: OpportunityItem, action: string, reason?: string) {
-    if (!account) {setSelected(null);setDismiss(null);navigate("settings");setMessage("შესანახად და შეფასებისთვის შედით ანგარიშში.");return;}
-    if (inFlight.current) return;
-    inFlight.current = true; setPending(item.id);setError("");
-    const key = `${item.id}:${action}:${reason || ""}`;
-    const eventId = events.current[key] ||= crypto.randomUUID();
-    try {
-      await request(`/api/opportunities/${item.id}/feedback`, {method: "POST", body: JSON.stringify({event_id: eventId, action, reason: reason || null})});
-      delete events.current[key];
-      const state = {...item.state, ...(action === "save" || action === "unsave" ? {saved: action === "save"} : {}), ...(action === "dismiss" || action === "restore" ? {dismissed: action === "dismiss"} : {}), ...(action === "open_original" ? {opened_at: new Date().toISOString()} : {})};
-      setSelected(old => old?.id === item.id ? {...old, state} : old);
-      setFeed(old => old ? {...old, items: old.items.map(row => row.id === item.id ? {...row, state} : row).filter(row => action !== "dismiss" || view === "history" || row.id !== item.id)} : old);
-      setDismiss(null);setMessage(action === "save" ? "შენახულია" : action === "unsave" ? "ამოღებულია შენახულებიდან" : action === "open_original" ? "ორიგინალი გაიხსნა. განაცხადის გაგზავნა წყაროზე სრულდება." : "შეფასება შენახულია. შემდეგი სია მას გაითვალისწინებს.");
-    } catch (e) {setError(e instanceof Error ? e.message : "მოქმედება ვერ შეინახა");}
-    finally {inFlight.current = false;setPending(null);}
+  function navigate(next:View){if(dirty.current){setLeaveTo(next);return;}commitNavigation(next);}
+  useEffect(()=>{
+    const pop=()=>{
+      const next=parseView(new URLSearchParams(window.location.search).get("view"));
+      if(dirty.current){setLeaveTo(next);window.history.pushState(null,"","?view="+view);}else setView(next);
+    };
+    window.addEventListener("popstate",pop);return()=>window.removeEventListener("popstate",pop);
+  },[view]);
+  function updateAccount(user:Account|null){
+    const changed=account?.id!==user?.id;
+    setAccount(user);setAccountError(null);setChecking(false);
+    if(changed){dirty.current=false;commitNavigation(user?(user.onboarding_complete?"feed":"profile"):"feed");}
   }
-  async function openDetail(item: OpportunityItem) {
-    detailTrigger.current = document.activeElement as HTMLElement | null;
-    setError("");setPending(item.id);
-    try {setSelected(await request<OpportunityItem>(`/api/opportunities/${item.id}`));}
-    catch (e) {setError(e instanceof Error ? e.message : "დეტალები მიუწვდომელია");} finally {setPending(null);}
+  async function signOut(){
+    if(dirty.current){setLeaveTo("logout");return;}
+    setBusy(true);setError(null);
+    try{await request("/api/account/logout",{method:"POST"});updateAccount(null);}
+    catch(e){setError(e);}finally{setBusy(false);}
   }
-  function openOriginal(item: OpportunityItem) {
-    window.open(item.url, "_blank", "noopener,noreferrer");
-    if (account) void feedback(item, "open_original");
+  async function changeLanguage(next:Locale){
+    if(account)try{await request("/api/me/locale",{method:"POST",body:JSON.stringify({locale:next})});}catch{/* The local preference remains saved. */}
   }
-  const privateView = ["saved", "notifications", "settings", "history"].includes(view);
-  const showAccount = view === "settings" || (privateView && !account && !checkingAccount);
-  const categories: Category[] = group === "employment" ? ["job", "internship"] : ["course", "hackathon"];
-
+  const nav=[
+    {id:"feed",label:t("შესაძლებლობები","Opportunities"),icon:"search"},
+    {id:"profile",label:t("ჩემი პროფილი","My profile"),icon:"user"},
+    {id:"notifications",label:t("შეტყობინებები","Notifications"),icon:"bell"},
+    {id:"saved",label:t("შენახული","Saved"),icon:"save"},
+    {id:"cards",label:t("კვირის ხუთი ბარათი","Weekly five cards"),icon:"cards"},
+  ] as const;
+  const titles:Record<View,string>={feed:t("იპოვეთ თქვენი შემდეგი შესაძლებლობა","Find your next opportunity"),profile:t("თქვენი პროფილი და სასურველი პირობები","Your profile & preferences"),
+    notifications:t("მომავალი შეტყობინებები","Future notifications"),saved:t("შენახული შესაძლებლობები","Saved opportunities"),history:t("არჩევანის ისტორია","Your activity history"),
+    cards:t("ხუთი ბარათი. ხუთი გადაწყვეტილება.","Five cards. Five decisions."),account:t("ანგარიშის მართვა","Account settings")};
+  function navigationClick(event:React.MouseEvent<HTMLAnchorElement>,next:View){
+    if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();navigate(next);}
+  }
+  const privateView=privateViews.includes(view);
   return <>
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark"><Icon name="cards" /></span>CareerCards</Link><Button variant="ghost" onClick={() => navigate("settings")}>{account ? "ჩემი პროფილი" : "შესვლა"}</Button></header>
-    <main id="content"><div className="workspace">
-      <nav className="side-nav" aria-label="მთავარი ნავიგაცია">{NAV.map(item => <Button key={item.id} onClick={() => navigate(item.id)} aria-current={view === item.id ? "page" : undefined}><Icon name={item.icon} />{item.label}</Button>)}<Button onClick={() => navigate("history")} aria-current={view === "history" ? "page" : undefined}>არჩევანის ისტორია</Button></nav>
-      <div className="workspace-body">
-        <div className="page-header"><div><p className="eyebrow">კარიერის შემდეგი ნაბიჯი</p><h1>{view === "feed" ? "შესაძლებლობები თქვენთვის" : view === "cards" ? "ხუთი ბარათი. ხუთი გადაწყვეტილება." : view === "saved" ? "რაც მოგვიანებით გჭირდებათ" : view === "notifications" ? "თქვენი შეტყობინებები" : view === "history" ? "თქვენი არჩევანის ისტორია" : "თქვენი არჩევანის სივრცე"}</h1></div></div>
-        {error && <Notice error>{error} <Button small onClick={() => {if (view === "notifications") void loadInbox();else void loadFeed();}}>ხელახლა ცდა</Button></Notice>}
-        {message && <Notice>{message}</Notice>}
-        {checkingAccount && privateView ? <Notice>ანგარიშის შემოწმება…</Notice> : showAccount ? <AccountPanel account={account} configuration={configuration} onAccount={updateAccount} /> : view === "cards" ? <>
-          <p>ამ კვირის ხუთი სამსახური ან სტაჟირება. გახსენით ორიგინალი ან გამოტოვეთ მიზეზით. არჩევანი სერვერზე ინახება; ორიგინალის გახსნა განაცხადის გაგზავნას არ ნიშნავს.</p>
-          <p className="note">ანონიმური გადაწყვეტილებები და დასრულების დრო ინახება. PostHog-ში მხოლოდ განსაზღვრული მოქმედებები იგზავნება. <Link href="/privacy">კონფიდენციალურობა</Link></p>
-          {cardError ? <Notice error>{cardError}</Notice> : cardSet ? <StudentCardSet set={cardSet} source={source} /> : <Empty title="ამ კვირის ხუთეული ჯერ არ გამოქვეყნებულა"><p>მანამდე შეგიძლიათ რეკომენდაციების სია დაათვალიეროთ.</p><Button onClick={() => navigate("feed")}>შესაძლებლობების ნახვა</Button></Empty>}
-        </> : view === "notifications" ? <section className="stack" aria-busy={loading}>
-          <p>ახალი, მოქმედი შესაბამისობები. წერილის „მიღებული“ სტატუსი გამგზავნი სერვერის მიღებას აღნიშნავს.</p>
-          {loading && <Notice>შეტყობინებები იტვირთება…</Notice>}
-          {!loading && !inbox.length && <Empty title="ახალი შეტყობინება ჯერ არ არის"><p>მაღალი შესაბამისობის ახალი ჩანაწერი აქ გამოჩნდება. სიხშირე და მინიმალური ქულა პარამეტრებიდან შეცვალეთ.</p><Button onClick={() => navigate("settings")}>შეტყობინებების არჩევანი</Button></Empty>}
-          {inbox.map(item => <article className="inbox-row" data-unread={!item.read_at} key={item.id}><p className="note">{formatDate(item.created_at)} · {item.read_at ? "წაკითხულია" : "ახალია"}</p><h2>{item.title}</h2><p>{item.body}</p><p className="note">{item.opportunity_status === "expired" ? "ვადა დასრულებულია" : "წყაროზე გადაამოწმეთ მიმდინარე პირობები"}{item.email_status && ` · ელფოსტა: ${item.email_status === "accepted" ? "გამგზავნმა მიიღო" : item.email_status === "uncertain" ? "მიღება დაუდასტურებელია" : "რიგშია ან შეჩერებულია"}`}</p><Button onClick={async () => {detailTrigger.current = document.activeElement as HTMLElement | null;try {await request(`/api/me/notifications/${item.id}/read`, {method: "POST"});setInbox(old => old.map(n => n.id === item.id ? {...n, read_at: new Date().toISOString()} : n));setSelected(await request<OpportunityItem>(`/api/opportunities/${item.opportunity_id}`));} catch (e) {setError(e instanceof Error ? e.message : "ვერ გაიხსნა");}}}>შესაძლებლობის ნახვა</Button></article>)}
-          {inboxMore && <Button busy={loading} onClick={() => void loadInbox(inboxPage + 1)}>მეტის ჩატვირთვა</Button>}
-        </section> : <>
-          {!account && <div className="profile-summary"><h2>იპოვეთ ის, რაც თქვენს გეგმებს ერგება</h2><p>დაიწყეთ საჯარო სიით. პროფილის დამატებით ქალაქს, განრიგსა და ინტერესებს გავითვალისწინებთ.</p><Button onClick={() => navigate("settings")}>ჩემი პირობების დამატება</Button></div>}
-          {account && !account.onboarding_complete && <Notice>თქვენი რეკომენდაციების მოსამზადებლად შეავსეთ მოკლე პროფილი. <Button small onClick={() => navigate("settings")}>პროფილის შევსება</Button></Notice>}
-          {view === "feed" && <><div className="category-tabs" aria-label="შესაძლებლობის ჯგუფი"><Button aria-pressed={group === "employment"} onClick={() => {setGroup("employment");setCategory("");}}>სამსახური და სტაჟირება</Button><Button aria-pressed={group === "learning"} onClick={() => {setGroup("learning");setCategory("");}}>კურსი და ჰაკათონი</Button></div><div className="category-tabs" aria-label="კატეგორია"><Button aria-pressed={!category} onClick={() => setCategory("")}>ორივე</Button>{categories.map(value => <Button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{CATEGORY_LABELS[value]}</Button>)}</div></>}
-          <form className="filter-grid" role="search" onSubmit={(event: FormEvent<HTMLFormElement>) => {event.preventDefault(); const data = new FormData(event.currentTarget);setSearch(String(data.get("search") || ""));setRevision(v => v + 1);}}>
-            <Field label="მოძებნეთ პოზიცია ან ორგანიზაცია"><input name="search" type="search" maxLength={120} defaultValue={search} /></Field>
-            <Field label="ქალაქი"><select value={city} onChange={event => setCity(event.target.value)}><option value="">ყველა ქალაქი</option><option>ქუთაისი</option><option>თბილისი</option><option>ბათუმი</option></select></Field>
-            <Field label="ფორმატი"><select value={workplace} onChange={event => setWorkplace(event.target.value)}><option value="">ყველა ფორმატი</option>{["remote", "hybrid", "onsite"].map(value => <option value={value} key={value}>{WORKPLACE_LABELS[value]}</option>)}</select></Field>
-            <Button type="submit"><Icon name="search" />ძებნა</Button>
-            <Field label="დალაგება"><select value={sort} onChange={event => setSort(event.target.value)}><option value="recommended">შესაბამისობით</option><option value="newest">ახლად დამატებული</option><option value="deadline">უახლოესი ვადა</option></select></Field>
-            <label className="check-label"><input type="checkbox" checked={explore} onChange={event => setExplore(event.target.checked)} />ახალი მიმართულებების აღმოჩენა</label>
-          </form>
-          {feed?.partial_sources && <Notice>ზოგი წყაროს განახლება დაგვიანებულია. უკვე შეგროვებული შესაძლებლობები ხელმისაწვდომია; პირობები ორიგინალზე გადაამოწმეთ.</Notice>}
-          {feed?.ai_deferred_until && <Notice>AI ახსნა დროებით შეჩერებულია ლიმიტის გამო. არსებული მონაცემები და პროფილის პირობებით დალაგება მუშაობს.</Notice>}
-          <p className="note">{feed?.last_checked_at ? `ბოლო წარმატებული შემოწმება: ${formatDate(feed.last_checked_at)}` : "პირველი წარმატებული შემოწმება ჯერ არ დასრულებულა"}{feed && ` · ნაპოვნია ${feed.total}`}</p>
-          <section aria-busy={loading} aria-label="შესაძლებლობების სია">
-            {loading && <Notice>შესაძლებლობები იტვირთება…</Notice>}
-            {!loading && feed && !feed.items.length && <Empty title={view === "saved" ? "ჯერ არაფერი შეგინახავთ" : view === "history" ? "ჯერ არჩევანი არ დაგიფიქსირებიათ" : "ამ პირობებით ახალი შესაძლებლობა არ ჩანს"}><p>{view === "saved" ? "თქვენთვის საინტერესო ჩანაწერზე „შენახვას“ დააჭირეთ." : "შეცვალეთ ქალაქი ან კატეგორია, სცადეთ სხვა საძიებო სიტყვა ან დააბრუნეთ უფრო ფართო პირობები."}</p><Button onClick={() => {setCity("");setWorkplace("");setCategory("");setSearch("");setExplore(true);setRevision(v => v + 1);}}>პირობების გაფართოება</Button></Empty>}
-            <div className="opportunity-grid">{feed?.items.map(item => <OpportunityCard item={item} key={item.id} pending={pending === item.id} onDetail={() => void openDetail(item)} onSave={() => void feedback(item, item.state.saved ? "unsave" : "save")} onDismiss={() => setDismiss(item)} />)}</div>
-            {feed?.has_more && <div className="actions"><Button busy={loading} onClick={() => void loadFeed(feed.page + 1)}>მეტის ჩატვირთვა</Button></div>}
-            {feed?.candidate_pool_limited && <p className="note">სია შეზღუდულია ბოლო 2,000 ჩანაწერით. ძიებით ან ფილტრებით დააზუსტეთ შედეგები.</p>}
-          </section>
-        </>}
-        <p className="privacy-line">CareerCards სტუდენტური პროექტია. პროფილი და შენახულები თქვენს ანგარიშს ეკუთვნის. AI გამოიყენება მითითებული პირობებით; ხუთბარათიანი ანონიმური მეტრიკა ცალკე ითვლება. <Link href="/privacy">მონაცემები და კონფიდენციალურობა</Link> · <Link href="/admin">კურატორის სივრცე</Link></p>
+    <header className="topbar"><Link className="brand" href="/" onClick={event=>navigationClick(event,"feed")}><span className="brand-mark"><Icon name="cards"/></span><span translate="no">CareerCards</span></Link>
+      <div className="header-actions"><LanguageSwitch onChange={next=>void changeLanguage(next)}/>
+        <div className="session-summary" role="status">{checking?t("ანგარიშის შემოწმება…","Checking account…"):accountError?t("ანგარიშის სტატუსი უცნობია","Account status unavailable"):account?<><span className="session-dot"/>{t("შესული ხართ","Signed in")}<span className="session-email">{account.email}</span></>:t("სტუმარი","Guest")}</div>
+        <Button small onClick={()=>navigate(account?"account":"profile")}><Icon name="user"/>{account?t("ჩემი ანგარიში","My account"):t("შესვლა / რეგისტრაცია","Sign in / register")}</Button>
+        {account&&<Button small variant="ghost" busy={busy} aria-label={t("ანგარიშიდან გასვლა","Sign out")} onClick={()=>void signOut()}><Icon name="logout"/><span className="desktop-label">{t("გასვლა","Sign out")}</span></Button>}
       </div>
-    </div></main>
-    <Modal open={!!selected} title={selected?.data.title || "შესაძლებლობა"} returnFocusRef={detailTrigger} onClose={() => setSelected(null)}>{selected && <>
-      {error && <Notice error>{error}</Notice>}{message && <Notice>{message}</Notice>}
-      <p>{selected.data.organization || "ორგანიზაცია უცნობია"} · {CATEGORY_LABELS[selected.data.category]}</p>
-      {selected.status === "expired" && <Notice>ამ შესაძლებლობის ვადა დასრულებულია.</Notice>}
-      <OpportunityFacts item={selected} expanded />
-      <h3>რატომ გამოჩნდა თქვენს სიაში</h3><ul className="fit-list">{selected.match.reasons.length ? selected.match.reasons.map(reason => <li key={reason}>{reason}</li>) : <li>მეტი შესაბამისობისთვის დააზუსტეთ პროფილი.</li>}{selected.match.caveats.map(reason => <li key={reason}>{reason}</li>)}</ul>
-      <details><summary>შესაბამისობის ქულის შემადგენლობა</summary><ul className="fit-list">{Object.entries(selected.match.components).map(([key, value]) => <li key={key}>{({base:"საწყისი ქულა",field:"მიმართულება",city:"ქალაქი",workplace:"ფორმატი",schedule:"განრიგი",experience:"გამოცდილება",salary:"ანაზღაურება",language:"ენა",employer:"ორგანიზაცია",skills:"უნარები",interests:"ინტერესები",feedback:"უკუკავშირი"} as Record<string,string>)[key] || key}: {value}</li>)}</ul></details>
-      <h3>წყაროს აღწერა</h3><p className="detail-text">{selected.data.description || "აღწერა წყაროში დაზუსტებული არ არის."}</p>
-      <p className="note">პირველად ნანახია: {formatDate(selected.first_seen_at)} · ბოლო შემოწმება: {formatDate(selected.last_seen_at)}</p>
-      <ul className="fit-list">{selected.sources.map(s => <li key={s.source_id}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a> · {formatDate(s.last_seen_at)}</li>)}</ul>
-      <div className="actions"><Button variant="primary" busy={pending === selected.id} onClick={() => openOriginal(selected)} disabled={selected.status === "expired"}>{selected.data.category === "course" || selected.data.category === "hackathon" ? "რეგისტრაციის წყაროს გახსნა" : "განაცხადის წყაროს გახსნა"}<Icon name="arrow" /></Button><Button onClick={() => void feedback(selected, selected.state.saved ? "unsave" : "save")} busy={pending === selected.id}>{selected.state.saved ? "შენახულიდან ამოღება" : "შენახვა"}</Button></div>
-      <p className="note">ორიგინალის გახსნა განაცხადის ან რეგისტრაციის დასრულებას არ ნიშნავს.</p><div className="actions"><Button small onClick={() => void feedback(selected, "helpful")} busy={pending === selected.id}>შესაბამისი იყო</Button><Button small onClick={() => setDismiss(selected)} busy={pending === selected.id}>არ შემეფერება</Button>{selected.state.dismissed && <Button small onClick={() => void feedback(selected, "restore")}>სიაში დაბრუნება</Button>}</div>
-    </>}</Modal>
-    <Modal open={!!dismiss} title="რატომ არ შეგეფერებათ?" onClose={() => setDismiss(null)}>{error && <Notice error>{error}</Notice>}<p>მიზეზი შემდეგი რეკომენდაციების გაუმჯობესებაში დაგვეხმარება.</p><div className="stack">{Object.entries({not_my_field:"სხვა მიმართულება მაინტერესებს",not_eligible:"მოთხოვნებს ვერ ვაკმაყოფილებ",hours:"განრიგი არ მერგება",pay:"ანაზღაურება არ მერგება",not_interested:"არ მაინტერესებს",other:"სხვა მიზეზი"}).map(([reason,label]) => <Button key={reason} busy={pending === dismiss?.id} onClick={() => {if (dismiss) void feedback(dismiss, "dismiss", reason);}}>{label}</Button>)}</div></Modal>
-    <Modal open={!!challenge} title={challenge?.action === "reset_password" ? "ახალი პაროლი" : "ელფოსტის დადასტურება"} onClose={() => setChallenge(null)}><form className="stack" onSubmit={async event => {
-      event.preventDefault();if (!challenge) return;setLoading(true);setError("");
-      try {await request(`/api/account/${challenge.action === "reset_password" ? "reset-password" : "verify-email"}`, {method:"POST",body:JSON.stringify({token:challenge.token,...(challenge.action === "reset_password" ? {password:newPassword} : {})})});setChallenge(null);navigate("settings");setMessage("მოქმედება წარმატებით დასრულდა. შეგიძლიათ ანგარიშში შესვლა.");} catch(e){setError(e instanceof Error?e.message:"მოქმედება ვერ შესრულდა");}finally{setLoading(false);}
-    }}>{challenge?.action === "reset_password" && <Field label="ახალი პაროლი, მინიმუმ 10 სიმბოლო"><input type="password" minLength={10} maxLength={128} autoComplete="new-password" required value={newPassword} onChange={event=>setNewPassword(event.target.value)} /></Field>}<Button type="submit" variant="primary" busy={loading}>{challenge?.action === "reset_password" ? "პაროლის შეცვლა" : "ელფოსტის დადასტურება"}</Button>{error && <Notice error>{error}</Notice>}</form></Modal>
+    </header>
+    <div className="app-shell"><nav className="side-nav" aria-label={t("მთავარი ნავიგაცია","Main navigation")}>
+      {nav.map(item=><Link key={item.id} href={"/?view="+item.id} aria-current={view===item.id?"page":undefined} onClick={event=>navigationClick(event,item.id)}><Icon name={item.icon}/><span>{item.label}</span></Link>)}
+      <div className="nav-bottom"><Link href="/?view=account" aria-current={view==="account"?"page":undefined} onClick={event=>navigationClick(event,"account")}><Icon name="settings"/>{t("ანგარიში","Account")}</Link><p>{t("მეტი სიცხადე. თქვენი შემდეგი ნაბიჯი.","A clearer path to your next step.")}</p></div>
+    </nav>
+    <main id="content" className="workspace-main"><div className="page-header"><h1>{titles[view]}</h1>{view==="saved"&&<Button small onClick={()=>navigate("history")}>{t("ისტორიის ნახვა","View history")}</Button>}</div>
+      {accountError&&<Notice error>{t("ანგარიშის მდგომარეობა ვერ შემოწმდა. საჯარო სია კვლავ ხელმისაწვდომია.","Your account status could not be checked. You can still browse public listings.")}<Button small onClick={()=>void checkAccount()}>{t("ხელახლა შემოწმება","Check again")}</Button></Notice>}
+      {error&&!challenge&&<Notice error>{interfaceError(error,locale)}</Notice>}
+      {checking&&privateView?<Notice>{t("ანგარიშის შემოწმება…","Checking account…")}</Notice>:privateView&&!account&&!accountError?<AuthPanel configuration={configuration} onAccount={updateAccount}/>:view==="profile"&&account?<ProfileForm key={account.id} account={account} onAccount={updateAccount} onDirtyChange={onDirtyChange} onFind={()=>navigate("feed")}/>:view==="account"&&account?<AccountPanel account={account} configuration={configuration} onAccount={updateAccount}/>:view==="notifications"&&account?<>
+        <NotificationSettings key={account.id} account={account} configuration={configuration} onAccount={updateAccount} onDirtyChange={onDirtyChange} onProfile={()=>navigate("profile")} onAccountSettings={()=>navigate("account")}/>
+        <NotificationInbox key={account.id+":"+account.context_version}/>
+      </>:view==="cards"?<>
+        <p>{t("განიხილეთ ხუთი სამსახური ან სტაჟირება. არჩევანი ინახება; ორიგინალის გახსნა განაცხადის გაგზავნას არ ნიშნავს.","Review five jobs or internships. Choices are saved; opening a listing does not submit an application.")}</p>
+        <p className="note">{t("ინახება შემთხვევითი ბრაუზერის ID, არჩევანი და სერვერზე გაზომილი დრო; განსაზღვრული მოქმედებები იგზავნება PostHog-ში.","A random browser ID, choices and server-measured time are stored; defined events are sent to PostHog.")} <a href="/privacy">{t("კონფიდენციალურობა","Privacy")}</a></p>
+        {cardError?<Notice error>{serviceText(cardError)}</Notice>:cardSet?<StudentCardSet set={cardSet} source={source}/>:<Empty title={t("ამ კვირის ხუთეული ჯერ არ გამოქვეყნებულა","This week's five cards are not published yet")}><p>{t("მანამდე სხვა შესაძლებლობებიც შეგიძლიათ დაათვალიეროთ.","You can browse other opportunities in the meantime.")}</p><Button onClick={()=>navigate("feed")}>{t("შესაძლებლობების ნახვა","Browse opportunities")}</Button></Empty>}
+      </>:["feed","saved","history"].includes(view)&&(!privateView||account)?<SearchWorkspace key={view+":"+(account?.id||"guest")+":"+account?.context_version} view={view as "feed"|"saved"|"history"} account={account} ready={!checking} onNavigate={navigate}/>:null}
+      <footer className="site-footer"><span translate="no">CareerCards</span> · {t("სტუდენტური პროექტი","Student project")}<a href="/privacy">{t("მონაცემები და კონფიდენციალურობა","Data & privacy")}</a><a href="/admin">{t("კურატორის სივრცე","Curator workspace")}</a></footer>
+    </main></div>
+    <Modal open={!!leaveTo} title={t("ცვლილებები ჯერ არ შენახულა","You have unsaved changes")} onClose={()=>setLeaveTo(null)}><p>{t("დარჩით გვერდზე ცვლილებების შესანახად, ან გააგრძელეთ მათი გაუქმებით.","Stay to save your changes, or continue and discard them.")}</p><div className="actions"><Button variant="primary" onClick={()=>setLeaveTo(null)}>{t("გვერდზე დარჩენა","Stay on page")}</Button><Button onClick={()=>{const next=leaveTo;setLeaveTo(null);dirty.current=false;if(next==="logout")void signOut();else if(next)commitNavigation(next);}}>{t("ცვლილებების გაუქმება და გაგრძელება","Discard changes & continue")}</Button></div></Modal>
+    <Modal open={!!challenge} title={challenge?.action==="reset_password"?t("ახალი პაროლი","New password"):t("ელფოსტის დადასტურება","Verify email")} onClose={()=>setChallenge(null)}><form className="stack" onSubmit={async event=>{
+      event.preventDefault();if(!challenge)return;setBusy(true);setError(null);
+      try{await request("/api/account/"+(challenge.action==="reset_password"?"reset-password":"verify-email"),{method:"POST",body:JSON.stringify({token:challenge.token,...(challenge.action==="reset_password"?{password}:{})})});setChallenge(null);await checkAccount();navigate("account");}
+      catch(e){setError(e);}finally{setBusy(false);}
+    }}>{challenge?.action==="reset_password"&&<Field label={t("ახალი პაროლი, მინიმუმ 10 სიმბოლო","New password, at least 10 characters")}><input type="password" name="new_password" minLength={10} maxLength={128} required autoComplete="new-password" value={password} onChange={event=>setPassword(event.target.value)}/></Field>}
+      {error&&<Notice error>{interfaceError(error,locale)}</Notice>}<Button type="submit" variant="primary" busy={busy}>{challenge?.action==="reset_password"?t("პაროლის შეცვლა","Change password"):t("ელფოსტის დადასტურება","Verify email")}</Button></form></Modal>
   </>;
-}
-
-function OpportunityCard({item, pending, onDetail, onSave, onDismiss}: {item: OpportunityItem; pending: boolean; onDetail: () => void; onSave: () => void; onDismiss: () => void}) {
-  return <article className="card"><div className="card-top"><span className="badge">{CATEGORY_LABELS[item.data.category]}</span>{item.state.saved && <span className="badge badge-selected"><Icon name="check" />შენახულია</span>}</div>
-    <h2><button className="opportunity-title" onClick={onDetail}>{item.data.title}</button></h2><p className="note">{item.data.organization || "ორგანიზაცია უცნობია"} · {item.data.city || "ქალაქი უცნობია"}</p>
-    <OpportunityFacts item={item} />
-    {item.match.reasons[0] && <p className="note">{item.match.reasons[0]}</p>}
-    {item.data.student_eligibility === "unknown" && <p className="note">სტუდენტის დასაშვებობა დაუზუსტებელია</p>}
-    <div className="opportunity-footer"><Button small onClick={onDetail} busy={pending}>დეტალები</Button><div className="actions"><Button small onClick={onSave} busy={pending} aria-pressed={item.state.saved}><Icon name="save" />{item.state.saved ? "ამოღება" : "შენახვა"}</Button><Button small variant="ghost" onClick={onDismiss} disabled={pending}>გამოტოვება</Button></div></div>
-  </article>;
-}
-
-function OpportunityFacts({item, expanded = false}: {item: OpportunityItem; expanded?: boolean}) {
-  const d = item.data, learning = d.category === "course" || d.category === "hackathon";
-  const facts = [
-    [learning ? d.category === "hackathon" ? "პრიზი" : "საფასური" : "ანაზღაურება", d.category === "hackathon" ? d.prize : d.category === "course" ? d.is_free === true ? "უფასოა" : d.fee : d.salary],
-    ["ბოლო ვადა", d.deadline ? formatDate(d.deadline) : d.deadline_raw ? `${d.deadline_raw} (არასრული თარიღი)` : "უცნობია"],
-    ["ფორმატი", WORKPLACE_LABELS[d.workplace]], ["განრიგი", d.schedule],
-    ...(expanded ? [["მიმართულება", d.field], ["სტუდენტები", d.student_eligibility === "eligible" ? "დაშვებულია წყაროს მიხედვით" : d.student_eligibility === "ineligible" ? "წყაროს მოთხოვნას არ შეესაბამება" : "უცნობია"], ["გამოცდილება", d.experience], ["გამოქვეყნდა", formatDate(d.published_date)], ["ენები", d.languages.join(", ")], ["დასაშვებობის პირობა", d.eligibility_text], ...(learning ? [["თემა", d.topic], ["წინაპირობა", d.prerequisites], ["დაწყება", formatDate(d.start_date)]] : [])] : []),
-  ];
-  return <dl className="meta">{facts.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "წყაროში არ არის მითითებული"}</dd></div>)}</dl>;
 }
