@@ -18,6 +18,7 @@ export interface NotificationPreferences {
 export interface Account {
   id: string; email: string; email_verified: boolean; google_connected: boolean; onboarding_complete: boolean;
   context_version: number; preferences: Preferences; inferred: {dimension: string; value: string; weight: number; event_id: string; occurred_at: string}[];
+  locale?: Locale;
   notification_preferences: NotificationPreferences;
 }
 export interface OpportunityData {
@@ -40,17 +41,24 @@ export interface OpportunityItem {
 export interface Feed {
   items: OpportunityItem[]; page: number; total: number; has_more: boolean; last_checked_at: string | null;
   partial_sources: boolean; ai_deferred_until: string | null; candidate_pool_limited: boolean;
+  context_version?: number | null; personalized?: boolean;
 }
 export interface ProductConfiguration {
   google_login: boolean; google_scope: string; ai: boolean;
   email: {transport: string; configured: boolean; missing: string[]; delivery_evidence: string};
+  automation?: {recently_active: boolean; last_checked_at: string | null; timezone: string; daily_hour: number};
 }
 export interface InboxItem {
   id: string; opportunity_id: string; title: string; body: string; read_at: string | null; created_at: string;
   url: string; opportunity_status: string; email_status: string | null;
 }
-export function formatDate(value: string | null) {
-  if (!value) return "უცნობია";
-  return new Intl.DateTimeFormat("ka-GE", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi"}).format(new Date(value.length === 10 ? `${value}T12:00:00+04:00` : value));
+export function formatDate(value: string | null, locale: Locale = "ka") {
+  if (!value) return locale === "en" ? "Not stated" : "უცნობია";
+  const date = new Date(value.length === 10 ? `${value}T12:00:00+04:00` : value);
+  if (!Number.isFinite(date.getTime())) return locale === "en" ? "Not stated" : "უცნობია";
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ka-GE", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi"}).format(date);
 }
+export const categoryLabel = (category: Category, locale: Locale) => locale === "ka" ? CATEGORY_LABELS[category] : ({job: "Job", internship: "Internship", course: "Course", hackathon: "Hackathon"})[category];
+export const workplaceLabel = (workplace: string, locale: Locale) => locale === "ka" ? WORKPLACE_LABELS[workplace] : ({remote: "Remote", hybrid: "Hybrid", onsite: "On-site", unknown: "Format not stated"} as Record<string, string>)[workplace];
 export const splitLabels = (value: string) => value.split(",").map(v => v.trim()).filter(Boolean);
+import type { Locale } from "./translations";
