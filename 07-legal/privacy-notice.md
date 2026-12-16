@@ -4,7 +4,7 @@ Updated 13 December 2026. A student project. The supplied Railway root currently
 
 ## What we hold
 
-**16 December 2026 source update:** migration 007 adds `users.locale` (`ka`/`en`) and notification due/cancellation timestamps. The browser stores `cc_locale` in a one-year cookie and local storage to remember language; signed-in changes also store the account language for emails. These preferences do not enter analytics or change profile-ranking context. New accounts start with automatic alerts paused. Inbox and email scheduling use the saved cadence/quiet hours; disabling cancels pending future items while preserving already delivered history. This source update was verified on a disposable local database, not deployed by this task. Earlier deployment observations below remain dated evidence.
+**16 December 2026 source update:** migration 007 adds `users.locale` (`ka`/`en`) and notification due/cancellation timestamps. The browser stores `cc_locale` in a one-year cookie and in local storage until the browser data is cleared; signed-in changes also store the account language for emails. These preferences do not enter analytics or change profile-ranking context. New accounts start with automatic alerts paused. Inbox and email scheduling use the saved cadence/quiet hours; disabling cancels pending future items while preserving already delivered history. This source update was verified on a disposable local database, not deployed by this task. Earlier deployment observations below remain dated evidence.
 
 | What we hold | Why | Where it lives | Who can see it | How long |
 |---|---|---|---|---|
