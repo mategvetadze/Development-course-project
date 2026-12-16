@@ -1,5 +1,7 @@
 # CareerCards implementation ledger ? 12 December 2026
 
+**16 December follow-up:** the stakeholder-requested bilingual workspace redesign is complete in source and locally verified. The current requirement map, changed contracts, additive migration **007**, test/CI results, scoped finish-review corrections and deployment handoff are in [UX implementation](ux-implementation.md). Its actual local inbox cadence/dedup/disable checks supersede the older local-inbox pending item below; external product-user email, hosted scheduling, interactive OAuth and course production/human evidence remain separate checks. The dated expansion ledger below is preserved as historical evidence.
+
 Starting point: `7744848`, `codex/implementation-prompts`, three prompt-document commits ahead of `main`. Branch: `codex/careercards-student-product`. Pre-existing untracked `backend/sql/Development-course-project.code-workspace` is preserved/excluded. No applicable AGENTS.md was found; lecturer reference remained read-only. Stakeholder scope, not new research, authorizes expansion.
 
 Implementation order was additive contracts/storage ? accounts/context/feed ? safe connectors/durable AI/email work ? connected Georgian student/admin UI ? focused verification/documentation ? branch push/PR. FastAPI remains the only backend.

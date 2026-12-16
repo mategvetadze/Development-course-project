@@ -40,10 +40,14 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
          city: str = Query(default="", max_length=120), workplace: Literal["remote", "hybrid", "onsite"] | None = None,
          sort: Literal["recommended", "newest", "deadline"] = "recommended", page: int = Query(default=1, ge=1, le=10000),
          page_size: int = Query(default=12, ge=1, le=30), saved: bool = False, history: bool = False, explore: bool = False,
-         group: Literal["employment", "learning"] | None = None):
+         group: Literal["employment", "learning"] | None = None, personalized: bool = False):
     response.headers["Cache-Control"] = "no-store"
     if (saved or history) and not user:
         raise HTTPException(401, "შენახულებისა და ისტორიის სანახავად შედით ანგარიშში")
+    if personalized and not user:
+        raise HTTPException(401, "პირადი შესაბამისობების სანახავად შედით ანგარიშში")
+    if personalized and not user["onboarding_complete"]:
+        raise HTTPException(409, "ჯერ შეინახეთ პროფილი და სასურველი პირობები")
     clauses = ["o.status='published'", "(o.deadline is null or o.deadline >= (clock_timestamp() at time zone 'Asia/Tbilisi')::date)"]
     args = []
     if saved or history:
@@ -72,7 +76,7 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
         args.append(workplace)
     with get_conn() as conn:
         snapshot = context(conn, user["id"]) if user else None
-        if snapshot and (category or group):
+        if snapshot and (category or group) and not personalized:
             # Selecting a category is explicit exploration for this request,
             # without silently changing the user's persisted preferences.
             selected = [category] if category else ["job", "internship"] if group == "employment" else ["course", "hackathon"]
@@ -83,6 +87,10 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
         scored = [(row, rank(Opportunity(**row["data"]), snapshot, explore=explore)) for row in rows[:2000]]
         if not (saved or history):
             scored = [(row, score) for row, score in scored if not score["excluded"]]
+        if personalized:
+            # A generic base score is not evidence of a personal match. Public
+            # browsing remains available for listings with no known positive fit.
+            scored = [(row, score) for row, score in scored if score["eligibility"] != "ineligible" and score["score"] > 25]
         if sort == "recommended":
             scored.sort(key=lambda item: (-item[1]["score"], -item[0]["first_seen_at"].timestamp(), str(item[0]["id"])))
             # Deterministic exploration slot: one in every six recommendations.
@@ -105,7 +113,7 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
             then (current_date+1)::timestamptz else blocked_until end as blocked_until
             from ai_usage where day=current_date""", (settings.ai_daily_requests, settings.ai_daily_tokens)).fetchone()
     return {"items": items, "page": page, "page_size": page_size, "total": len(scored), "has_more": start + page_size < len(scored),
-            "candidate_pool_limited": bounded, "context_version": snapshot.context_version if snapshot else None,
+            "candidate_pool_limited": bounded, "context_version": snapshot.context_version if snapshot else None, "personalized": personalized,
             "last_checked_at": last, "partial_sources": partial > 0, "ai_deferred_until": ai["blocked_until"] if ai else None}
 
 
@@ -135,7 +143,8 @@ def inbox(user: User, response: Response, page: int = Query(default=1, ge=1, le=
         rows = conn.execute("""select n.*,o.canonical_url as url,o.status as opportunity_status,
              e.state as email_status from notifications n join opportunities o on o.id=n.opportunity_id
              left join email_outbox e on e.notification_id=n.id and e.purpose='match'
-             where n.user_id=%s order by n.created_at desc,n.id limit 31 offset %s""", (user["id"], (page - 1) * 30)).fetchall()
+             where n.user_id=%s and n.cancelled_at is null and n.available_at<=clock_timestamp()
+             order by n.available_at desc,n.id limit 31 offset %s""", (user["id"], (page - 1) * 30)).fetchall()
     return {"items": rows[:30], "has_more": len(rows) > 30}
 
 

@@ -2,7 +2,7 @@
 
 FastAPI remains the only application backend: five curated decisions plus private accounts/preferences, grounded opportunity feeds, source ingestion, Gemini drafts, durable workers and consent-controlled notifications. Next.js in `app/` is the expanded Georgian UI; these Jinja pages remain a supported legacy entry point.
 
-## Current development commands (12 December 2026)
+## Current development commands (16 December 2026)
 
 Use Python 3.12. From `backend/`, create a virtual environment, then install the **matching lockfile**:
 
@@ -25,7 +25,17 @@ Start browser-independent work in another terminal from `backend/`:
 
 The session's existing ignored interpreter is `.venv/test/Scripts/python.exe`; its separate disposable DB is `careercards_test_platform` on loopback port 55439. Port 8000 was unavailable in this managed session, so a local diagnostic API ran on 55443. Change `NEXT_PUBLIC_API_URL`, `PUBLIC_API_URL` and registered OAuth callbacks together when choosing other ports. The supplied Neon target was inspected read-only; local tests never reset or truncate it.
 
-The migration command defaults to inspection (database/schema/role, columns, constraints and checksum history, never connection passwords). On an empty schema it installs `schema.sql`, records detected 001–004 baseline, then applies 005–006. On an existing schema it detects complete historical upgrades and applies missing migrations; a partial/incompatible upgrade fails for review. It never blindly runs the base schema over existing tables. `--expect-database` must match the inspected name. Migration files already applied must not be edited.
+The migration command defaults to inspection (database/schema/role, columns, constraints and checksum history, never connection passwords). On an empty schema it installs `schema.sql`, records detected 001–004 baseline, then applies 005–007. On an existing schema it detects complete historical upgrades and applies missing migrations; a partial/incompatible upgrade fails for review. It never blindly runs the base schema over existing tables. `--expect-database` must match the inspected name. Migration files already applied must not be edited.
+
+### Saved-profile and notification update (16 December)
+
+Apply additive migration `007_notification_delivery_and_locale.sql` before running the updated API and worker. It stores the account's `ka`/`en` locale and each inbox notification's `available_at`/`cancelled_at`. Readiness checks require these columns. Existing notifications remain visible; existing preferences are preserved. New accounts explicitly start with automatic notifications paused.
+
+`GET /api/opportunities?personalized=true` requires a signed-in account and a saved profile (401/409 otherwise). It uses that account's persisted preferences, does not replace its category choices with request filters, excludes known ineligible items and requires a positive preference fit above the base score. Ordinary public browsing remains available. Search reads collected listings; it does not synchronously crawl providers or require a model call.
+
+`POST /api/me/locale` accepts `{"locale":"ka"}` or `{"locale":"en"}` without changing profile/context versions. Email verification, reset, match messages and unsubscribe confirmation use the account locale. Source text is preserved. Notification-preference saves return the updated account atomically; future inbox and pending email delivery are rescheduled when cadence changes, and disabling cancels future pending items. Historical delivered inbox items remain accessible.
+
+Inbox and email both respect cadence, quiet hours and opt-out. Daily delivery becomes available at the next 09:00 Asia/Tbilisi (subject to quiet hours); weekly remains supported. Instant means after an actual background discovery/selection pass and quiet hours, not continuous source discovery. A stale queued job rechecks its updated due time before sending. Per-user/opportunity deduplication and delivery-time eligibility checks remain in force. `/api/account/configuration` reports the actual recent worker heartbeat and transport configuration; a saved opt-in alone does not establish an operating scheduler. See [UX verification and deployment handoff](../docs/ux-implementation.md).
 
 ## Configuration and real integrations
 

@@ -18,13 +18,20 @@ SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send"
 
 
 @router.get("/notifications/unsubscribe", response_class=HTMLResponse)
-def unsubscribe_form(token: str = ""):
+def unsubscribe_form(request: Request, token: str = "", lang: str = ""):
     # GET displays a confirmation; mail scanners must not silently change consent.
     if not token or len(token) > 200 or not token.isalnum():
         raise HTTPException(400, "ბმული არასწორია")
-    return HTMLResponse(f'''<!doctype html><html lang="ka"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>CareerCards</title>
-        <main><h1>შეაჩერეთ ელფოსტის შეტყობინებები</h1><p>ანგარიში და შენახული შესაძლებლობები დარჩება.</p>
-        <form method="post"><input type="hidden" name="token" value="{token}"><button>ელფოსტის შეჩერება</button></form></main></html>''', headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+    with get_conn() as conn:
+        user = conn.execute("select locale from users where unsubscribe_hash=%s", (digest(token),)).fetchone()
+    locale = lang if lang in ("ka", "en") else user["locale"] if user else request.cookies.get("cc_locale", "ka")
+    locale = "en" if locale == "en" else "ka"
+    title = "Pause email notifications" if locale == "en" else "შეაჩერეთ ელფოსტის შეტყობინებები"
+    detail = "Your account and saved opportunities will remain." if locale == "en" else "ანგარიში და შენახული შესაძლებლობები დარჩება."
+    action = "Pause emails" if locale == "en" else "ელფოსტის შეჩერება"
+    return HTMLResponse(f'''<!doctype html><html lang="{locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>CareerCards</title>
+        <main><nav aria-label="Language"><a href="?token={token}&amp;lang=ka" lang="ka">ქართული</a> · <a href="?token={token}&amp;lang=en" lang="en">English</a></nav><h1>{title}</h1><p>{detail}</p>
+        <form method="post"><input type="hidden" name="token" value="{token}"><input type="hidden" name="locale" value="{locale}"><button>{action}</button></form></main></html>''', headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 @router.post("/notifications/unsubscribe", response_class=HTMLResponse)
@@ -34,14 +41,19 @@ async def unsubscribe(request: Request):
     raw = await request.body()
     if len(raw) > 512:
         raise HTTPException(400, "მოთხოვნა არასწორია")
-    token = parse_qs(raw.decode(errors="replace")).get("token", [""])[0]
+    fields = parse_qs(raw.decode(errors="replace"))
+    token = fields.get("token", [""])[0]
     with get_conn() as conn:
         user = conn.execute("""update users set notification_preferences=jsonb_set(notification_preferences,'{email}','false')
-            where unsubscribe_hash=%s returning id""", (digest(token),)).fetchone()
+            where unsubscribe_hash=%s returning id,locale""", (digest(token),)).fetchone()
         if not user:
             raise HTTPException(400, "ბმული ვადაგასულია")
         conn.execute("update email_outbox set state='cancelled' where user_id=%s and purpose='match' and state='pending'", (user["id"],))
-    return HTMLResponse('<!doctype html><html lang="ka"><meta charset="utf-8"><title>CareerCards</title><main><h1>ელფოსტა შეჩერებულია</h1><p>ხელახლა ჩართვა ანგარიშის პარამეტრებიდან შეგიძლიათ.</p></main></html>', headers={"Cache-Control": "no-store"})
+    locale = fields.get("locale", [user["locale"]])[0]
+    locale = "en" if locale == "en" else "ka"
+    title = "Emails paused" if locale == "en" else "ელფოსტა შეჩერებულია"
+    detail = "You can enable emails again in your account settings." if locale == "en" else "ხელახლა ჩართვა ანგარიშის პარამეტრებიდან შეგიძლიათ."
+    return HTMLResponse(f'<!doctype html><html lang="{locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareerCards</title><main><h1>{title}</h1><p>{detail}</p></main></html>', headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 @router.get("/admin/email", dependencies=[Depends(require_admin)])

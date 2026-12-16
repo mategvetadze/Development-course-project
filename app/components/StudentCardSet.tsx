@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CardSet } from "@/lib/cards";
 import { apiError, apiUrl } from "@/lib/api";
+import { useLocale } from "@/lib/locale";
+import { formatDate } from "@/lib/platform";
 import { getPostHog, normalizeSource } from "@/lib/posting-client";
 
 const SKIP_REASONS = [
@@ -46,6 +48,8 @@ function nowMs() {
 }
 
 export function StudentCardSet({ set, source }: { set: CardSet; source: string }) {
+  const {locale,t,serviceText}=useLocale();
+  const reasonEnglish: Record<string,string>={not_my_field:"Different field",not_eligible:"Not eligible",hours:"Schedule does not fit",pay:"Salary does not fit",not_interested:"Not interested",other:"Other"};
   const [choices, setChoices] = useState<Record<string, Decision | null>>({});
   const [skipFor, setSkipFor] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
@@ -211,11 +215,11 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
 
   return (
     <section>
-      <div className="progress" aria-label={`შენახულია ${Object.keys(choices).length} გადაწყვეტილება ხუთიდან`}>{set.cards.map(card => <span key={card.id} data-done={!!choices[card.id]} />)}</div>
-      {restoring && !error && <p className="note" role="status">შენახული არჩევანი იტვირთება…</p>}
+      <div className="progress" aria-label={t("შენახულია ","Saved ")+Object.keys(choices).length+t(" გადაწყვეტილება ხუთიდან"," decisions out of five")}>{set.cards.map(card => <span key={card.id} data-done={!!choices[card.id]} />)}</div>
+      {restoring && !error && <p className="note" role="status">{t("შენახული არჩევანი იტვირთება…","Restoring saved choices…")}</p>}
       {error && (
         <p className="note error" role="alert">
-          {error}
+          {serviceText(error).replace("Could not start this set. Reload to retry.",t("ნაკრები ვერ დაიწყო. განაახლეთ გვერდი.","Could not start this set. Reload to retry.")).replace("Could not save. Check your connection and tap again.",t("შენახვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.","Could not save. Check your connection and tap again.")).replace(" Reload to retry.",t(" განაახლეთ გვერდი და სცადეთ ხელახლა."," Reload to retry."))}
         </p>
       )}
 
@@ -237,28 +241,28 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
             <p>{card.company}</p>
             <div className="meta">
               <div>
-                <strong>სტუდენტები</strong>
-                <div>{card.students_ok ? "დაშვებულია" : "არ დაიშვება"}</div>
+                <strong>{t("სტუდენტები","Students")}</strong>
+                <div>{card.students_ok ? t("დაშვებულია","Accepted") : t("არ დაიშვება","Not accepted")}</div>
               </div>
               <div>
-                <strong>გამოცდილება</strong>
+                <strong>{t("გამოცდილება","Experience")}</strong>
                 <div>{card.experience}</div>
               </div>
               <div>
-                <strong>განრიგი</strong>
+                <strong>{t("განრიგი","Schedule")}</strong>
                 <div>{card.hours}</div>
               </div>
               <div>
-                <strong>ანაზღაურება</strong>
-                <div>{card.pay?.trim() ? card.pay : "წყაროში არ არის მითითებული"}</div>
+                <strong>{t("ანაზღაურება","Salary")}</strong>
+                <div>{card.pay?.trim() ? card.pay : t("წყაროში არ არის მითითებული","Not stated in the source")}</div>
               </div>
               <div>
-                <strong>ბოლო ვადა</strong>
-                <div>{card.deadline || "უცნობია"}</div>
+                <strong>{t("ბოლო ვადა","Deadline")}</strong>
+                <div>{formatDate(card.deadline,locale)}</div>
               </div>
             </div>
             {choice ? (
-              <p className="note">{choice === "apply" ? "ორიგინალი გაიხსნა" : "გამოტოვებულია"}</p>
+              <p className="note">{choice === "apply" ? t("ორიგინალი გაიხსნა","Original opened") : t("გამოტოვებულია","Skipped")}</p>
             ) : (
               <div className="actions">
                 <button
@@ -267,7 +271,7 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                   disabled={restoring || !!pending}
                   onClick={() => setSkipFor(card.id)}
                 >
-                  გამოტოვება
+                  {t("გამოტოვება","Skip")}
                 </button>
                 <button
                   type="button"
@@ -275,13 +279,13 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                   disabled={restoring || !!pending}
                   onClick={() => decide(card.id, "apply")}
                 >
-                  {pending === card.id ? "ინახება…" : "ორიგინალის გახსნა"}
+                  {pending === card.id ? t("ინახება…","Saving…") : t("ორიგინალის გახსნა","Open original")}
                 </button>
               </div>
             )}
             {skipFor === card.id && !choice && (
               <div className="section-seam">
-                <p className="note">რატომ ტოვებთ?</p>
+                <p className="note">{t("რატომ ტოვებთ?","Why are you skipping?")}</p>
                 <div className="actions">
                   {SKIP_REASONS.map((reason) => (
                     <button
@@ -291,7 +295,7 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                       disabled={restoring || !!pending}
                       onClick={() => decide(card.id, "skip", reason)}
                     >
-                      {REASON_LABELS[reason]}
+                      {locale === "en" ? reasonEnglish[reason] : REASON_LABELS[reason]}
                     </button>
                   ))}
                 </div>
@@ -303,9 +307,9 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
 
       {summary && (
         <section className="card">
-          <h2>თქვენი არჩეული შესაძლებლობები</h2>
+          <h2>{t("თქვენი არჩეული შესაძლებლობები","Your selected opportunities")}</h2>
           {summary.length === 0 ? (
-            <p>ხუთივე ბარათი გამოტოვეთ. მიზეზები შენახულია. ახალი შესაძლებლობებისთვის რეკომენდაციებს გადახედეთ.</p>
+            <p>{t("ხუთივე ბარათი გამოტოვეთ. მიზეზები შენახულია. ახალი შესაძლებლობებისთვის რეკომენდაციებს გადახედეთ.","You skipped all five cards. Your reasons are saved. Browse recommendations for more opportunities.")}</p>
           ) : (
             <ul>
               {summary.map((row) => (
@@ -313,7 +317,7 @@ export function StudentCardSet({ set, source }: { set: CardSet; source: string }
                   <a href={row.source_url} target="_blank" rel="noreferrer">
                     {row.role}
                   </a>{" "}
-                  · ბოლო ვადა {row.deadline || "უცნობია"}
+                  · {t("ბოლო ვადა","Deadline")} {formatDate(row.deadline,locale)}
                 </li>
               ))}
             </ul>

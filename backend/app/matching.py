@@ -13,7 +13,24 @@ def normalized(value):
     return unicodedata.normalize("NFKC", str(value or "")).strip().casefold()
 
 
-CITY_GROUPS = (("ქუთაისი", "kutaisi"), ("თბილისი", "tbilisi"))
+CITY_GROUPS = (("ქუთაისი", "kutaisi"), ("თბილისი", "tbilisi"), ("ბათუმი", "batumi"))
+LANGUAGE_GROUPS = (("ქართული", "georgian", "ka"), ("ინგლისური", "english", "en"), ("რუსული", "russian", "ru"))
+FIELD_GROUPS = (("სამართალი", "law", "legal"), ("დიზაინი", "design"), ("ფინანსები", "finance"),
+                ("ბიზნესი", "business"), ("მარკეტინგი", "marketing"), ("it", "ინფორმაციული ტექნოლოგიები", "კომპიუტერული მეცნიერება", "computer science"))
+
+
+def alias_key(value, groups):
+    value = normalized(value)
+    return next((group[0] for group in groups if value in group), value)
+
+
+def schedule_key(value):
+    value = normalized(value)
+    for aliases, canonical in ((("ნახევარი განაკვეთი", "part time", "part-time"), "part-time"),
+                               (("სრული განაკვეთი", "full time", "full-time"), "full-time")):
+        for alias in aliases:
+            value = value.replace(alias, canonical)
+    return value
 
 
 def city_key(value):
@@ -59,18 +76,19 @@ def rank(opportunity: Opportunity, snapshot: UserPreferenceContext | None, *, ex
             eligibility = "ineligible"
             caveats.append(label + ": არ ემთხვევა აუცილებელ პირობას")
 
-    compare("field", [prefs.study_field] if prefs.study_field else [], opportunity.field, 25, "მიმართულება")
+    compare("field", [prefs.study_field] if prefs.study_field else [], opportunity.field, 25, "მიმართულება",
+            alias_key(prefs.study_field, FIELD_GROUPS) == alias_key(opportunity.field, FIELD_GROUPS))
     compare("city", prefs.cities, opportunity.city, 15, "ქალაქი",
             opportunity.workplace == "remote" or bool({city_key(value) for value in (opportunity.city or "").split(",")} & {city_key(c) for c in prefs.cities}))
     compare("workplace", prefs.workplaces, opportunity.workplace, 10, "სამუშაო ფორმატი")
     compare("schedule", [prefs.schedule] if prefs.schedule else [], opportunity.schedule, 10, "განრიგი",
-            normalized(prefs.schedule) in normalized(opportunity.schedule))
+            schedule_key(prefs.schedule) in schedule_key(opportunity.schedule))
     compare("experience", ["experience"], opportunity.experience_years if opportunity.experience_years is not None else None, 5,
             "გამოცდილება", opportunity.experience_years is not None and opportunity.experience_years <= prefs.experience_years)
     compare("salary", ["salary"] if prefs.salary_min_gel is not None else [], opportunity.salary_min_gel, 5, "მინიმალური ანაზღაურება",
             opportunity.salary_min_gel is not None and opportunity.salary_min_gel >= (prefs.salary_min_gel or 0))
     compare("language", prefs.languages, ",".join(opportunity.languages), 5, "ენა",
-            {normalized(v) for v in opportunity.languages}.issubset({normalized(v) for v in prefs.languages}))
+            {alias_key(v, LANGUAGE_GROUPS) for v in opportunity.languages}.issubset({alias_key(v, LANGUAGE_GROUPS) for v in prefs.languages}))
     if opportunity.organization and normalized(opportunity.organization) in {normalized(v) for v in prefs.preferred_employers}:
         score += 10
         components["employer"] = 10
