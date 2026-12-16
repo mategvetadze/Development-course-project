@@ -16,7 +16,7 @@ export function NotificationSettings({account, configuration, onAccount, onDirty
   const [draft, setDraft] = useState<NotificationPreferences>({...initial});
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [saved, setSaved] = useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
-  const enabled = !draft.paused && (draft.inbox || draft.email);
+  const enabled = !draft.paused;
   const savedEnabled = !initial.paused && (initial.inbox || initial.email);
   useUnsavedChanges(dirty);
   useEffect(() => {onDirtyChange?.(dirty); return () => onDirtyChange?.(false);}, [dirty, onDirtyChange]);
@@ -25,7 +25,7 @@ export function NotificationSettings({account, configuration, onAccount, onDirty
   const hour = (value: number) => `${String(value).padStart(2,"0")}:00`;
   return <form className="notification-form" onSubmit={async event => {
     event.preventDefault(); setError(""); setSaved(false);
-    if (!draft.paused && !draft.inbox && !draft.email) {setError(t("აირჩიეთ მინიმუმ ერთი მიღების არხი ან გამორთეთ ავტომატური შეტყობინებები.", "Choose at least one delivery channel, or turn automatic notifications off.")); return;}
+    if (!draft.paused && !draft.inbox && !draft.email) {setError(t("აირჩიეთ მინიმუმ ერთი მიღების არხი ან გამორთეთ ავტომატური შეტყობინებები.", "Choose at least one delivery channel, or turn automatic notifications off.")); event.currentTarget.querySelector<HTMLInputElement>('input[name="inbox"]')?.focus(); return;}
     setBusy(true);
     try {
       const result = await request<{account: Account}>("/api/me/notifications/preferences", {method: "POST", body: JSON.stringify(draft)});
