@@ -48,10 +48,10 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
   const id = useId();
   const child = isValidElement(children) ? children as ReactElement<InputHTMLAttributes<HTMLInputElement>> : null;
   const controlId = child?.props.id || id;
-  return <label className="field" htmlFor={controlId}><span className="field-label">{label}</span>
+  return <div className="field"><label className="field-label" htmlFor={controlId}>{label}</label>
     {child ? cloneElement(child, {id: controlId, "aria-invalid": error ? true : undefined,
       "aria-describedby": [child.props["aria-describedby"], hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined}) : children}
-    {hint && <span className="note" id={`${id}-hint`}>{hint}</span>}{error && <span className="field-error" id={`${id}-error`}>{error}</span>}</label>;
+    {hint && <span className="note" id={`${id}-hint`}>{hint}</span>}{error && <span className="field-error" id={`${id}-error`}>{error}</span>}</div>;
 }
 
 export function Notice({ children, error = false, success = false }: { children: ReactNode; error?: boolean; success?: boolean }) {
@@ -63,8 +63,9 @@ export function Empty({ title, children }: { title: string; children: ReactNode 
 }
 
 export function Choice({label, description, ...input}: InputHTMLAttributes<HTMLInputElement> & {label: string; description?: string}) {
+  const id = useId();
   return <label className={`choice ${input.checked ? "is-selected" : ""} ${input.disabled ? "is-disabled" : ""}`}>
-    <input {...input} /><span><span className="choice-label">{label}</span>{description && <span className="choice-description">{description}</span>}</span>
+    <input {...input} aria-labelledby={`${id}-label`} aria-describedby={description ? `${id}-description` : undefined} /><span><span className="choice-label" id={`${id}-label`}>{label}</span>{description && <span className="choice-description" id={`${id}-description`}>{description}</span>}</span>
     {input.checked && <Icon name="check" />}
   </label>;
 }
