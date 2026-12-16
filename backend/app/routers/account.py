@@ -2,6 +2,8 @@
 import base64
 import hashlib
 import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Literal
 from urllib.parse import urlencode
 
 import httpx
@@ -24,6 +26,11 @@ router = APIRouter(prefix="/api", tags=["accounts"])
 class Credentials(StrictModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=10, max_length=128, repr=False)
+    locale: Literal["ka", "en"] = "ka"
+
+
+class LocaleIn(StrictModel):
+    locale: Literal["ka", "en"]
 
 
 class EmailIn(StrictModel):
@@ -48,8 +55,13 @@ class ConfirmIn(StrictModel):
 def configuration():
     from app.notifications import transport_status
     settings = get_settings()
+    with get_conn() as conn:
+        heartbeat = conn.execute("select last_success_at from worker_heartbeats where id='scheduler'").fetchone()
+    last = heartbeat["last_success_at"] if heartbeat else None
+    recent = bool(last and last >= datetime.now(timezone.utc) - timedelta(seconds=max(900, settings.worker_scan_seconds * 3)))
     return {"google_login": bool(settings.google_client_id and settings.google_client_secret),
             "email": transport_status(), "google_scope": "openid email",
+            "automation": {"recently_active": recent, "last_checked_at": last, "timezone": "Asia/Tbilisi", "daily_hour": 9},
             "ai": bool(settings.google_api_key and settings.gemini_model and settings.gemini_free_tier_confirmed)}
 
 
@@ -59,8 +71,9 @@ def register(body: Credentials, request: Request, response: Response):
     email = normalize_email(body.email)
     try:
         with get_conn() as conn:
-            user = conn.execute("insert into users(email,password_hash,unsubscribe_hash) values (%s,%s,%s) returning *",
-                                (email, password_hash(body.password), digest(secrets.token_urlsafe(40)))).fetchone()
+            user = conn.execute("insert into users(email,password_hash,unsubscribe_hash,locale,notification_preferences) values (%s,%s,%s,%s,%s) returning *",
+                                (email, password_hash(body.password), digest(secrets.token_urlsafe(40)), body.locale,
+                                 Jsonb(NotificationPreferences(paused=True).model_dump()))).fetchone()
             session(conn, user["id"], response)
     except UniqueViolation:
         raise HTTPException(409, "ამ მისამართით ანგარიში უკვე არსებობს. სცადეთ შესვლა ან პაროლის აღდგენა") from None
@@ -90,6 +103,14 @@ def logout(request: Request, response: Response):
 def me(user: User, response: Response):
     response.headers["Cache-Control"] = "no-store"
     return public_account(user)
+
+
+@router.post("/me/locale")
+def locale(body: LocaleIn, user: User):
+    # Presentation preference does not invalidate a draft profile/context version.
+    with get_conn() as conn:
+        conn.execute("update users set locale=%s where id=%s", (body.locale, user["id"]))
+    return {"locale": body.locale}
 
 
 @router.post("/me/preferences")
@@ -123,10 +144,20 @@ def reset_profile(body: ConfirmIn, user: User):
 
 @router.post("/me/notifications/preferences")
 def notification_preferences(body: NotificationPreferences, user: User):
+    from app.notifications import next_delivery
     if body.email and not user["email_verified"]:
         raise HTTPException(409, "ჯერ დაადასტურეთ ელფოსტა ან დაუკავშირეთ Google ანგარიში")
     with get_conn() as conn:
         updated = conn.execute("update users set notification_preferences=%s,context_version=context_version+1 where id=%s returning *", (Jsonb(body.model_dump()), user["id"])).fetchone()
+        previous = NotificationPreferences(**user["notification_preferences"])
+        if body.paused or not (body.inbox or body.email):
+            conn.execute("update notifications set cancelled_at=clock_timestamp() where user_id=%s and available_at>clock_timestamp() and cancelled_at is null", (user["id"],))
+        elif previous.cadence != body.cadence:
+            due = next_delivery(body)
+            conn.execute("update notifications set available_at=%s where user_id=%s and available_at>clock_timestamp() and cancelled_at is null", (due, user["id"]))
+            conn.execute("update email_outbox set next_attempt_at=%s where user_id=%s and purpose='match' and state='pending'", (due, user["id"]))
+        if body.paused or not body.email:
+            conn.execute("update email_outbox set state='cancelled' where user_id=%s and purpose='match' and state='pending'", (user["id"],))
         request_ranking(conn, user["id"], updated["context_version"])
     return {"ok": True, "preferences": body.model_dump()}
 
@@ -200,7 +231,8 @@ def google_start(request: Request):
     verifier = secrets.token_urlsafe(48)
     user = current_user(request)
     with get_conn() as conn:
-        state = issue_challenge(conn, user["id"] if user else None, "google_login", {"browser": digest(browser), "verifier": verifier}, minutes=10)
+        state = issue_challenge(conn, user["id"] if user else None, "google_login", {"browser": digest(browser), "verifier": verifier,
+                                "locale": "en" if request.cookies.get("cc_locale") == "en" else "ka"}, minutes=10)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     response = RedirectResponse("https://accounts.google.com/o/oauth2/v2/auth?" + urlencode({
         "client_id": settings.google_client_id, "redirect_uri": settings.google_redirect_uri, "response_type": "code",
@@ -245,8 +277,9 @@ def google_callback(request: Request, state: str = "", code: str = ""):
             elif not user:
                 if conn.execute("select 1 from users where email=%s", (email,)).fetchone():
                     raise HTTPException(409, "ეს ელფოსტა უკვე გამოიყენება. ჯერ პაროლით შედით და შემდეგ დაუკავშირეთ Google")
-                user = conn.execute("insert into users(email,email_verified,google_sub,unsubscribe_hash) values (%s,true,%s,%s) returning *",
-                                    (email, identity["sub"], digest(secrets.token_urlsafe(40)))).fetchone()
+                user = conn.execute("insert into users(email,email_verified,google_sub,unsubscribe_hash,locale,notification_preferences) values (%s,true,%s,%s,%s,%s) returning *",
+                                    (email, identity["sub"], digest(secrets.token_urlsafe(40)), challenge["payload"].get("locale", "ka"),
+                                     Jsonb(NotificationPreferences(paused=True).model_dump()))).fetchone()
             session(conn, user["id"], response)
     except UniqueViolation:
         raise HTTPException(409, "Google ანგარიში უკვე დაკავშირებულია") from None
