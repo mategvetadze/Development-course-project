@@ -21,7 +21,7 @@ export function SearchWorkspace({view, account, ready, onNavigate}: {
   const [notice,setNotice] = useState<"saved"|"removed"|"feedback"|"original"|null>(null);
   const [selected,setSelected] = useState<OpportunityItem|null>(null), [dismiss,setDismiss] = useState<OpportunityItem|null>(null), [pending,setPending] = useState<string|null>(null);
   const generation=useRef(0), inFlight=useRef(false), eventIds=useRef<Record<string,string>>({});
-  const trigger=useRef<HTMLElement|null>(null), last=useRef({page:1,filters:DEFAULT,mode:"public" as Mode});
+  const trigger=useRef<HTMLElement|null>(null), last=useRef({page:1,filters:DEFAULT,mode:(account?.onboarding_complete?"personal":"public") as Mode});
   const load=useCallback(async(page:number,next:Filters,mode:Mode)=>{
     const current=++generation.current;last.current={page,filters:next,mode};setLoading(true);setError(null);
     if(page===1)setFeed(null);
@@ -38,15 +38,16 @@ export function SearchWorkspace({view, account, ready, onNavigate}: {
     const query=new URLSearchParams(window.location.search);
     const restored={...DEFAULT,q:query.get("q")||"",city:query.get("city")||"",workplace:query.get("workplace")||"",category:query.get("category")||"",sort:query.get("sort")||"recommended"};
     setFilters(restored);
+    last.current={page:1,filters:restored,mode:accountId?"personal":"public"};
     if(view!=="feed"||!accountId)void load(1,restored,accountId?"personal":"public");
     return()=>{counter.current++;};
   },[ready,accountId,load,view]);
-  function search(event?:FormEvent,mode:Mode=account?.onboarding_complete?"personal":"public"){
+  function search(event?:FormEvent,mode:Mode=account?.onboarding_complete?"personal":"public",next:Filters=filters){
     event?.preventDefault();setNotice(null);
     const query=new URLSearchParams(window.location.search);
-    for(const key of ["q","city","workplace","category","sort"] as const){if(filters[key])query.set(key,filters[key]);else query.delete(key);}
+    for(const key of ["q","city","workplace","category","sort"] as const){if(next[key])query.set(key,next[key]);else query.delete(key);}
     window.history.replaceState(null,"",window.location.pathname+"?"+query);
-    void load(1,{...filters},mode);
+    void load(1,{...next},mode);
   }
   async function feedback(item:OpportunityItem,action:string,reason?:string){
     if(!account){setSelected(null);setDismiss(null);onNavigate("profile");return;}
@@ -83,7 +84,7 @@ export function SearchWorkspace({view, account, ready, onNavigate}: {
       {!!error&&<Notice error>{t("ძიება ვერ დასრულდა. ეს არ ნიშნავს, რომ შესაბამისობები არ არსებობს.","Search could not complete. This does not mean there are no matches.")} <span>{interfaceError(error,locale)}</span> <Button small onClick={()=>void load(last.current.page,last.current.filters,last.current.mode)}>{t("ხელახლა ცდა","Try again")}</Button></Notice>}
       {loading&&!feed&&<div className="results-loading" role="status"><span className="button-spinner" aria-hidden="true"/>{t("ვადარებთ განცხადებებს თქვენს პირობებს…","Comparing listings with your preferences…")}<div className="skeleton-line"/><div className="skeleton-line"/></div>}
       {!feed&&!loading&&!error&&<Empty title={t("დაიწყეთ ძიება შენახული პირობებით","Start a search with saved preferences")}><p>{t("ინფორმაციის ხელახლა შეყვანა არ დაგჭირდებათ.","You do not need to enter your information again.")}</p></Empty>}
-      {feed&&!error&&<><div className="results-heading"><h2>{view==="saved"?t("შენახული სია","Your saved list"):view==="history"?t("თქვენი მოქმედებები","Your activity"):last.current.mode==="personal"?t("თქვენთვის შერჩეული","Selected for you"):t("ხელმისაწვდომი შესაძლებლობები","Available opportunities")} <span className="result-count">{new Intl.NumberFormat(locale).format(feed.total)}</span></h2><Field label={t("დალაგება","Sort by")}><select name="sort" value={filters.sort} onChange={e=>{const next={...filters,sort:e.target.value};setFilters(next);void load(1,next,last.current.mode);}}><option value="recommended">{t("შესაბამისობით","Relevance")}</option><option value="newest">{t("ახლად დამატებული","Newest")}</option><option value="deadline">{t("უახლოესი ვადა","Nearest deadline")}</option></select></Field></div>
+      {feed&&!error&&<><div className="results-heading"><h2>{view==="saved"?t("შენახული სია","Your saved list"):view==="history"?t("თქვენი მოქმედებები","Your activity"):last.current.mode==="personal"?t("თქვენთვის შერჩეული","Selected for you"):t("ხელმისაწვდომი შესაძლებლობები","Available opportunities")} <span className="result-count">{new Intl.NumberFormat(locale).format(feed.total)}</span></h2><Field label={t("დალაგება","Sort by")}><select name="sort" value={filters.sort} onChange={e=>{const next={...filters,sort:e.target.value};setFilters(next);search(undefined,last.current.mode,next);}}><option value="recommended">{t("შესაბამისობით","Relevance")}</option><option value="newest">{t("ახლად დამატებული","Newest")}</option><option value="deadline">{t("უახლოესი ვადა","Nearest deadline")}</option></select></Field></div>
         <p className="note">{feed.last_checked_at?t("წყაროების ბოლო წარმატებული განახლება: ","Last successful source update: ")+formatDate(feed.last_checked_at,locale):t("წყაროების პირველი წარმატებული განახლება ჯერ არ დაფიქსირებულა.","No successful source update has been recorded yet.")}</p>
         {feed.partial_sources&&<Notice>{t("ზოგი წყარო მოგვიანებით განახლდება. მიმდინარე პირობები ორიგინალზე გადაამოწმეთ.","Some sources are awaiting an update. Verify current terms on the original listing.")}</Notice>}
         {feed.candidate_pool_limited&&<p className="note">{t("სია შეზღუდულია. გამოიყენეთ ფილტრები.","This list is limited. Use filters to narrow your results.")}</p>}
