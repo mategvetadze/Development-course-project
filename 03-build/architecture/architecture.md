@@ -1,5 +1,11 @@
 # Architecture — Prometheus / CareerCards
 
+## Workspace update — 16 December 2026
+
+The bilingual Next.js shell separates saved profile, current search, future notification preferences/inbox and account security. The locale cookie controls server rendering; signed-in language changes persist through `/api/me/locale` without incrementing ranking context. The primary search requests `/api/opportunities?personalized=true` against the existing collected opportunity store using persisted account preferences. Guest browsing, saved/history and the anonymous course journey keep their existing ownership and measurement boundaries.
+
+Migration 007 adds account locale and inbox due/cancellation metadata. Background selection schedules inbox visibility and pending email for the saved cadence; preference changes reschedule or cancel future items. Delivery rechecks due time, consent, fit and existing guards. Worker heartbeat and transport configuration inform availability copy, independently from a saved opt-in. No browser timer becomes the scheduler. This UI redesign adds no analytics events: language/draft/filter state remains outside the five-card allowlist and cannot inflate the north-star metric. Detailed contracts, local verification and deployment conditions: [UX implementation](../../docs/ux-implementation.md).
+
 ## Expanded implementation — 12 December 2026
 
 This section supersedes the historical Sprint 1 exclusions below by stakeholder request, not discovery evidence. FastAPI remains the only backend. The listed Railway root was inspected and serves Jinja; the expanded canonical UI is Next.js `/`, with `?view=cards` and `?src=friend` preserving the anonymous experiment. No production deployment was performed.
