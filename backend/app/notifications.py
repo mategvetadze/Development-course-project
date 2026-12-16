@@ -89,6 +89,18 @@ def next_delivery(prefs, now=None):
     return target.astimezone(timezone.utc)
 
 
+def english_reason(value):
+    """Translate deterministic match copy; source facts keep their original text."""
+    labels = {"მიმართულება": "Field", "ქალაქი": "City", "სამუშაო ფორმატი": "Work format", "განრიგი": "Schedule",
+              "გამოცდილება": "Experience", "მინიმალური ანაზღაურება": "Minimum salary", "ენა": "Language", "უნარები": "Skills"}
+    for ka, en in labels.items():
+        value = value.replace(ka + ":", en + ":")
+    return value.replace("ემთხვევა თქვენს არჩევანს", "matches your preferences").replace(
+        "ორგანიზაცია თქვენს სასურველ სიაშია", "An employer on your preferred list").replace(
+        "თემა თქვენს ინტერესებს ემთხვევა", "The topic matches your interests").replace(
+        "გათვალისწინებულია თქვენი წინა შეფასებები; მეხსიერების განულება შეგიძლიათ", "Your previous feedback is considered; you can reset it")
+
+
 def select_matches(user_id):
     with get_conn() as conn:
         user = conn.execute("select * from users where id=%s for update", (user_id,)).fetchone()
@@ -114,15 +126,18 @@ def select_matches(user_id):
         selected = 0
         for row, data, score in candidates[:max(0, prefs.max_per_day - used)]:
             body = " · ".join(score["reasons"][:2]) or "ემთხვევა თქვენს არჩეულ პირობებს"
-            notification = conn.execute("""insert into notifications(user_id,opportunity_id,title,body,score)
-                values (%s,%s,%s,%s,%s) on conflict do nothing returning id""", (user_id, row["id"], data.title, body, score["score"])).fetchone()
+            if user.get("locale") == "en":
+                body = english_reason(body).replace("ემთხვევა თქვენს არჩეულ პირობებს", "Matches your saved preferences")
+            due = next_delivery(prefs)
+            notification = conn.execute("""insert into notifications(user_id,opportunity_id,title,body,score,available_at)
+                values (%s,%s,%s,%s,%s,%s) on conflict do nothing returning id""", (user_id, row["id"], data.title, body, score["score"], due)).fetchone()
             if not notification:
                 continue
             selected += 1
             if prefs.email and user["email_verified"]:
                 conn.execute("""insert into email_outbox(user_id,notification_id,purpose,dedupe_key,next_attempt_at)
                    values (%s,%s,'match',%s,%s) on conflict do nothing""",
-                   (user_id, notification["id"], f"match:{user_id}:{row['id']}:email", next_delivery(prefs)))
+                   (user_id, notification["id"], f"match:{user_id}:{row['id']}:email", due))
         return {"selected": selected, "context_version": snapshot.context_version}
 
 
@@ -181,6 +196,9 @@ def deliver_email(outbox_id):
                 outbox = conn.execute("select * from email_outbox where id=%s for update", (outbox_id,)).fetchone()
                 if not outbox or outbox["state"] != "pending":
                     return {"status": outbox["state"] if outbox else "missing"}
+                if outbox["next_attempt_at"] > datetime.now(timezone.utc):
+                    # A preference change may move an already queued job later.
+                    raise EmailDeferred("scheduled_delivery", max(1, int((outbox["next_attempt_at"] - datetime.now(timezone.utc)).total_seconds())))
                 user = conn.execute("select * from users where id=%s for update", (outbox["user_id"],)).fetchone() if outbox["user_id"] else None
                 if outbox["purpose"] != "test" and not user:
                     conn.execute("update email_outbox set state='cancelled' where id=%s", (outbox_id,))
@@ -223,18 +241,21 @@ def deliver_email(outbox_id):
                     unsubscribe = hmac.new(settings.token_encryption_key.encode(), str(user["id"]).encode(), hashlib.sha256).hexdigest()
                     conn.execute("update users set unsubscribe_hash=%s where id=%s", (digest(unsubscribe), user["id"]))
                     unsubscribe_url = settings.public_api_url.rstrip("/") + "/api/notifications/unsubscribe?" + urlencode({"token": unsubscribe})
-                    lines = ["CareerCards: ახალი შესაბამისი შესაძლებლობები", ""]
+                    en = user.get("locale") == "en"
+                    lines = ["CareerCards: new matching opportunities" if en else "CareerCards: ახალი შესაბამისი შესაძლებლობები", ""]
                     for item in valid:
-                        lines.extend([item["title"], item["body"], public_url(item["canonical_url"]), ""])
-                    lines.extend(["ორიგინალის გახსნა განაცხადის გაგზავნას არ ნიშნავს.", "ელფოსტის შეჩერება: " + unsubscribe_url])
-                    message["Subject"] = "CareerCards · ახალი შესაძლებლობები"
+                        lines.extend([item["title"], english_reason(item["body"]) if en else item["body"], public_url(item["canonical_url"]), ""])
+                    lines.extend(["Opening the original listing does not submit an application." if en else "ორიგინალის გახსნა განაცხადის გაგზავნას არ ნიშნავს.",
+                                  ("Stop email notifications: " if en else "ელფოსტის შეჩერება: ") + unsubscribe_url])
+                    message["Subject"] = "CareerCards · New opportunities" if en else "CareerCards · ახალი შესაძლებლობები"
                     message["List-Unsubscribe"] = "<" + unsubscribe_url + ">"
                     message.set_content("\n".join(lines))
                 elif outbox["purpose"] in ("verify_email", "reset_password"):
                     token = cipher().decrypt(outbox["payload"]["encrypted_token"].encode()).decode()
                     link = settings.frontend_url.rstrip("/") + "/?" + urlencode({"action": outbox["purpose"], "token": token})
-                    message["Subject"] = "CareerCards · ანგარიშის დადასტურება" if outbox["purpose"] == "verify_email" else "CareerCards · პაროლის აღდგენა"
-                    message.set_content("თქვენ მოითხოვეთ ანგარიშის მოქმედება. ბმული მოქმედებს 30 წუთი:\n" + link + "\nთუ მოთხოვნა თქვენ არ გამოგიგზავნიათ, უგულებელყავით ეს წერილი.")
+                    en = user.get("locale") == "en"
+                    message["Subject"] = ("CareerCards · Verify your email" if outbox["purpose"] == "verify_email" else "CareerCards · Reset your password") if en else ("CareerCards · ანგარიშის დადასტურება" if outbox["purpose"] == "verify_email" else "CareerCards · პაროლის აღდგენა")
+                    message.set_content(("You requested an account action. This link expires in 30 minutes:\n" if en else "თქვენ მოითხოვეთ ანგარიშის მოქმედება. ბმული მოქმედებს 30 წუთი:\n") + link + ("\nIf you did not make this request, ignore this email." if en else "\nთუ მოთხოვნა თქვენ არ გამოგიგზავნიათ, უგულებელყავით ეს წერილი."))
                 else:
                     if not settings.test_email_recipient:
                         raise EmailDeferred("test_recipient_missing", 21600)
