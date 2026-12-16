@@ -33,6 +33,11 @@ export function LocaleProvider({initialLocale = "ka", children}: {initialLocale?
 
 export const useLocale = () => useContext(Context);
 
+export function SkipLink() {
+  const {t}=useLocale();
+  return <a className="skip-link" href="#content">{t("შინაარსზე გადასვლა","Skip to content")}</a>;
+}
+
 export function LanguageSwitch({onChange}: {onChange?: (locale: Locale) => void}) {
   const {locale, setLocale, t} = useLocale();
   return <label className="language-control"><span className="sr-only">{t("ინტერფეისის ენა", "Interface language")}</span>
