@@ -56,6 +56,14 @@ export function formatDate(value: string | null, locale: Locale = "ka") {
   if (!value) return locale === "en" ? "Not stated" : "უცნობია";
   const date = new Date(value.length === 10 ? `${value}T12:00:00+04:00` : value);
   if (!Number.isFinite(date.getTime())) return locale === "en" ? "Not stated" : "უცნობია";
+  // Some distributed Chromium builds omit Georgian ICU data. Keep the correct
+  // timezone through Intl parts instead of silently displaying English months.
+  if (locale === "ka" && !Intl.DateTimeFormat.supportedLocalesOf(["ka-GE"]).length) {
+    const parts = new Intl.DateTimeFormat("en-GB", {day:"numeric", month:"numeric", year:"numeric", timeZone:"Asia/Tbilisi"}).formatToParts(date);
+    const part = (kind: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === kind)?.value || "";
+    const months = ["იანვ.","თებ.","მარ.","აპრ.","მაი.","ივნ.","ივლ.","აგვ.","სექ.","ოქტ.","ნოე.","დეკ."];
+    return [part("day"), months[Number(part("month"))-1], part("year")].join(" ");
+  }
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ka-GE", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi"}).format(date);
 }
 export const categoryLabel = (category: Category, locale: Locale) => locale === "ka" ? CATEGORY_LABELS[category] : ({job: "Job", internship: "Internship", course: "Course", hackathon: "Hackathon"})[category];
