@@ -26,6 +26,13 @@ def ready():
             conn.execute("select content_hash,authority from opportunities limit 0")
             conn.execute("select lease_until from jobs limit 0")
             conn.execute("select provider_id,sending_started_at from email_outbox limit 0")
+            conn.execute("select encrypted_text,professional_facts from cv_documents limit 0")
+            conn.execute("select context_version,revision from recommendation_results limit 0")
+            conn.execute("select language,status from vacancy_summaries limit 0")
+            conn.execute("select notes,vacancy_context from feedback_events limit 0")
+            conn.execute("select use_default_interval from sources limit 0")
+            conn.execute("select availability,availability_checked_at from opportunity_evidence limit 0")
+            conn.execute("select status,metadata from search_runs limit 0")
     except (RuntimeError, psycopg.Error):
         raise HTTPException(status_code=503, detail="Database or required migrations unavailable") from None
     with get_conn() as conn:

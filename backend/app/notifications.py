@@ -19,7 +19,6 @@ from app.accounts import context, digest, normalize_email
 from app.config import get_settings
 from app.contracts import NotificationPreferences, Opportunity
 from app.db import get_conn
-from app.matching import rank
 from app.safe_fetch import public_url
 
 TBILISI = ZoneInfo("Asia/Tbilisi")
@@ -69,24 +68,31 @@ def queue_account_mail(conn, user_id, purpose, token):
 
 
 def quiet(now, prefs):
-    hour = now.astimezone(TBILISI).hour
+    hour = now.astimezone(ZoneInfo(prefs.timezone)).hour
     start, end = prefs.quiet_start, prefs.quiet_end
     return False if start == end else start <= hour < end if start < end else hour >= start or hour < end
 
 
 def next_delivery(prefs, now=None):
-    now = (now or datetime.now(timezone.utc)).astimezone(TBILISI)
+    zone = ZoneInfo(prefs.timezone)
+    now = (now or datetime.now(timezone.utc)).astimezone(zone)
     target = now
     if prefs.cadence in ("daily", "digest"):
-        target = now.replace(hour=9, minute=0, second=0, microsecond=0)
-        if target <= now:
-            target += timedelta(days=1)
+        hour, minute = map(int,prefs.daily_time.split(":"))
+        target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         if prefs.cadence == "digest":
             target += timedelta(days=(7 - target.weekday()) % 7)
-    if quiet(target, prefs):
-        end = target.replace(hour=prefs.quiet_end, minute=0, second=0, microsecond=0)
-        target = end if end > target else end + timedelta(days=1)
-    return target.astimezone(timezone.utc)
+    for _ in range(3):
+        if quiet(target, prefs):
+            end = target.replace(hour=prefs.quiet_end, minute=0, second=0, microsecond=0)
+            target = end if end > target else end + timedelta(days=1)
+        target = target.astimezone(timezone.utc).astimezone(zone)
+        if prefs.cadence == "instant" or target > now:
+            break
+        target += timedelta(days=7 if prefs.cadence == "digest" else 1)
+    # Round-trip resolves nonexistent DST wall times by moving forward to the
+    # first representable instant. Ambiguous times use the first occurrence.
+    return target.astimezone(timezone.utc).astimezone(zone).astimezone(timezone.utc)
 
 
 def english_reason(value):
@@ -95,6 +101,18 @@ def english_reason(value):
               "გამოცდილება": "Experience", "მინიმალური ანაზღაურება": "Minimum salary", "ენა": "Language", "უნარები": "Skills"}
     for ka, en in labels.items():
         value = value.replace(ka + ":", en + ":")
+    for ka,en in {
+        "სასურველი როლი:":"Desired role:", "თქვენი აღწერილი ინტერესი:":"Your stated interests:",
+        "CV-ში ნახსენებია:":"Mentioned in your CV:",
+        "CV-ში ხსენება ცოდნის დონეს არ ადასტურებს":"A CV mention does not establish proficiency",
+        "CV-ის პროფესიული ტექსტი უკავშირდება ვაკანსიის სათაურს":"Professional text in your CV relates to the vacancy title",
+        "გამოცდილების მოთხოვნა წყაროში უცნობია":"Experience requirements are not stated in the source",
+        "სტუდენტის დასაშვებობა წყაროში დაზუსტებული არ არის":"Student eligibility is not confirmed in the source",
+        "გამოცდილების აუცილებელი პირობის შესაფასებლად პროფილში მონაცემი აკლია":"Your experience is needed to assess this required condition",
+        "თავისუფალი ტექსტის სრული შესაბამისობა სემანტიკურ შეფასებას საჭიროებს":"The full free-text preference needs semantic evaluation",
+        "წყაროში უცნობია":"not stated in the source", "არ ემთხვევა აუცილებელ პირობას":"does not match a required condition",
+    }.items():
+        value = value.replace(ka,en)
     return value.replace("ემთხვევა თქვენს არჩევანს", "matches your preferences").replace(
         "ორგანიზაცია თქვენს სასურველ სიაშია", "An employer on your preferred list").replace(
         "თემა თქვენს ინტერესებს ემთხვევა", "The topic matches your interests").replace(
@@ -102,6 +120,7 @@ def english_reason(value):
 
 
 def select_matches(user_id):
+    from app.recommendations import evaluated_match
     with get_conn() as conn:
         user = conn.execute("select * from users where id=%s for update", (user_id,)).fetchone()
         if not user:
@@ -112,7 +131,7 @@ def select_matches(user_id):
         if not user["onboarding_complete"]:
             return {"selected": 0, "status": "profile_incomplete"}
         snapshot = context(conn, user_id)
-        used = conn.execute("select count(*) as n from notifications where user_id=%s and (created_at at time zone 'Asia/Tbilisi')::date=(clock_timestamp() at time zone 'Asia/Tbilisi')::date", (user_id,)).fetchone()["n"]
+        used = conn.execute("select count(*) as n from notifications where user_id=%s and (created_at at time zone %s)::date=(clock_timestamp() at time zone %s)::date", (user_id,prefs.timezone,prefs.timezone)).fetchone()["n"]
         rows = conn.execute("""select o.* from opportunities o where status='published'
              and (deadline is null or deadline >= (clock_timestamp() at time zone 'Asia/Tbilisi')::date)
              and not exists (select 1 from notifications n where n.user_id=%s and n.opportunity_id=o.id)
@@ -121,13 +140,13 @@ def select_matches(user_id):
         candidates = []
         for row in rows:
             data = Opportunity(**row["data"])
-            score = rank(data, snapshot)
-            if not score["excluded"] and score["eligibility"] == "eligible" and score["score"] >= prefs.threshold:
+            score = evaluated_match(conn,row,snapshot)
+            if not score["excluded"] and score["classification"] in ("strong","potential") and score["eligibility"] == "eligible" and score["score"] >= prefs.threshold:
                 candidates.append((row, data, score))
         candidates.sort(key=lambda item: (-item[2]["score"], str(item[0]["id"])))
         selected = 0
         for row, data, score in candidates[:max(0, prefs.max_per_day - used)]:
-            body = " · ".join(score["reasons"][:2]) or "ემთხვევა თქვენს არჩეულ პირობებს"
+            body = " · ".join(score["reasons"][:2] + score["caveats"][:1]) or "ემთხვევა თქვენს არჩეულ პირობებს"
             if user.get("locale") == "en":
                 body = english_reason(body).replace("ემთხვევა თქვენს არჩეულ პირობებს", "Matches your saved preferences")
             due = next_delivery(prefs)
@@ -186,6 +205,7 @@ def _send(message):
 
 
 def deliver_email(outbox_id):
+    from app.recommendations import evaluated_match
     settings = get_settings()
     if not transport_status()["configured"]:
         raise EmailDeferred("email_configuration_missing", 21600)
@@ -221,19 +241,21 @@ def deliver_email(outbox_id):
                         return {"status": "cancelled"}
                     if quiet(datetime.now(timezone.utc), prefs):
                         raise EmailDeferred("quiet_hours", 3600)
-                    sent = conn.execute("select count(distinct provider_id) as n from email_outbox where user_id=%s and purpose='match' and accepted_at >= clock_timestamp()-interval '24 hours'", (user["id"],)).fetchone()["n"]
+                    sent = conn.execute("""select count(distinct provider_id) as n from email_outbox where user_id=%s and purpose='match'
+                        and (accepted_at at time zone %s)::date=(clock_timestamp() at time zone %s)::date""", (user["id"],prefs.timezone,prefs.timezone)).fetchone()["n"]
                     if sent >= (prefs.max_per_day if prefs.cadence == "instant" else 1):
                         raise EmailDeferred("user_frequency_limit", 3600)
                     batch = conn.execute("""select e.id as outbox_id,n.opportunity_id,n.title,n.body,o.* from email_outbox e
                         join notifications n on n.id=e.notification_id join opportunities o on o.id=n.opportunity_id
                         where e.user_id=%s and e.purpose='match' and e.state='pending' and e.next_attempt_at<=clock_timestamp()
-                        order by e.created_at limit %s""", (user["id"], prefs.max_per_day)).fetchall()
+                        and n.cancelled_at is null
+                        order by e.created_at limit %s""", (user["id"], 1 if prefs.cadence == "instant" else 100)).fetchall()
                     snapshot = context(conn, user["id"])
                     valid = []
                     for item in batch:
-                        score = rank(Opportunity(**item["data"]), snapshot)
+                        score = evaluated_match(conn,item,snapshot)
                         dismissed = conn.execute("select dismissed from user_opportunities where user_id=%s and opportunity_id=%s", (user["id"], item["opportunity_id"])).fetchone()
-                        if item["status"] != "published" or (item["deadline"] and item["deadline"] < datetime.now(TBILISI).date()) or score["excluded"] or score["eligibility"] != "eligible" or score["score"] < prefs.threshold or (dismissed and dismissed["dismissed"]):
+                        if item["status"] != "published" or (item["deadline"] and item["deadline"] < datetime.now(TBILISI).date()) or score["excluded"] or score["classification"] not in ("strong","potential") or score["eligibility"] != "eligible" or score["score"] < prefs.threshold or (dismissed and dismissed["dismissed"]):
                             conn.execute("update email_outbox set state='cancelled' where id=%s", (item["outbox_id"],))
                         else:
                             valid.append(item)

@@ -1,5 +1,43 @@
 # CareerCards pilot privacy notice
 
+## Backend source update — 17 December 2026
+
+The backend now implements optional CV and original free-text career preferences.
+This describes repository behavior, not a claim that the new schema/features are
+deployed. The frontend phase must update the displayed notice and separate consent
+controls before enabling these new APIs in the product.
+
+PDF/DOCX original bytes are processed in bounded memory and discarded; no public
+file URL exists. Extracted text is Fernet encrypted in PostgreSQL with private
+metadata/literal professional mentions. It remains until replacement, CV deletion
+or account deletion. Failed parsing retains metadata/error only. No CV content,
+private preferences or notes enter analytics. CV deletion also removes private
+semantic caches and recommendation records; prior account feedback and historical
+notification messages remain until account deletion. Provider copies/backups or
+previously sent mail are not automatically recalled.
+
+Career preferences/feedback notes are stored verbatim under the account. AI is
+optional. Separate `cv_ai_consent`, off by default, controls sending bounded
+relevant excerpts/mentions to Google when AI personalization is also enabled.
+Without CV consent, CV-derived context stays local. With it, no full CV/file is sent;
+contact-pattern removal does not guarantee removal of every embedded name. Original
+free-text preferences are minimized/bounded and contact-sanitized for opted-in
+semantic matching. Users should avoid unnecessary sensitive/contact data. Provider
+data-use terms need review in the deployed project's current configuration.
+
+New tables: `cv_documents`, `search_runs`, `recommendation_results`,
+`vacancy_summaries`; feedback adds private notes and public vacancy snapshots.
+Search/evaluation history is purged after 90 days and private AI cache after seven
+days by an operating worker. Other owned account history persists until account
+deletion. Shared public vacancy summaries are not private account data. The
+deployed schema/backup retention remain independently unverified. Full details:
+[implementation report](../docs/IMPLEMENTATION_REPORT.md) and
+[AI context/consent](../docs/AI_SYSTEM.md).
+
+The older dated observations below are retained as historical evidence. Their
+earlier no-CV external-processing statement is superseded by this explicit optional
+CV processing policy for the new backend APIs.
+
 Updated 13 December 2026. A student project. The supplied Railway root currently serves the legacy anonymous Jinja journey. A read-only inspection confirmed only six original tables in its matching Neon database: card_sets, cards, decisions, student_set_sessions, card_set_completions and analytics_outbox. The account/profile/email rows below describe the expanded repository implementation, not data proved to exist in that deployed database. Next.js /privacy exists in source; a live Railway privacy route or expanded deployment has not been verified. See the dated production observation and consent section.
 
 ## What we hold
@@ -60,7 +98,9 @@ independent confirmation.
 
 - **Card and source extraction:** public opening text, with contact patterns removed first, goes to Google Gemini (Developer API, free tier). Output is a draft. A curator checks it and the model cannot publish.
 - **Personalized explanation:** off by default; switched on by a checkbox in your profile. It sends only matching attributes, bounded preference context and the one opening concerned.
-- **Never sent:** email, password, OAuth tokens, CV or application text.
+- **Never sent:** account email, password, OAuth tokens or full CV files/text.
+  The new explicit CV-consent policy above permits only bounded relevant excerpts
+  and literal mentions for opted-in personalization.
 - On the free tier Google may use inputs and outputs to improve its products ([pricing and data-use table](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)). Do not type sensitive free text into your profile. Turning AI off keeps the rule-based matching.
 
 ## How to ask us to delete your data

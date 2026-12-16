@@ -112,8 +112,16 @@ def context(conn, user_id):
     if not user:
         raise HTTPException(401, "ანგარიში აღარ არსებობს")
     recent = conn.execute("select opportunity_id from notifications where user_id=%s order by created_at desc limit 30", (user_id,)).fetchall()
+    from app.cv import decrypt_text
+    document = conn.execute("select * from cv_documents where user_id=%s", (user_id,)).fetchone()
+    feedback = conn.execute("""select action,reason,notes,vacancy_context,occurred_at from feedback_events
+        where user_id=%s order by occurred_at desc limit 20""", (user_id,)).fetchall()
+    saved = conn.execute("""select o.id,o.data->>'title' as title from user_opportunities u join opportunities o on o.id=u.opportunity_id
+        where u.user_id=%s and u.saved order by u.updated_at desc limit 10""", (user_id,)).fetchall()
     return UserPreferenceContext(user_id=user_id, context_version=user["context_version"], preferences=Preferences(**user["preferences"]),
-                                 inferred=user["inferred"], recent_notification_ids=[r["opportunity_id"] for r in recent])
+        inferred=user["inferred"], recent_notification_ids=[r["opportunity_id"] for r in recent],
+        cv_facts=document["professional_facts"] if document and document["status"] == "ready" else {},
+        cv_text=decrypt_text(document), recent_feedback=feedback, saved_opportunities=saved)
 
 
 def issue_challenge(conn, user_id, purpose, payload=None, minutes=30):

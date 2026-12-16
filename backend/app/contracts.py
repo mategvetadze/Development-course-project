@@ -1,5 +1,6 @@
 """Versioned runtime contracts. Historical five-card contracts stay in schemas.py."""
 from datetime import date, datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from typing import Literal
 from uuid import UUID
 import re
@@ -50,6 +51,11 @@ class Opportunity(StrictModel):
     start_date: date | None = None
     event_end_date: date | None = None
     description: str = Field(default="", max_length=12000)
+    responsibilities: list[str] = Field(default_factory=list, max_length=20)
+    requirements: list[str] = Field(default_factory=list, max_length=20)
+    benefits: list[str] = Field(default_factory=list, max_length=15)
+    employment_type: str | None = Field(default=None, max_length=120)
+    industry: str | None = Field(default=None, max_length=120)
     facts: dict[str, Fact] = Field(default_factory=dict, max_length=40)
     review_flags: list[str] = Field(default_factory=list, max_length=30)
 
@@ -80,12 +86,12 @@ class OpportunityEvidence(StrictModel):
 class Preferences(StrictModel):
     study_field: str = Field(default="", max_length=120)
     skills: list[str] = Field(default_factory=list, max_length=30)
-    experience_years: float = Field(default=0, ge=0, le=60)
-    student_status: Literal["student", "graduate", "other"] = "student"
-    cities: list[str] = Field(default_factory=lambda: ["ქუთაისი"], max_length=10)
+    experience_years: float | None = Field(default=None, ge=0, le=60)
+    student_status: Literal["student", "graduate", "other", "unknown"] = "unknown"
+    cities: list[str] = Field(default_factory=list, max_length=10)
     workplaces: list[Literal["remote", "hybrid", "onsite"]] = Field(default_factory=list, max_length=3)
     schedule: str = Field(default="", max_length=200)
-    languages: list[str] = Field(default_factory=lambda: ["ქართული"], max_length=10)
+    languages: list[str] = Field(default_factory=list, max_length=10)
     salary_min_gel: int | None = Field(default=None, ge=0, le=1000000)
     preferred_employers: list[str] = Field(default_factory=list, max_length=20)
     categories: list[Category] = Field(default_factory=lambda: ["job", "internship"], min_length=1, max_length=4)
@@ -93,13 +99,35 @@ class Preferences(StrictModel):
     hard_constraints: list[Literal["city", "workplace", "schedule", "experience", "salary", "language", "student"]] = Field(default_factory=list, max_length=7)
     exploration: bool = True
     ai_personalization: bool = False
+    career_preferences: str = Field(default="", max_length=6000)
+    desired_roles: list[str] = Field(default_factory=list, max_length=20)
+    excluded_roles: list[str] = Field(default_factory=list, max_length=20)
+    excluded_industries: list[str] = Field(default_factory=list, max_length=20)
+    excluded_cities: list[str] = Field(default_factory=list, max_length=10)
+    excluded_workplaces: list[Literal["remote", "hybrid", "onsite"]] = Field(default_factory=list, max_length=3)
+    # Empty lists are unknown unless a dimension is explicitly marked any.
+    preference_modes: dict[Literal["city", "workplace", "schedule", "salary", "language", "experience"], Literal["unknown", "any", "specific"]] = Field(default_factory=dict)
+    strict_roles: bool = False
+    education: str = Field(default="", max_length=1000)
+    professional_context: str = Field(default="", max_length=2000)
+    cv_ai_consent: bool = False
 
-    @field_validator("skills", "cities", "languages", "preferred_employers", "interests")
+    @field_validator("skills", "cities", "languages", "preferred_employers", "interests", "desired_roles", "excluded_roles", "excluded_industries", "excluded_cities")
     @classmethod
     def bounded_items(cls, values):
         if any(not value.strip() or len(value) > 120 or re.search(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}|https?://|\+?\d[\d ()-]{7,}", value) for value in values):
             raise ValueError("Use short preference labels without contact details or links")
         return list(dict.fromkeys(values))
+
+    @model_validator(mode="after")
+    def specific_preferences_have_values(self):
+        values = {"city": self.cities, "workplace":self.workplaces, "schedule":self.schedule,
+            "salary":self.salary_min_gel, "language":self.languages, "experience":self.experience_years}
+        for dimension, mode in self.preference_modes.items():
+            value = values[dimension]
+            if mode == "specific" and (value is None or value == "" or value == []):
+                raise ValueError("Specific preferences require a value")
+        return self
 
 
 class InferredPreference(StrictModel):
@@ -117,6 +145,10 @@ class UserPreferenceContext(StrictModel):
     preferences: Preferences
     inferred: list[InferredPreference] = Field(default_factory=list, max_length=30)
     recent_notification_ids: list[UUID] = Field(default_factory=list, max_length=30)
+    cv_facts: dict = Field(default_factory=dict)
+    cv_text: str = Field(default="", max_length=30000, repr=False, exclude=True)
+    recent_feedback: list[dict] = Field(default_factory=list, max_length=20)
+    saved_opportunities: list[dict] = Field(default_factory=list, max_length=10)
 
 
 class RankingExplanation(StrictModel):
@@ -136,7 +168,8 @@ class RankingExplanation(StrictModel):
 class FeedbackIn(StrictModel):
     event_id: UUID
     action: Literal["save", "unsave", "dismiss", "restore", "open_original", "helpful", "not_helpful"]
-    reason: Literal["not_my_field", "not_eligible", "hours", "pay", "not_interested", "other"] | None = None
+    reason: Literal["not_my_field", "not_eligible", "hours", "pay", "not_interested", "other", "position", "industry", "location", "workplace", "experience"] | None = None
+    notes: str | None = Field(default=None, max_length=1000)
 
 
 class NotificationPreferences(StrictModel):
@@ -148,6 +181,50 @@ class NotificationPreferences(StrictModel):
     threshold: int = Field(default=55, ge=0, le=100)
     max_per_day: int = Field(default=3, ge=1, le=10)
     paused: bool = False
+    daily_time: str = Field(default="09:00", pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+    timezone: str = Field(default="Asia/Tbilisi", max_length=80)
+
+    @field_validator("timezone")
+    @classmethod
+    def valid_timezone(cls, value):
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("Use an IANA timezone") from None
+        return value
+
+
+class GroundedStatement(StrictModel):
+    text: str = Field(min_length=1, max_length=500)
+    quote: str = Field(min_length=2, max_length=800)
+
+
+class VacancySummary(StrictModel):
+    opportunity_id: UUID
+    language: Literal["ka", "en"]
+    overview: GroundedStatement | None = None
+    responsibilities: list[GroundedStatement] = Field(default_factory=list, max_length=6)
+    requirements: list[GroundedStatement] = Field(default_factory=list, max_length=6)
+    conditions: list[GroundedStatement] = Field(default_factory=list, max_length=6)
+    benefits: list[GroundedStatement] = Field(default_factory=list, max_length=4)
+    application: list[GroundedStatement] = Field(default_factory=list, max_length=3)
+    missing_information: list[Literal["salary", "schedule", "location", "experience", "deadline"]] = Field(default_factory=list, max_length=5)
+
+
+class SemanticMatch(StrictModel):
+    opportunity_id: UUID
+    fit: Literal["strong", "potential", "incompatible", "insufficient_information"]
+    reasons: list[GroundedStatement] = Field(default_factory=list, max_length=3)
+    caveats: list[GroundedStatement] = Field(default_factory=list, max_length=3)
+    # Exact excerpts of the user's explicit context, not inferred qualifications.
+    user_quotes: list[str] = Field(default_factory=list, max_length=3)
+
+    @field_validator("user_quotes")
+    @classmethod
+    def short_quotes(cls, values):
+        if any(len(value) < 2 or len(value) > 500 for value in values):
+            raise ValueError("Bounded context evidence required")
+        return values
 
 
 def legacy_card(opportunity: Opportunity) -> dict:

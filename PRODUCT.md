@@ -20,6 +20,17 @@ Next.js/React frontend, FastAPI application backend and PostgreSQL. Existing ano
 
 ## Capabilities and Constraints
 
+Backend phase (17 December 2026): optional private PDF/DOCX CV, persistent original
+Georgian/English career preferences (including alternative professions), immediate
+catalog search, versioned recommendations, source-quoted general summaries, richer
+rejection reasons and independent automatic delivery settings are API capabilities.
+New features await frontend wiring. Explicit preferences override CV/inferred hints;
+unknown, any and excluded conditions are distinct. CV/AI/alerts remain optional.
+Central discovery defaults to two hours; daily email delivery uses a saved local
+time/timezone. An operating worker and configured external AI/email are deployment
+dependencies. See [API contract](docs/API_CONTRACT.md) and
+[implementation report](docs/IMPLEMENTATION_REPORT.md). No academic gate is newly claimed.
+
 - Preserve all existing profile attributes, authentication/session ownership, public API contracts and source integrations unless a concrete correction is necessary.
 - Keep manual recommendations separate from future notification preferences. Results reflect available collected opportunities, with distinct processing, empty and failure states.
 - Support notification opt-in, immediate-after-discovery and daily frequency, quiet hours, saved settings and disable controls. Delivery depends on a configured background worker and transport; never imply unverified future delivery.

@@ -1,5 +1,55 @@
 # CareerCards backend (Python / FastAPI)
 
+## Backend/AI phase — 17 December 2026
+
+Apply additive migration **008** before this API and worker. It adds private CV,
+search/recommendation/summary persistence, richer feedback and source availability.
+Migrations 001–007 and anonymous course tables are unchanged; existing profile data
+is preserved. Read [API contract](../docs/API_CONTRACT.md),
+[AI system](../docs/AI_SYSTEM.md), [architecture](../03-build/architecture/architecture.md),
+and [implementation/audit handoff](../docs/IMPLEMENTATION_REPORT.md).
+This section supersedes older six-hour/fixed-time/explanation-only descriptions below.
+
+Install the updated `requirements-dev.txt` / matching `requirements.lock` (includes
+pypdf 7.4.0 and defusedxml 0.7.1). CV requires a stable `TOKEN_ENCRYPTION_KEY`, shared
+between API and worker. No new storage bucket, vector service or queue broker.
+Original files are discarded; extracted text is encrypted in PostgreSQL.
+Upload accepts raw PDF/DOCX bytes (default max 5 MiB), not multipart or JSON.
+
+Inspect then apply to an explicitly verified database using the commands below.
+Never point test commands at shared/production data. Migration 008 preserves custom
+source intervals; historical six-hour defaults adopt the two-hour system default.
+Admin interval changes opt that source out of the default. Prefer reviewed forward
+fixes over dropping tables containing user data; never edit applied migrations.
+
+Run `python -m scripts.worker --loop` in an independently supervised backend process
+for five-minute queue checks. Ingestion runs only when each source is due. This is
+the mode for timely discovery-following alerts and saved digest times. The opt-in
+GitHub Actions workflow is now hourly as a **coarser fallback**; source intervals
+stay two hours. It can delay mail until its next invocation or longer under backlog,
+and cannot promise immediate/exact-time delivery. It remains disabled without
+`OPPORTUNITY_WORKER_ENABLED=true` on the default branch and configured secrets.
+No worker/workflow was activated or deployed, and no paid service was created.
+
+New settings in `.env.example`: `DISCOVERY_INTERVAL_SECONDS` (default 7200),
+`SOURCE_STALE_DAYS` (14), `SEMANTIC_CANDIDATES` (3), `CV_MAX_BYTES` (5242880),
+`CV_PARSE_TIMEOUT_SECONDS` (15). Existing source batch/Gemini daily budgets still
+apply; configure capacity for the actual user count. Manual catalog matching works
+without AI. Summaries/semantic matches defer honestly without provider configuration,
+confirmed free tier or quota. Email needs verified recipient, opt-in, configured TLS
+SMTP/Gmail sender and worker. Accepted remains distinct from confirmed delivery.
+
+Configure the `/service` frontend/reverse proxy to permit the selected upload size
+and a timeout exceeding the 20-second upload + 15-second parse limits. The existing
+JSON helper is unsuitable for file bodies. No frontend components changed. The next
+frontend phase must expose separate CV/AI consent and update its privacy copy.
+
+Boundary checks only: set `TEST_DATABASE_URL` to a disposable loopback
+`careercards_test*` database and run
+`python -m unittest discover -s tests -p test_career_context.py -v`.
+Also `python -m compileall -q app scripts` and `python -m pip check`.
+Readiness requires migration 008; no shared database was migrated in this session.
+
 FastAPI remains the only application backend: five curated decisions plus private accounts/preferences, grounded opportunity feeds, source ingestion, Gemini drafts, durable workers and consent-controlled notifications. Next.js in `app/` is the expanded Georgian UI; these Jinja pages remain a supported legacy entry point.
 
 ## Current development commands (16 December 2026)
