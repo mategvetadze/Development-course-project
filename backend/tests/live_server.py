@@ -14,6 +14,32 @@ from psycopg.conninfo import make_conninfo
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["CORS_ORIGINS"] = "http://127.0.0.1:55441"
 from test_api import BASE_URL, ROOT, app, get_conn, get_settings
+from app.accounts import User
+from app.connectors import Listing
+from app.contracts import Opportunity
+from app.notifications import select_matches
+from app.sources import ingest, seed_registry
+
+
+@app.post("/test/opportunity")
+def workspace_fixture():
+    """Synthetic source facts exist only in the guarded disposable HTTP fixture."""
+    key = str(uuid4())
+    data = Opportunity(category="internship", title="Synthetic law internship", field="Law", city="ქუთაისი",
+                       student_eligibility="eligible", languages=["English"], schedule="Part-time",
+                       deadline="2027-12-31", deadline_raw="2027-12-31", deadline_precision="day")
+    with get_conn() as conn:
+        seed_registry(conn)
+        source = conn.execute("select * from sources where id='hr-ge'").fetchone()
+        identifier, _ = ingest(conn, source, Listing(key, "https://www.hr.ge/announcement/" + key,
+                              "Synthetic opportunity evidence for the disposable browser test.", data, structured=True))
+    return {"id": str(identifier)}
+
+
+@app.post("/test/notifications/run")
+def workspace_notification_pass(user: User):
+    # Executes the real matching handler with no external transport or collection.
+    return select_matches(user["id"])
 
 
 @app.get("/test/state/{anonymous_id}")
