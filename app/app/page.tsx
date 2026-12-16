@@ -20,7 +20,7 @@ export default async function HomePage({
   }
 
   const view = query.view;
-  const initialView = view === "cards" || view === "saved" || view === "notifications" || view === "settings" || view === "history"
+  const initialView = view === "cards" || view === "saved" || view === "notifications" || view === "settings" || view === "profile" || view === "account" || view === "history"
     ? view : query.src ? "cards" : "feed";
   return <StudentWorkspace cardSet={set} cardError={error} source={source} initialView={initialView} />;
 }
