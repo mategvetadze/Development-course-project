@@ -103,8 +103,12 @@ def search_catalog(user_id, *, manual=False, job=None):
             for row, match in [(row,match) for row,match in eligible if str(row["id"]) in selected_ids]:
                 data = Opportunity(**row["data"])
                 try:
+                    # Local ranking may use a CV without external-processing
+                    # consent. Its reasons/components are also derived CV data.
+                    provider_snapshot = snapshot if snapshot.preferences.cv_ai_consent else snapshot.model_copy(
+                        update={"cv_text": "", "cv_facts": {}})
                     output = generate("semantic", {"context": ai_context(snapshot, data), "opportunity_id": str(row["id"]),
-                        "opportunity": data.model_dump(mode="json"), "deterministic_match": match, "language": user.get("locale", "ka")},
+                        "opportunity": data.model_dump(mode="json"), "deterministic_match": deterministic_match(data, provider_snapshot), "language": user.get("locale", "ka")},
                         SemanticMatch, f"semantic:{user_id}:{snapshot.context_version}:{row['id']}:{row['revision']}:{user.get('locale', 'ka')}",
                         job_id=job["id"], opportunity_id=row["id"], user_id=user_id, context_version=snapshot.context_version)
                     replacement = apply_semantic(match, output)

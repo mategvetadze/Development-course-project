@@ -7,6 +7,11 @@ reference. Existing Next.js screens are unchanged; new capabilities need fronten
 wiring. All paths below are relative to the FastAPI origin; the existing browser
 proxy prepends `/service`.
 
+Independent verification: [focused backend audit](FOCUSED_BACKEND_AUDIT.md).
+Local core flows pass; live semantic enrichment, English summary quality, hosted
+worker availability and actual email delivery remain limited/unverified. Frontend
+flows must support these states without promising AI output or delivery.
+
 ## Authentication and transport
 
 Account identity comes exclusively from `cc_session`, an HttpOnly, SameSite=Lax

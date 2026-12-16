@@ -34,6 +34,11 @@ of every personal name embedded in a professional sentence. Users must understan
 the external-processing consent before enabling it. No full CV/file is uploaded to
 Google. The future frontend must expose this separately and update its privacy copy.
 
+The independent focused audit corrected an indirect consent leak: the deterministic
+match sent to the provider is now recomputed without CV text/facts when CV AI consent
+is off. Local CV-derived scores, components and reasons must not enter that payload.
+See [focused audit evidence and limitations](FOCUSED_BACKEND_AUDIT.md).
+
 ## Retrieval, matching and feedback
 
 1. Central connectors collect source evidence, normalize/deduplicate and retain
