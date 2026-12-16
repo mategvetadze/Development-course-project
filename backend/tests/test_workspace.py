@@ -4,7 +4,8 @@ from unittest.mock import patch
 import test_api as base
 from app.contracts import NotificationPreferences
 from app.contracts import Opportunity, Preferences
-from app.accounts import context
+from app.accounts import context, digest
+from app.db import get_conn
 from app.matching import rank
 from app.notifications import EmailDeferred, deliver_email, select_matches
 import test_platform as platform
@@ -64,6 +65,22 @@ class WorkspaceJourneys(base.DatabaseTestCase):
         self.assertEqual(restored["context_version"], account["context_version"])
         self.assertEqual(restored["preferences"], account["preferences"])
         self.assertEqual(self.client.post("/api/me/locale", json={"locale": "fr"}, headers=self.headers).status_code, 422)
+
+    def test_unsubscribe_uses_account_locale_and_get_does_not_change_consent(self):
+        account = self.register()
+        token = "syntheticUnsubscribeToken123"
+        self.preferences(email=True)
+        with get_conn() as conn:
+            conn.execute("update users set unsubscribe_hash=%s where id=%s", (digest(token), account["id"]))
+        page = self.client.get("/api/notifications/unsubscribe", params={"token": token})
+        self.assertIn('lang="en"', page.text)
+        self.assertIn("Pause email notifications", page.text)
+        self.assertTrue(self.client.get("/api/me").json()["notification_preferences"]["email"])
+        result = self.client.post("/api/notifications/unsubscribe", content="token="+token+"&locale=en",
+                                  headers={"Content-Type": "application/x-www-form-urlencoded"})
+        self.assertEqual(result.status_code, 200)
+        self.assertIn("Emails paused", result.text)
+        self.assertFalse(self.client.get("/api/me").json()["notification_preferences"]["email"])
 
     def test_inbox_frequency_is_persisted_rescheduled_and_deduplicated(self):
         account = self.register()
