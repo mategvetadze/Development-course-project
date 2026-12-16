@@ -4,6 +4,8 @@ Updated 13 December 2026. A student project. The supplied Railway root currently
 
 ## What we hold
 
+**16 December 2026 source update:** migration 007 adds `users.locale` (`ka`/`en`) and notification due/cancellation timestamps. The browser stores `cc_locale` in a one-year cookie and local storage to remember language; signed-in changes also store the account language for emails. These preferences do not enter analytics or change profile-ranking context. New accounts start with automatic alerts paused. Inbox and email scheduling use the saved cadence/quiet hours; disabling cancels pending future items while preserving already delivered history. This source update was verified on a disposable local database, not deployed by this task. Earlier deployment observations below remain dated evidence.
+
 | What we hold | Why | Where it lives | Who can see it | How long |
 |---|---|---|---|---|
 | `decisions.anonymous_id` (random browser ID), `decision`, `skip_reason`, `ms_on_card`, `created_at` | To count how many students finish five apply-or-skip decisions (our course experiment) | Our PostgreSQL database (Neon) | Authorized project operators with database access; individual grants not audited | Until semester end, February 2027, or until a deletion request |
@@ -28,21 +30,21 @@ schema, migrations, application contracts and analytics events.
 | student_set_sessions | anonymous_id, set_id, started_at, environment, is_internal | Measure sessions and exclude internal traffic | Neon; project operators |
 | card_set_completions | anonymous_id, set_id, started_at, completed_at, ms_total, qualifies, apply_count, skip_count, environment, is_internal | Measure completion and reliability | Neon; project operators |
 | analytics_outbox | distinct_id, event, properties, occurred_at, delivery metadata | Reliable event delivery | Neon and PostHog; operators |
-| users | id, email, email_verified, password_hash, google_sub, preferences, inferred preferences, notification preferences, account timestamps | Authentication and personalized recommendations | Neon; operators and account owner |
+| users | id, email, email_verified, password_hash, google_sub, locale, preferences, inferred preferences, notification preferences, account timestamps | Authentication, interface/email language and personalized recommendations | Neon; operators and account owner |
 | account_sessions | user_id, token_hash, created_at, expires_at | Account authentication | Neon; operators |
 | account_challenges | user_id, token_hash, purpose, payload, expires_at | Account verification and recovery | Neon; operators |
 | auth_limits | key_hash, window_start, attempts | Prevent authentication abuse | Neon; operators |
 | account_metric_identities | user_id, anonymous_id, created_at | Maintain consistent pseudonymous identity | Neon; operators |
 | feedback_events | user_id, opportunity_id, action, reason, occurred_at, context_version | Improve recommendations and preserve feedback | Neon; operators and account owner |
 | user_opportunities | user_id, opportunity_id, saved, dismissed, opened_at, updated_at | Saved opportunities and history | Neon; operators and account owner |
-| notifications | user_id, opportunity_id, title, body, score, read_at, created_at | Relevant opportunity alerts | Neon; operators and account owner |
+| notifications | user_id, opportunity_id, title, body, score, read_at, created_at, available_at, cancelled_at | Relevant opportunity alerts and consent-controlled timing | Neon; operators and account owner |
 | email_outbox | user_id, notification_id, purpose, payload, delivery state, provider_id, timestamps | Optional email delivery and account verification | Neon and email provider |
 | jobs and runtime_runs | user_id, context_version, opportunity_id, execution status, timestamps | Background processing and reliability | Neon; operators |
 | ai_cache | cache_key, result, model, prompt_version, created_at | Cache AI explanations | Neon; operators |
 | provider_connections | encrypted_refresh_token, scopes, status | Authorized email provider connection | Neon; operators |
 | admin_audit | action, object_id, created_at | Track administrative operations | Neon; operators |
 | PostHog events | distinct_id, set_id, card_id, position, source, decision, skip_reason, ms_on_card, ms_total, qualifies, completion_id, metric_version, environment, is_internal | Product analytics and reliability | PostHog EU project; operators |
-| Browser storage | Anonymous browser ID, session cookie, first-view timing | Restore sessions and decisions | Student browser |
+| Browser storage | Anonymous browser ID, session cookie, first-view timing, cc_locale cookie/local-storage preference | Restore sessions, decisions and chosen interface language | Student browser |
 
 Account preferences include study field, skills, experience, student
 status, preferred cities, workplace, schedule, languages, salary
