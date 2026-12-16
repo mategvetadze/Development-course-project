@@ -6,11 +6,24 @@ export function apiUrl(path: string) {
 }
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(apiUrl(path), { ...options, credentials: "include", cache: "no-store",
-    headers: { "Content-Type": "application/json", "X-Requested-With": "CareerCards", ...options.headers } });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(apiError(data, "მოთხოვნა ვერ შესრულდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა."));
-  return data as T;
+  const locale = browserLocale();
+  const headers = new Headers({"Content-Type": "application/json", "X-Requested-With": "CareerCards", "Accept-Language": locale});
+  new Headers(options.headers).forEach((value, key) => headers.set(key, value));
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30_000);
+  try {
+    const res = await fetch(apiUrl(path), {...options, signal: options.signal || controller.signal, credentials: "include", cache: "no-store", headers});
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new APIError(res.status, interfaceError(apiError(data, ""), locale));
+    return data as T;
+  } catch (error) {
+    if (error instanceof APIError) throw error;
+    throw new APIError(0, interfaceError(error, locale));
+  } finally { clearTimeout(timeout); }
+}
+
+export class APIError extends Error {
+  constructor(public status: number, message: string) { super(message); this.name = "APIError"; }
 }
 
 export { API_URL };
@@ -27,3 +40,5 @@ export function apiError(data: { error?: unknown; detail?: unknown }, fallback: 
   }
   return fallback;
 }
+import { browserLocale, interfaceError } from "./translations";
+
