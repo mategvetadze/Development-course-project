@@ -101,6 +101,7 @@ def session(conn, user_id, response: Response):
 
 def public_account(user):
     return {"id": str(user["id"]), "email": user["email"], "email_verified": user["email_verified"],
+            "locale": user.get("locale", "ka"),
             "google_connected": bool(user["google_sub"]), "onboarding_complete": user["onboarding_complete"],
             "context_version": user["context_version"], "preferences": Preferences(**user["preferences"]).model_dump(),
             "inferred": user["inferred"], "notification_preferences": NotificationPreferences(**user["notification_preferences"]).model_dump()}
