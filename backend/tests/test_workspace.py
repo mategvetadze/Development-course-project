@@ -3,6 +3,9 @@ from unittest.mock import patch
 
 import test_api as base
 from app.contracts import NotificationPreferences
+from app.contracts import Opportunity, Preferences
+from app.accounts import context
+from app.matching import rank
 from app.notifications import EmailDeferred, deliver_email, select_matches
 import test_platform as platform
 
@@ -18,6 +21,12 @@ class WorkspaceJourneys(base.DatabaseTestCase):
 
     def fixture(self, **fields):
         return platform.PlatformSmoke.fixture(self, **fields)
+
+    def complete_profile(self):
+        account = self.client.get("/api/me").json()
+        r = self.client.post("/api/me/preferences", json={"context_version": account["context_version"],
+                             "preferences": account["preferences"]}, headers=self.headers)
+        self.assertEqual(r.status_code, 200, r.text)
 
     def preferences(self, **changes):
         body = NotificationPreferences(quiet_start=0, quiet_end=0, threshold=0, max_per_day=10,
@@ -61,6 +70,8 @@ class WorkspaceJourneys(base.DatabaseTestCase):
         self.fixture()
         self.assertEqual(select_matches(account["id"])["status"], "paused")
         self.preferences(cadence="instant")
+        self.assertEqual(select_matches(account["id"])["status"], "profile_incomplete")
+        self.complete_profile()
         self.assertEqual(select_matches(account["id"])["selected"], 1)
         self.assertEqual(select_matches(account["id"])["selected"], 0)
         self.assertEqual(len(self.client.get("/api/me/notifications").json()["items"]), 1)
@@ -74,6 +85,7 @@ class WorkspaceJourneys(base.DatabaseTestCase):
 
     def test_disable_cancels_future_notifications_and_old_jobs_cannot_send_early(self):
         account = self.register()
+        self.complete_profile()
         self.fixture()
         with base.get_conn() as conn:
             conn.execute("update users set email_verified=true where id=%s", (account["id"],))
@@ -92,3 +104,17 @@ class WorkspaceJourneys(base.DatabaseTestCase):
         with base.get_conn() as conn:
             self.assertEqual(conn.execute("select state from email_outbox where id=%s", (outbox,)).fetchone()["state"], "cancelled")
             self.assertIsNotNone(conn.execute("select cancelled_at from notifications").fetchone()["cancelled_at"])
+
+    def test_bilingual_preferences_keep_the_same_eligibility(self):
+        user = self.register()
+        with base.get_conn() as conn:
+            snapshot = context(conn, user["id"])
+        listing = Opportunity(category="job", title="Synthetic bilingual role", field="Law", city="Batumi",
+                              student_eligibility="eligible", schedule="Part-time", languages=["English"])
+        ka = Preferences(study_field="სამართალი", cities=["ბათუმი"], languages=["ინგლისური"], schedule="ნახევარი განაკვეთი",
+                         hard_constraints=["city", "language", "schedule"])
+        en = ka.model_copy(update={"study_field": "Law", "cities": ["Batumi"], "languages": ["English"], "schedule": "Part time"})
+        first = rank(listing, snapshot.model_copy(update={"preferences": ka}))
+        second = rank(listing, snapshot.model_copy(update={"preferences": en}))
+        self.assertFalse(first["excluded"])
+        self.assertEqual(first["score"], second["score"])
