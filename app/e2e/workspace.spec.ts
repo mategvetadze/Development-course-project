@@ -24,10 +24,10 @@ async function saveProfile(page:Page) {
   await page.getByLabel("Experience, years",{exact:true}).fill("");
   await page.getByLabel("Remote",{exact:true}).check();
   await expect(page.getByLabel("Remote",{exact:true})).toBeChecked();
-  await expect(page.getByLabel("Experience, years",{exact:true})).toHaveValue("0");
   await expect(page.getByLabel("Remote",{exact:true}).locator("..")).toHaveClass(/is-selected/);
   await page.getByRole("button",{name:"Save profile",exact:true}).click();
   await expect(page.getByText("Profile saved. Your next search will use these preferences.",{exact:true})).toBeVisible();
+  await expect(page.getByLabel("Experience, years",{exact:true})).toHaveValue("0");
 }
 
 test("registration, saved profile, personal results, empty result and failed search remain distinct",async({page,context})=>{
