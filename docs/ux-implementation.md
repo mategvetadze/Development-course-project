@@ -40,7 +40,7 @@ The exact deterministic bilingual aliases cover common cities, languages, fields
 
 ## Language behavior
 
-`cc_locale` is a one-year SameSite=Lax cookie plus local-storage fallback. Server rendering reads the cookie; first visit defaults to Georgian. Signed-in changes also save the locale for subsequent emails. Existing account locale is preserved independently from profile/context changes. Dates use Asia/Tbilisi and `Intl`; browsers without Georgian ICU use Georgian month labels with timezone-correct formatted date parts. Known server errors have bilingual equivalents; unexpected failures use a localized recovery message.
+`cc_locale` is a one-year SameSite=Lax cookie plus a local-storage fallback that remains until browser data is cleared. Server rendering reads the cookie; first visit defaults to Georgian. Signed-in changes also save the locale for subsequent emails. Existing account locale is preserved independently from profile/context changes. Dates use Asia/Tbilisi and `Intl`; browsers without Georgian ICU use Georgian month labels with timezone-correct formatted date parts. Known server errors have bilingual equivalents; unexpected failures use a localized recovery message.
 
 ## Local verification
 
@@ -50,7 +50,20 @@ All database checks used guarded loopback `careercards_test*` databases, isolate
 - Frontend: **18 tests passed**, one optional legacy HTTP test skipped; the real HTTP five-card journey is covered by Playwright. Tests also check translation catalog completeness and Georgian dates when the browser lacks locale data.
 - Production build, lint (no ESLint findings) and TypeScript checks passed.
 - Browser: the existing four Playwright journeys passed; three new journeys passed for actual registration/profile reload, personal results/empty/failure, opt-in/instant/daily/disable/dedup/inbox and persisted language across 375/768/1440px layouts. On this restricted Windows session the test runner required interruption after test completion while terminating server children; Linux CI is the authoritative complete runner result.
-- Manual rendered review used the built app, not design mockups. Visual captures and reviewer outcomes are recorded after the final correction below.
+- [GitHub Technical checks passed](https://github.com/mategvetadze/Development-course-project/actions/runs/49747360081) on `7725323`, including the corrected UI and added regressions. Linux CI completed all seven browser journeys and normal teardown successfully.
+- Manual rendered review used the built app, not design mockups. The Impeccable detector returned zero findings. The prescribed first-viewport capture passed at 1440×900 and 375×812 after correcting mobile density; the final mobile action spans y=705–776 inside the 812px viewport. No horizontal document overflow was observed for the main, profile or notification views. The unsaved dialog held focus.
+
+### Finish review and correction
+
+A fresh Impeccable reviewer assessed the actual renders against the selected code sketch and contract, then returned three material fixes. One correction batch addressed them; the same reviewer returned **ship for F1–F3**, without claiming a new whole-surface review or formal WCAG certification.
+
+| Finding | Correction and observed result |
+|---|---|
+| F1: clearing the last notification channel falsely looked like opt-out and locked the channel controls | Editable enablement now follows `paused`. Actual browser validation leaves opt-in checked, keeps the channel editable, focuses its checkbox and sends no invalid save request. |
+| F2: Georgian mobile navigation left a final character on its own line | More horizontal space without shrinking type. Both light/dark measurements are 16.5px high with a 16.5px line height at 375px. |
+| F3: optional experience was rejected when blank | Blank explicitly saves the API default of zero, explained in both languages. An actual local save restored `0`; the browser regression checks that response. |
+
+The independent documenter recorded the actual token system in root `DESIGN.md` and its rendering sidecar. Runtime capture files remain ignored local verification artifacts. No screenshots are presented as human research, physical-phone testing or production usage.
 
 ## Run and deployment handoff
 
