@@ -88,7 +88,9 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
         if not (saved or history):
             scored = [(row, score) for row, score in scored if not score["excluded"]]
         if personalized:
-            scored = [(row, score) for row, score in scored if score["eligibility"] != "ineligible"]
+            # A generic base score is not evidence of a personal match. Public
+            # browsing remains available for listings with no known positive fit.
+            scored = [(row, score) for row, score in scored if score["eligibility"] != "ineligible" and score["score"] > 25]
         if sort == "recommended":
             scored.sort(key=lambda item: (-item[1]["score"], -item[0]["first_seen_at"].timestamp(), str(item[0]["id"])))
             # Deterministic exploration slot: one in every six recommendations.
