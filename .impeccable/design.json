@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T08:00:43.106334Z",
+  "title": "Design System: CareerCards",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f6f5ef",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#272624",
+          "#464540",
+          "#676661",
+          "#8a8984",
+          "#afaea8",
+          "#d5d4d0",
+          "#efeeed"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Work Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft Sage",
+        "canonical": "#edf1eb",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252724",
+          "#434641",
+          "#646762",
+          "#878a85",
+          "#abafaa",
+          "#d2d5d1",
+          "#eeefed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "canonical": "#1c312a",
+        "tonalRamp": [
+          "#070d0a",
+          "#1c2a25",
+          "#354a43",
+          "#556c64",
+          "#788f87",
+          "#9cb4ab",
+          "#c8d9d2",
+          "#eaf0ee"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "#53645b",
+        "tonalRamp": [
+          "#080c0a",
+          "#1f2924",
+          "#394941",
+          "#5a6b62",
+          "#7c8e85",
+          "#a1b3a9",
+          "#cbd8d1",
+          "#ebf0ed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Structural Line",
+        "canonical": "#d1d9d2",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#242824",
+          "#414741",
+          "#616862",
+          "#848b85",
+          "#a9b0aa",
+          "#d1d6d1",
+          "#edefed"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#778a7d",
+        "tonalRamp": [
+          "#080d09",
+          "#1f2922",
+          "#394a3e",
+          "#596b5f",
+          "#7c8f82",
+          "#a0b4a6",
+          "#cbd8cf",
+          "#ebf0ec"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Action Green",
+        "canonical": "#216f59",
+        "tonalRamp": [
+          "#010f09",
+          "#032e23",
+          "#0a513f",
+          "#29755f",
+          "#509a82",
+          "#75bfa6",
+          "#b2e0cf",
+          "#e2f3ec"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Deep Action Green",
+        "canonical": "#165741",
+        "tonalRamp": [
+          "#010f08",
+          "#062e21",
+          "#11513c",
+          "#37745c",
+          "#5b987f",
+          "#7fbda3",
+          "#b7dfcd",
+          "#e4f3ec"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Green",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "nav": {
+        "role": "navigation",
+        "displayName": "Navigation Forest",
+        "canonical": "#153b35",
+        "tonalRamp": [
+          "#040d0c",
+          "#142b27",
+          "#294d46",
+          "#496f68",
+          "#6b928b",
+          "#90b8b0",
+          "#c1dbd5",
+          "#e7f1ef"
+        ]
+      },
+      "nav-ink": {
+        "role": "navigation",
+        "displayName": "Navigation Light",
+        "canonical": "#f2f7f1",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#252724",
+          "#424642",
+          "#636762",
+          "#868b85",
+          "#abafaa",
+          "#d2d5d1",
+          "#eeefed"
+        ]
+      },
+      "nav-muted": {
+        "role": "navigation",
+        "displayName": "Navigation Sage",
+        "canonical": "#bdd3c8",
+        "tonalRamp": [
+          "#070d0a",
+          "#1e2924",
+          "#384a41",
+          "#586b62",
+          "#7a8f85",
+          "#9eb4a9",
+          "#cad8d1",
+          "#eaf0ed"
+        ]
+      },
+      "nav-selected": {
+        "role": "navigation",
+        "displayName": "Navigation Selection",
+        "canonical": "#2b6555",
+        "tonalRamp": [
+          "#010f0a",
+          "#082d24",
+          "#155041",
+          "#397362",
+          "#5d9785",
+          "#82bcaa",
+          "#b8ded1",
+          "#e4f2ed"
+        ]
+      },
+      "selected": {
+        "role": "primary",
+        "displayName": "Selection Wash",
+        "canonical": "#e6f3e9",
+        "tonalRamp": [
+          "#090c0a",
+          "#222823",
+          "#3e4840",
+          "#5e6961",
+          "#818d84",
+          "#a5b2a8",
+          "#ced7d0",
+          "#ecefed"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Error Red",
+        "canonical": "#a52c26",
+        "tonalRamp": [
+          "#1e0001",
+          "#4e0204",
+          "#84070b",
+          "#af362e",
+          "#d85c51",
+          "#fb887b",
+          "#fec4bc",
+          "#fee9e6"
+        ]
+      },
+      "danger-soft": {
+        "role": "semantic",
+        "displayName": "Error Wash",
+        "canonical": "#fff0ec",
+        "tonalRamp": [
+          "#0e0a09",
+          "#2c2523",
+          "#4e423f",
+          "#6f635f",
+          "#938682",
+          "#b8aaa7",
+          "#dbd2cf",
+          "#f1edec"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning Amber",
+        "canonical": "#82530c",
+        "tonalRamp": [
+          "#130901",
+          "#372103",
+          "#5f3c09",
+          "#8a5b18",
+          "#b07e40",
+          "#d7a365",
+          "#f0cea6",
+          "#faecdd"
+        ]
+      },
+      "focus": {
+        "role": "semantic",
+        "displayName": "Focus Ochre",
+        "canonical": "#a75b0b",
+        "tonalRamp": [
+          "#160700",
+          "#3c1d01",
+          "#683604",
+          "#965311",
+          "#c1732f",
+          "#ea9856",
+          "#fec79e",
+          "#feeadc"
+        ]
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Dialog Scrim",
+        "canonical": "#102c25aa",
+        "tonalRamp": [
+          "#060d0b",
+          "#192a26",
+          "#304b44",
+          "#506d65",
+          "#739188",
+          "#97b6ac",
+          "#c5dad3",
+          "#e9f1ee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1, 34ch maximum; 1.6rem at max-width 48rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section h2 and opportunity titles; opportunity titles use 1.2rem at max-width 48rem."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "h3 and smaller aside headings; h3 retains native heading weight."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text with a 70ch paragraph maximum."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Visible native-control labels."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Supporting guidance and field hints."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Footer, source explanation and email metadata."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "CareerCards name in both interface languages."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Curator code editor only."
+      }
+    },
+    "colorModes": {
+      "dark": {
+        "media": "(prefers-color-scheme: dark)",
+        "overrides": {
+          "paper": "#14231d",
+          "surface": "#1c3027",
+          "soft": "#253c31",
+          "ink": "#f0f4e9",
+          "muted": "#c2cec1",
+          "line": "#4c6355",
+          "control-border": "#839a8b",
+          "primary": "#a0dfba",
+          "primary-hover": "#b9edce",
+          "on-primary": "#123422",
+          "selected": "#2b4f3b",
+          "danger": "#ffc0b4",
+          "danger-soft": "#4a2824",
+          "warning": "#f3d28a",
+          "focus": "#efc477"
+        },
+        "unchanged": [
+          "nav",
+          "nav-ink",
+          "nav-muted",
+          "nav-selected",
+          "overlay"
+        ]
+      }
+    },
+    "tonalRampMethod": "Eight preview-only OKLCH samples at L 0.15, 0.27, 0.39, 0.51, 0.63, 0.75, 0.87 and 0.95, derived from each canonical color with reduced end chroma and sRGB gamut fitting. These are generated panel extensions, not additional shipped CSS tokens. The overlay ramp uses its underlying opaque RGB hue.",
+    "shadows": [
+      {
+        "name": "shadow-overlay",
+        "value": "0 1.25rem 4rem #12281f33",
+        "purpose": "Native modal dialog only; ordinary workspace surfaces are flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "160ms",
+        "purpose": "Button background-color, border-color and color transitions with CSS default easing."
+      },
+      {
+        "name": "spinner",
+        "value": "spin 0.8s linear infinite",
+        "purpose": "Functional progress indicator rotating to 360deg."
+      }
+    ],
+    "reducedMotion": {
+      "media": "(prefers-reduced-motion: reduce)",
+      "animation": "none !important",
+      "transition": "none !important",
+      "scrollBehavior": "auto"
+    },
+    "breakpoints": [
+      {
+        "name": "max-86rem",
+        "value": "86rem",
+        "query": "(max-width: 86rem)"
+      },
+      {
+        "name": "max-68rem",
+        "value": "68rem",
+        "query": "(max-width: 68rem)"
+      },
+      {
+        "name": "max-48rem",
+        "value": "48rem",
+        "query": "(max-width: 48rem)"
+      }
+    ],
+    "focus": {
+      "width": "3px",
+      "style": "solid",
+      "color": "{colors.focus}",
+      "offset": "3px",
+      "choiceSelector": ".choice:has(input:focus-visible)"
+    },
+    "controls": {
+      "minimumHeight": "2.875rem",
+      "choiceMinimumHeight": "3.5rem",
+      "nativeChoiceSize": "1.2rem",
+      "iconSize": "1.25rem",
+      "disabledOpacity": 0.65,
+      "frontmatterHeightSemantics": "All component height values describe minimum heights, not fixed boxes."
+    },
+    "layout": {
+      "contentWidth": "90rem",
+      "readingWidth": "70ch",
+      "sidebarWidth": "14rem",
+      "formMaxWidth": "60rem",
+      "discoveryAside": "17rem",
+      "dialogMaxWidth": "46rem",
+      "dialogMaxHeight": "90dvh"
+    },
+    "fontLoading": {
+      "family": "Noto Sans Georgian",
+      "source": "app/app/fonts/NotoSansGeorgian.ttf",
+      "loader": "next/font/local",
+      "cssVariable": "--font-georgian",
+      "interfaceVariable": "--font-sans",
+      "weight": "100 900",
+      "display": "swap",
+      "previewBehavior": "Previews inherit the shipping --font-sans variable when available, otherwise Noto Sans Georgian, system-ui, sans-serif; no font or provider requests are made."
+    },
+    "previewContent": "Static Georgian component examples and explicit opportunity template placeholders; no API actions, opportunity records, raster assets or telemetry are embedded. Checked class examples show the React-rendered state; snippets contain no application handlers.",
+    "sourceFiles": [
+      "app/app/globals.css",
+      "app/app/layout.tsx",
+      "app/components/ui.tsx",
+      "app/components/ProfileForm.tsx",
+      "app/components/SearchWorkspace.tsx",
+      "app/components/NotificationSettings.tsx",
+      "app/components/StudentWorkspace.tsx",
+      "app/components/AccountPanel.tsx",
+      "app/components/OpportunityView.tsx"
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main save/search action with shipped hover, active, focus and disabled rules.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><button type=\"button\" class=\"ds-button-primary\"><span class=\"ds-button-content\">ცვლილებების გამოყენებამდე შეინახეთ პროფილი.\", \"Save your changes before using them in a search.\") : t(\"შენახულ პირობებს ნებისმიერ დროს შეცვლით.\", \"You can update your saved preferences anytime.\")}</span><div className=\"actions\"><Button type=\"submit\" variant=\"primary\" busy={busy}>{busy ? t(\"ინახება…\", \"Saving…\") : t(\"პროფილის შენახვა</span></button></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}button,.ds-button-link{min-height:var(--control-height); max-width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem 1.05rem; background:var(--color-surface); color:var(--color-ink); cursor:pointer; line-height:1.5; text-decoration:none; transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast);}button:hover,.ds-button-link:hover{background:var(--color-soft); border-color:var(--color-primary);}button:active{background:var(--color-selected);}button:disabled{cursor:not-allowed; opacity:.65;}.ds-button-primary{background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); font-weight:650;}.ds-button-primary:hover{background:var(--color-primary-hover); color:var(--color-on-primary); border-color:var(--color-primary-hover);}.ds-button-small{font-size:var(--text-sm); padding:.5rem .75rem;}.ds-button-content,.ds-button-link{display:inline-flex; align-items:center; justify-content:center; gap:.5rem;}.ds-button-content{min-width:0; overflow-wrap:anywhere;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(max-width:48rem){.ds-search-panel .ds-button-primary{width:100%;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action with surface fill, control edge and soft hover.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><button type=\"button\" class=\"ds-button-secondary\"><span class=\"ds-button-content\">ფილტრების გამოყენება</span></button></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}button,.ds-button-link{min-height:var(--control-height); max-width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem 1.05rem; background:var(--color-surface); color:var(--color-ink); cursor:pointer; line-height:1.5; text-decoration:none; transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast);}button:hover,.ds-button-link:hover{background:var(--color-soft); border-color:var(--color-primary);}button:active{background:var(--color-selected);}button:disabled{cursor:not-allowed; opacity:.65;}.ds-button-small{font-size:var(--text-sm); padding:.5rem .75rem;}.ds-button-content,.ds-button-link{display:inline-flex; align-items:center; justify-content:center; gap:.5rem;}.ds-button-content{min-width:0; overflow-wrap:anywhere;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Adjacent editing action, transparent at rest and soft on hover.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><button type=\"button\" class=\"ds-button-ghost\"><span class=\"ds-button-content\">შენახული პროფილით ძიება\",\"Search with your saved profile\"):t(\"საჯარო შესაძლებლობები\",\"Public opportunities\")}</span><Button small variant=\"ghost\" onClick={()=>onNavigate(\"profile\")}>{account?.onboarding_complete?t(\"პროფილის შეცვლა</span></button></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}button,.ds-button-link{min-height:var(--control-height); max-width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem 1.05rem; background:var(--color-surface); color:var(--color-ink); cursor:pointer; line-height:1.5; text-decoration:none; transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast);}button:hover,.ds-button-link:hover{background:var(--color-soft); border-color:var(--color-primary);}button:active{background:var(--color-selected);}button:disabled{cursor:not-allowed; opacity:.65;}.ds-button-ghost{background:transparent; border-color:transparent;}.ds-button-small{font-size:var(--text-sm); padding:.5rem .75rem;}.ds-button-content,.ds-button-link{display:inline-flex; align-items:center; justify-content:center; gap:.5rem;}.ds-button-content{min-width:0; overflow-wrap:anywhere;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(max-width:48rem){.ds-profile-status>.ds-button-ghost{padding-inline:0;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive account action with red label/edge and soft error hover.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><button type=\"button\" class=\"ds-button-danger\"><span class=\"ds-button-content\">პროფილის განულება\", \"Reset profile\")}</Button><Button variant=\"danger\" onClick={() => {setConfirm(\"delete\");setConfirmation(\"\");setError(\"\");}}>{t(\"ანგარიშის წაშლა</span></button></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}button,.ds-button-link{min-height:var(--control-height); max-width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem 1.05rem; background:var(--color-surface); color:var(--color-ink); cursor:pointer; line-height:1.5; text-decoration:none; transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast);}button:hover,.ds-button-link:hover{background:var(--color-soft); border-color:var(--color-primary);}button:active{background:var(--color-selected);}button:disabled{cursor:not-allowed; opacity:.65;}.ds-button-danger{color:var(--color-danger); border-color:var(--color-danger); background:var(--color-surface);}.ds-button-danger:hover{background:var(--color-danger-soft); border-color:var(--color-danger);}.ds-button-small{font-size:var(--text-sm); padding:.5rem .75rem;}.ds-button-content,.ds-button-link{display:inline-flex; align-items:center; justify-content:center; gap:.5rem;}.ds-button-content{min-width:0; overflow-wrap:anywhere;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Labeled Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Native input with a connected visible label and source hint; aria-invalid/error and disabled styles included. No special input hover/active style.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-skills\">უნარები</label><input id=\"ds-skills\" name=\"skills\" autocomplete=\"off\" aria-describedby=\"ds-skills-hint\" placeholder=\"უნარები\", \"Skills\")} error={invalid.skills} hint={t(\"რამდენიმე უნარი გამოყავით მძიმით.\", \"Separate multiple skills with commas.\")}><input name=\"skills\" autoComplete=\"off\" value={draft.skills} onChange={e => update(\"skills\", e.target.value)} placeholder={t(\"მაგ. Excel, კვლევა…\"><span class=\"ds-note\" id=\"ds-skills-hint\">უნარები\", \"Skills\")} error={invalid.skills} hint={t(\"რამდენიმე უნარი გამოყავით მძიმით.</span></div></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}input,select,textarea{width:100%; min-width:0; min-height:var(--control-height); border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem .75rem; background:var(--color-surface); color:var(--color-ink); caret-color:var(--color-primary);}input::placeholder,textarea::placeholder{color:var(--color-muted); opacity:1;}input[type=checkbox],input[type=radio]{width:1.2rem; height:1.2rem; min-height:1.2rem; margin:0; padding:0; accent-color:var(--color-primary); flex:none;}input[aria-invalid=true]{border-color:var(--color-danger);}input:disabled,select:disabled{background:var(--color-soft);}.ds-field{display:grid; gap:.45rem; min-width:0; align-content:start;}.ds-field-label{font-size:var(--text-sm); font-weight:600; color:var(--color-ink);}.ds-field-error{color:var(--color-danger); font-size:var(--text-sm); margin:0;}.ds-note,.ds-muted{color:var(--color-muted); font-size:var(--text-sm);}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-results-heading .ds-field{max-width:12rem;}.ds-form-section>*+fieldset,.ds-form-section>fieldset+*,.ds-form-section>.ds-field+fieldset{margin-top:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:86rem){.ds-filter-form .ds-field:first-child{grid-column:span 2;}}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(max-width:48rem){.ds-filter-form .ds-field:first-child{grid-column:1/-1;}.ds-results-heading .ds-field{max-width:none;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Native Choice",
+      "kind": "input",
+      "refersTo": "choice",
+      "description": "Checked opt-in with native checkbox, text and check icon; full-label focus and disabled behavior. Radios share this anatomy; no separate pressed fill.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><label class=\"ds-choice ds-is-selected\"><input type=\"checkbox\" name=\"automatic_notifications\" checked aria-labelledby=\"ds-choice-label\" aria-describedby=\"ds-choice-description\"><span><span class=\"ds-choice-label\" id=\"ds-choice-label\">ავტომატური შეტყობინებები</span><span class=\"ds-choice-description\" id=\"ds-choice-description\">ავტომატური შეტყობინებები\", \"Automatic notifications\")} description={t(\"ახალი შესაბამისობის აღმოჩენისას არჩეული სიხშირით შეგატყობინებთ. არჩევანი ძალაში შენახვის შემდეგ შევა.</span></span><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"></path></svg></label></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}input,select,textarea{width:100%; min-width:0; min-height:var(--control-height); border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem .75rem; background:var(--color-surface); color:var(--color-ink); caret-color:var(--color-primary);}input::placeholder,textarea::placeholder{color:var(--color-muted); opacity:1;}input[type=checkbox],input[type=radio]{width:1.2rem; height:1.2rem; min-height:1.2rem; margin:0; padding:0; accent-color:var(--color-primary); flex:none;}input[aria-invalid=true]{border-color:var(--color-danger);}input:disabled,select:disabled{background:var(--color-soft);}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-choice{display:flex; gap:.8rem; align-items:center; padding:1rem; min-height:3.5rem; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); background:var(--color-surface); cursor:pointer; color:var(--color-ink);}.ds-choice>span{min-width:0; flex:1;}.ds-choice-label{display:block; line-height:1.55; font-size:var(--text-sm); font-weight:550;}.ds-choice-description{display:block; font-size:var(--text-sm); color:var(--color-muted); line-height:1.65; margin-top:.3rem;}.ds-choice:hover{border-color:var(--color-primary);}.ds-choice.ds-is-selected{background:var(--color-selected); border-color:var(--color-primary);}.ds-choice.ds-is-selected .ds-choice-label{font-weight:700; color:var(--color-primary);}.ds-choice:has(input:focus-visible){outline:3px solid var(--color-focus); outline-offset:3px;}.ds-choice:has(input:disabled){cursor:not-allowed; opacity:.65;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Destination links with current-page, hover and focus states and the shipped phone reflow. No disabled or distinct pressed variant.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><nav class=\"ds-side-nav\" aria-label=\"მთავარი ნავიგაცია\"><a href=\"/?view=feed\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0\"></path></svg><span>შესაძლებლობები</span></a><a href=\"/?view=profile\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 8 0 0 1 16 0v2\"></path></svg><span>ჩემი პროფილი</span></a></nav></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}a{color:var(--color-primary); text-underline-offset:.2em;}a:hover{text-decoration-thickness:2px;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}.ds-side-nav{display:flex; flex-direction:column; gap:.4rem; padding:2rem 1rem; background:var(--color-nav); color:var(--color-nav-ink); min-height:calc(100dvh - 5.25rem);}.ds-side-nav a{display:flex; gap:.8rem; align-items:center; min-height:3rem; padding:.8rem .9rem; border-radius:var(--radius-sm); text-decoration:none; color:var(--color-nav-muted); font-size:var(--text-sm); line-height:1.6;}.ds-side-nav a:hover{background:var(--color-nav-selected); color:var(--color-nav-ink);}.ds-side-nav a[aria-current=page]{background:var(--color-nav-selected); color:var(--color-nav-ink); font-weight:650;}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(max-width:48rem){.ds-side-nav{flex-direction:row; flex-wrap:wrap; min-height:0; padding:.5rem; gap:.25rem;}.ds-side-nav a{flex:1; min-width:calc(33.333% - .5rem); min-height:3.5rem; flex-direction:column; padding:.4rem .125rem; font-size:.6875rem; gap:.25rem; justify-content:center; text-align:center; line-height:1.5; overflow-wrap:anywhere;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Selected Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Small noninteractive factual label in its selected treatment. Neutral CSS included; no hover, focus or pressed behavior.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><span class=\"ds-badge ds-badge-selected\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"></path></svg>შენახული</span></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}.ds-badge{display:inline-flex; align-items:center; gap:.35rem; padding:.25rem .5rem; background:var(--color-soft); color:var(--color-ink); font-size:var(--text-sm); border-radius:.25rem;}.ds-badge-selected{background:var(--color-selected); color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Opportunity Row",
+      "kind": "card",
+      "refersTo": "opportunity-row",
+      "description": "Real row anatomy with visible template placeholders rather than invented opportunity facts. Only explicit buttons have interaction states.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><div class=\"ds-opportunity-list\"><article class=\"ds-opportunity-row\"><div class=\"ds-opportunity-heading\"><div><p class=\"ds-opportunity-kind\">{{ category }} &middot; {{ workplace }}</p><h2><button type=\"button\" class=\"ds-opportunity-title\">{{ listing.title }}</button></h2><p class=\"ds-organization\">{{ listing.organization }}</p></div></div><dl class=\"ds-meta\"><div><dt>ქალაქი\",\"City\")],[\"workplace\",t(\"ფორმატი\",\"Work format\")],[\"schedule\",t(\"განრიგი\",\"Schedule\")],[\"experience\",t(\"გამოცდილება\",\"Experience\")],[\"salary\",t(\"ანაზღაურება</dt><dd>{{ salary }}</dd></div><div><dt>ბოლო ვადა</dt><dd>{{ deadline }}</dd></div><div><dt>ქალაქი\",\"City\")],[\"workplace\",t(\"ფორმატი</dt><dd>{{ workplace }}</dd></div><div><dt>ქალაქი\",\"City\")],[\"workplace\",t(\"ფორმატი\",\"Work format\")],[\"schedule\",t(\"განრიგი</dt><dd>{{ schedule }}</dd></div></dl><div class=\"ds-opportunity-footer\"><button type=\"button\" class=\"ds-button-secondary\"><span class=\"ds-button-content\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 18 18 6 M6 6h12v12\"></path></svg>დეტალების ნახვა</span></button></div></article></div></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}button,.ds-button-link{min-height:var(--control-height); max-width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem 1.05rem; background:var(--color-surface); color:var(--color-ink); cursor:pointer; line-height:1.5; text-decoration:none; transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast);}button:hover,.ds-button-link:hover{background:var(--color-soft); border-color:var(--color-primary);}button:active{background:var(--color-selected);}button:disabled{cursor:not-allowed; opacity:.65;}.ds-button-small{font-size:var(--text-sm); padding:.5rem .75rem;}.ds-button-content,.ds-button-link{display:inline-flex; align-items:center; justify-content:center; gap:.5rem;}.ds-button-content{min-width:0; overflow-wrap:anywhere;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}h1,h2,h3,p,dl{margin-top:0;}h1,h2,h3{color:var(--color-ink); text-wrap:balance; overflow-wrap:anywhere; scroll-margin-top:2rem;}h2{font-size:var(--text-xl); font-weight:650; line-height:1.5; margin-bottom:.75rem;}p{max-width:var(--reading-width); margin-bottom:1rem; color:var(--color-muted);}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-opportunity-list{background:var(--color-surface); border:1px solid var(--color-line); border-radius:var(--radius);}.ds-opportunity-row{padding:1.75rem; border-bottom:1px solid var(--color-line); overflow-wrap:anywhere;}.ds-opportunity-row:last-child{border-bottom:0;}.ds-opportunity-heading{display:flex; gap:1rem; justify-content:space-between; align-items:flex-start;}.ds-opportunity-kind{color:var(--color-muted); font-size:var(--text-sm); margin-bottom:.5rem;}.ds-opportunity-title{display:block; min-height:2.75rem; padding:0; border:0; border-radius:0; text-align:left; color:var(--color-ink); background:transparent; font-size:var(--text-xl); font-weight:650;}.ds-opportunity-title:hover{color:var(--color-primary); background:transparent; text-decoration:underline; text-underline-offset:.2em;}.ds-organization{color:var(--color-muted); margin-bottom:0; font-size:var(--text-sm);}.ds-meta{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; font-size:var(--text-sm); padding-block:1.5rem; margin-bottom:0;}.ds-meta>div{min-width:0; overflow-wrap:anywhere;}.ds-meta dt,.ds-meta strong{color:var(--color-muted); font-weight:400; margin-bottom:.35rem;}.ds-meta dd{margin:0; color:var(--color-ink);}.ds-opportunity-footer{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; margin-top:1.25rem;}.ds-opportunity-footer .ds-actions{margin:0;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}.ds-meta{grid-template-columns:repeat(2,minmax(0,1fr));}}@media(max-width:48rem){.ds-opportunity-row{padding:1.25rem;}.ds-opportunity-heading{flex-wrap:wrap; gap:.5rem;}.ds-opportunity-title{font-size:1.2rem;}.ds-opportunity-footer{align-items:stretch;}.ds-opportunity-footer>button{width:100%;}.ds-opportunity-footer .ds-actions{justify-content:space-between; width:100%;}.ds-meta{gap:1rem;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    },
+    {
+      "name": "Saved Profile Search",
+      "kind": "custom",
+      "refersTo": "saved-profile",
+      "description": "Signature saved-profile status line attached to the manual search action. Future notification state and management remain separate.",
+      "html": "<div class=\"ds-preview\" lang=\"ka\"><section class=\"ds-search-panel ds-surface\"><div class=\"ds-profile-status\"><span><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"></path></svg>შენახული პროფილით ძიება</span><button type=\"button\" class=\"ds-button-ghost ds-button-small\"><span class=\"ds-button-content\">შენახული პროფილით ძიება\",\"Search with your saved profile\"):t(\"საჯარო შესაძლებლობები\",\"Public opportunities\")}</span><Button small variant=\"ghost\" onClick={()=>onNavigate(\"profile\")}>{account?.onboarding_complete?t(\"პროფილის შეცვლა</span></button></div><h2>რა არის თქვენთვის ხელმისაწვდომი ახლა?</h2><p>რა არის თქვენთვის ხელმისაწვდომი ახლა?\",\"What is available for you now?\")}</h2><p>{account?.onboarding_complete?t(\"შესაბამისობები თქვენი გამოცდილებისა და სასურველი პირობების მიხედვით შეირჩევა.</p><button type=\"button\" class=\"ds-button-primary\"><span class=\"ds-button-content\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0\"></path></svg>ვეძებთ შესაბამისობებს…\",\"Finding matches…\"):account?.onboarding_complete?t(\"შესაბამისი შესაძლებლობების მოძებნა</span></button></section></div>",
+      "css": ".ds-preview{box-sizing:border-box;max-width:100%;--color-paper:#f6f5ef;--color-surface:#ffffff;--color-soft:#edf1eb;--color-ink:#1c312a;--color-muted:#53645b;--color-line:#d1d9d2;--color-control-border:#778a7d;--color-primary:#216f59;--color-primary-hover:#165741;--color-on-primary:#ffffff;--color-nav:#153b35;--color-nav-ink:#f2f7f1;--color-nav-muted:#bdd3c8;--color-nav-selected:#2b6555;--color-selected:#e6f3e9;--color-danger:#a52c26;--color-danger-soft:#fff0ec;--color-warning:#82530c;--color-focus:#a75b0b;--color-overlay:#102c25aa;--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-title:2rem;--radius-sm:.375rem;--radius:.75rem;--radius-lg:1rem;--focus-width:3px;--focus-offset:3px;--control-height:2.875rem;--duration-fast:160ms;--reading-width:70ch;color:var(--color-ink);font:1rem/1.65 var(--font-sans,\"Noto Sans Georgian\",system-ui,sans-serif)}@media(prefers-color-scheme:dark){.ds-preview{--color-paper:#14231d;--color-surface:#1c3027;--color-soft:#253c31;--color-ink:#f0f4e9;--color-muted:#c2cec1;--color-line:#4c6355;--color-control-border:#839a8b;--color-primary:#a0dfba;--color-primary-hover:#b9edce;--color-on-primary:#123422;--color-selected:#2b4f3b;--color-danger:#ffc0b4;--color-danger-soft:#4a2824;--color-warning:#f3d28a;--color-focus:#efc477;}}button,input,textarea,select{font:inherit;}button,a,input,textarea,select{-webkit-tap-highlight-color:#216f5926; touch-action:manipulation; scroll-margin-block:2rem 7rem;}:focus-visible{outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset);}button,.ds-button-link{min-height:var(--control-height); max-width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-sm); padding:.65rem 1.05rem; background:var(--color-surface); color:var(--color-ink); cursor:pointer; line-height:1.5; text-decoration:none; transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast);}button:hover,.ds-button-link:hover{background:var(--color-soft); border-color:var(--color-primary);}button:active{background:var(--color-selected);}button:disabled{cursor:not-allowed; opacity:.65;}.ds-button-primary{background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); font-weight:650;}.ds-button-primary:hover{background:var(--color-primary-hover); color:var(--color-on-primary); border-color:var(--color-primary-hover);}.ds-button-ghost{background:transparent; border-color:transparent;}.ds-button-small{font-size:var(--text-sm); padding:.5rem .75rem;}.ds-button-content,.ds-button-link{display:inline-flex; align-items:center; justify-content:center; gap:.5rem;}.ds-button-content{min-width:0; overflow-wrap:anywhere;}.ds-icon{width:1.25rem; height:1.25rem; flex:none; vertical-align:middle;}h1,h2,h3,p,dl{margin-top:0;}h1,h2,h3{color:var(--color-ink); text-wrap:balance; overflow-wrap:anywhere; scroll-margin-top:2rem;}h2{font-size:var(--text-xl); font-weight:650; line-height:1.5; margin-bottom:.75rem;}p{max-width:var(--reading-width); margin-bottom:1rem; color:var(--color-muted);}.ds-side-nav a[aria-current=page] .ds-icon{stroke-width:2.4;}.ds-surface{background:var(--color-surface); border:1px solid var(--color-line); border-radius:var(--radius); padding:1.75rem;}.ds-search-panel h2{margin-top:1.5rem;}.ds-profile-status{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:space-between; padding-bottom:1rem; border-bottom:1px solid var(--color-line); font-size:var(--text-sm);}.ds-profile-status>span,.ds-save-status,.ds-state-label,.ds-match-reason{display:flex; align-items:center; gap:.5rem;}.ds-profile-status>span{color:var(--color-primary); font-weight:600;}.ds-discovery-aside>.ds-icon{color:var(--color-primary); margin-bottom:1rem; width:1.5rem; height:1.5rem;}.ds-status-box>.ds-icon{margin-top:.2rem;}.ds-status-box.ds-success>.ds-icon{color:var(--color-primary);}@media(max-width:68rem){.ds-discovery-aside>.ds-icon{float:left; margin-right:.75rem;}}@media(max-width:48rem){.ds-surface{padding:1.25rem;}.ds-profile-status{gap:.25rem;}.ds-profile-status>.ds-button-ghost{padding-inline:0;}.ds-search-panel h2{margin-top:1rem;}.ds-search-panel .ds-button-primary{width:100%;}}@media(prefers-reduced-motion:reduce){.ds-preview button{transition:none!important}.ds-preview .ds-button-spinner{animation:none!important}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Quiet Green",
+    "overview": "CareerCards takes its character from a calm student study and planning space. Deep green navigation anchors warm paper and clean work surfaces. Clear type, visible controls and a restrained hierarchy give saved preferences and the next useful action room to stand out.\n\nThe selected code-led direction treats state as part of the design: saved information stays beside the action that uses it, checked choices retain native controls, and feedback combines text with a simple symbol. Georgian and English share one locally hosted type family; Georgian is the first-visit language and a later selection persists. The interface uses flat tonal layers, modest corners and functional motion. Gradients, decorative badges, excessive card nesting and ornamental animation are outside this direction.",
+    "keyCharacteristics": [
+      "Deep green navigation and one green action/selection family.",
+      "Warm paper, clean work surfaces and fine structural rules.",
+      "Georgian-first typography with room for both interface languages.",
+      "Native choices, explicit saved state and visible warm focus outlines.",
+      "Flat, responsive work areas with restrained rounding and motion."
+    ],
+    "rules": [
+      {
+        "name": "The Explicit State Rule",
+        "body": "Pair semantic color with the native checked state, a text label or a simple icon; green alone does not establish selection or success.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Lift Rule",
+        "body": "Reserve `--shadow-overlay` and the scrim for modal interruption; ordinary work stays on flat bordered surfaces.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use `primary` for the main action and explicit selected state, with native checks, text or icons carrying the same meaning.",
+      "**Do** use Noto Sans Georgian through `--font-sans`, retain Georgian on first visit and persist the user's later language choice.",
+      "**Do** keep the 2.875rem minimum control height and the 3px focus outline with a 3px offset.",
+      "**Do** use the 86rem, 68rem and 48rem breakpoints to reflow real content and keep both languages readable.",
+      "**Do** retain saved-profile context beside manual search and a separate future-notification state and action.",
+      "**Do** keep source facts, missing information, saved state and recoverable errors explicit in the existing visual hierarchy."
+    ],
+    "donts": [
+      "**Don't** add gradients, decorative badges, ornamental animation or repeated nested cards to this restrained workspace.",
+      "**Don't** replace native radios and checkboxes with color-only selection or remove the full-label focus treatment.",
+      "**Don't** apply the dialog shadow to ordinary search, list, form or notice surfaces.",
+      "**Don't** shrink controls below the 2.875rem minimum or prevent Georgian labels and source titles from wrapping.",
+      "**Don't** present a failed search as an empty success, a saved notification choice as verified delivery, or a source-link opening as a completed application.",
+      "**Don't** introduce a second display family or use the curator's monospace role for the student interface."
+    ]
+  }
+}
