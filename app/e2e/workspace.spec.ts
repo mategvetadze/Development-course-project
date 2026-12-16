@@ -14,7 +14,7 @@ async function register(page:Page) {
   await page.getByLabel("Password",{exact:true}).fill("synthetic-test-password");
   await page.getByRole("button",{name:"Create account",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Your profile & preferences",exact:true})).toBeVisible();
-  await expect(page.getByText("Signed in",{exact:true})).toBeVisible();
+  await expect(page.locator(".session-summary")).toContainText("Signed in");
 }
 
 async function saveProfile(page:Page) {
