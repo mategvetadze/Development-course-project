@@ -159,7 +159,7 @@ def notification_preferences(body: NotificationPreferences, user: User):
         if body.paused or not body.email:
             conn.execute("update email_outbox set state='cancelled' where user_id=%s and purpose='match' and state='pending'", (user["id"],))
         request_ranking(conn, user["id"], updated["context_version"])
-    return {"ok": True, "preferences": body.model_dump()}
+    return {"ok": True, "preferences": body.model_dump(), "account": public_account(updated)}
 
 
 @router.post("/me/delete")
