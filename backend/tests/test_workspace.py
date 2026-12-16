@@ -4,7 +4,7 @@ from unittest.mock import patch
 import test_api as base
 from app.contracts import NotificationPreferences
 from app.notifications import EmailDeferred, deliver_email, select_matches
-from test_platform import PlatformSmoke
+import test_platform as platform
 
 
 class WorkspaceJourneys(base.DatabaseTestCase):
@@ -17,7 +17,7 @@ class WorkspaceJourneys(base.DatabaseTestCase):
         return r.json()
 
     def fixture(self, **fields):
-        return PlatformSmoke.fixture(self, **fields)
+        return platform.PlatformSmoke.fixture(self, **fields)
 
     def preferences(self, **changes):
         body = NotificationPreferences(quiet_start=0, quiet_end=0, threshold=0, max_per_day=10,
