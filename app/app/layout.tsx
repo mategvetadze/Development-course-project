@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
-import { LocaleProvider } from "@/lib/locale";
+import { LocaleProvider, SkipLink } from "@/lib/locale";
 import { validLocale } from "@/lib/translations";
 import "./globals.css";
 
@@ -16,7 +16,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = validLocale((await cookies()).get("cc_locale")?.value);
   return (
     <html lang={locale} className={georgian.variable}>
-      <body><LocaleProvider initialLocale={locale}><a className="skip-link" href="#content">{locale === "en" ? "Skip to content" : "შინაარსზე გადასვლა"}</a>{children}</LocaleProvider></body>
+      <body><LocaleProvider initialLocale={locale}><SkipLink/>{children}</LocaleProvider></body>
     </html>
   );
 }
