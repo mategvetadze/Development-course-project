@@ -40,7 +40,7 @@ dependencies. See [API contract](docs/API_CONTRACT.md) and
 
 ## Brand Commitments
 
-Keep the CareerCards name and natural, clear Georgian. The owner requests a replacement visual system with semantic colors, clear controls, restrained surfaces and readable typography; avoid gradients, decorative badges, excessive cards/rounding and meaningless animation.
+Keep the CareerCards name, natural Georgian and the existing Calm Green visual system. The owner's refinement request prioritizes fewer competing actions, familiar account navigation, a coherent profile/CV save and persistent vacancy-action semantics. Preserve successful tag, language, location and salary inputs; avoid gradients, decorative badges, excessive cards and meaningless animation.
 
 ## Evidence on Hand
 

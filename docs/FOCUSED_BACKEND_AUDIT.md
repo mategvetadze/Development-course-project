@@ -1,5 +1,9 @@
 # Focused independent backend and AI audit
 
+Historical audit scope: later owner-requested vacancy-state corrections and their
+targeted checks are documented in [UI/UX refinement report](UI_UX_REFINEMENT_REPORT.md).
+They do not constitute another independent audit or extend the original verdict.
+
 17 December 2026 · `codex/career-workspace-ux` · baseline `b87f99b`.
 
 **Verdict: READY WITH DOCUMENTED LIMITATIONS.** Core local backend workflows pass

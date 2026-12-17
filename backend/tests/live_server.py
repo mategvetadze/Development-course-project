@@ -9,10 +9,12 @@ from uuid import uuid4
 
 import psycopg
 import uvicorn
+from cryptography.fernet import Fernet
 from psycopg.conninfo import make_conninfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["CORS_ORIGINS"] = "http://127.0.0.1:55441"
+os.environ["TOKEN_ENCRYPTION_KEY"] = Fernet.generate_key().decode()
 from test_api import BASE_URL, ROOT, app, get_conn, get_settings
 from app.accounts import User
 from app.connectors import Listing
@@ -65,6 +67,7 @@ if __name__ == "__main__":
             conn.execute((ROOT / "sql/migrations/005_opportunity_platform.sql").read_text(encoding="utf-8"))
             conn.execute((ROOT / "sql/migrations/006_delivery_and_job_guards.sql").read_text(encoding="utf-8"))
             conn.execute((ROOT / "sql/migrations/007_notification_delivery_and_locale.sql").read_text(encoding="utf-8"))
+            conn.execute((ROOT / "sql/migrations/008_career_context_and_recommendations.sql").read_text(encoding="utf-8"))
         uvicorn.run(app, host="127.0.0.1", port=55440, log_level="warning")
     finally:
         with psycopg.connect(BASE_URL, autocommit=True) as conn:

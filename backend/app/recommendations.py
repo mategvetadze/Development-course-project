@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.contracts import Opportunity, SemanticMatch
 from app.cv import cv_excerpt
 from app.db import get_conn
-from app.matching import rank, preference_overlap, positive_text
+from app.matching import UNREVIEWED_SQL, rank, preference_overlap, positive_text
 
 
 def deterministic_match(data, snapshot):
@@ -81,7 +81,7 @@ def search_catalog(user_id, *, manual=False, job=None):
         with get_conn() as conn:
             rows = conn.execute("""select o.* from opportunities o where o.status='published'
                 and (o.deadline is null or o.deadline >= (clock_timestamp() at time zone 'Asia/Tbilisi')::date)
-                and not exists(select 1 from user_opportunities u where u.user_id=%s and u.opportunity_id=o.id and u.dismissed)
+                and """ + UNREVIEWED_SQL + """
                 order by o.first_seen_at desc,o.id limit 2001""", (user_id,)).fetchall()
             saved_results = conn.execute("select opportunity_id,revision,result from recommendation_results where user_id=%s and context_version=%s",
                 (user_id, snapshot.context_version)).fetchall()

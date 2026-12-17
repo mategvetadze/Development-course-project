@@ -19,6 +19,7 @@ from app.accounts import context, digest, normalize_email
 from app.config import get_settings
 from app.contracts import NotificationPreferences, Opportunity
 from app.db import get_conn
+from app.matching import UNREVIEWED_SQL, opportunity_state
 from app.safe_fetch import public_url
 
 TBILISI = ZoneInfo("Asia/Tbilisi")
@@ -135,7 +136,7 @@ def select_matches(user_id):
         rows = conn.execute("""select o.* from opportunities o where status='published'
              and (deadline is null or deadline >= (clock_timestamp() at time zone 'Asia/Tbilisi')::date)
              and not exists (select 1 from notifications n where n.user_id=%s and n.opportunity_id=o.id)
-             and not exists (select 1 from user_opportunities u where u.user_id=%s and u.opportunity_id=o.id and u.dismissed)
+             and """ + UNREVIEWED_SQL + """
              order by first_seen_at desc limit 2000""", (user_id, user_id)).fetchall()
         candidates = []
         for row in rows:
@@ -254,8 +255,8 @@ def deliver_email(outbox_id):
                     valid = []
                     for item in batch:
                         score = evaluated_match(conn,item,snapshot)
-                        dismissed = conn.execute("select dismissed from user_opportunities where user_id=%s and opportunity_id=%s", (user["id"], item["opportunity_id"])).fetchone()
-                        if item["status"] != "published" or (item["deadline"] and item["deadline"] < datetime.now(TBILISI).date()) or score["excluded"] or score["classification"] not in ("strong","potential") or score["eligibility"] != "eligible" or score["score"] < prefs.threshold or (dismissed and dismissed["dismissed"]):
+                        dismissed = opportunity_state(conn, user["id"], item["opportunity_id"])
+                        if item["status"] != "published" or (item["deadline"] and item["deadline"] < datetime.now(TBILISI).date()) or score["excluded"] or score["classification"] not in ("strong","potential") or score["eligibility"] != "eligible" or score["score"] < prefs.threshold or dismissed["reviewed"]:
                             conn.execute("update email_outbox set state='cancelled' where id=%s", (item["outbox_id"],))
                         else:
                             valid.append(item)

@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.contracts import StrictModel
 from app.cv import invalidate_private, metadata, process_upload
 from app.db import get_conn
+from app.matching import UNREVIEWED_SQL
 
 router = APIRouter(prefix="/api", tags=["career"])
 
@@ -101,9 +102,9 @@ def recommendations(user: User, response: Response, page: int = Query(default=1,
         rows = conn.execute("""select r.*,o.canonical_url as url,o.status,o.data from recommendation_results r
             join opportunities o on o.id=r.opportunity_id where r.user_id=%s and r.context_version=%s and r.revision=o.revision
             and o.status='published' and (o.deadline is null or o.deadline >= (clock_timestamp() at time zone 'Asia/Tbilisi')::date)
-            and not exists(select 1 from user_opportunities u where u.user_id=r.user_id and u.opportunity_id=o.id and u.dismissed)
+            and """ + UNREVIEWED_SQL + """
             and r.result->>'classification' in ('strong','potential')
-            order by (r.result->>'score')::int desc,r.opportunity_id limit 31 offset %s""", (user["id"], user["context_version"], (page-1)*30)).fetchall()
+            order by (r.result->>'score')::int desc,r.opportunity_id limit 31 offset %s""", (user["id"], user["context_version"], user["id"], (page-1)*30)).fetchall()
     return {"items": rows[:30], "has_more": len(rows)>30, "context_version": user["context_version"]}
 
 

@@ -43,8 +43,10 @@ See [focused audit evidence and limitations](FOCUSED_BACKEND_AUDIT.md).
 
 1. Central connectors collect source evidence, normalize/deduplicate and retain
    source identity, URLs and revisions. Ambiguous/AI extraction remains curator review.
-2. Search retrieves up to 2000 active published candidates, excluding dismissed
-   items. Expired/review/rejected items are not live recommendations. The cap and
+2. Search retrieves up to 2000 active published candidates, excluding already
+   reviewed items (saved, positive or negative reviews, until explicit restore).
+   Saved jobs and history remain separately accessible. Expired/review/rejected
+   items are not live recommendations. The cap and
    source freshness/failures are returned, never concealed.
 3. `matching.rank` applies category, explicit excluded role/industry/location/format,
    hard constraints and tri-state eligibility. Known salary/experience are compared

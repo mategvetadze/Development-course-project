@@ -145,7 +145,7 @@ of automatic alerts. It does not scrape sources or call Gemini synchronously.
 ```
 
 Items are capped at 30. `GET /api/me/recommendations?page=1` paginates current
-version/revision recommendations (30/page); old/dismissed/expired results are
+version/revision recommendations (30/page); old/reviewed/expired results are
 excluded. `GET /api/me/recommendation-history?page=1` exposes owned persisted
 evaluations, including historic context/revisions, for up to 90 days.
 `GET /api/me/searches/{id}` returns own processing/completed/partial/failed record,
@@ -195,6 +195,18 @@ reason codes remain, plus position/industry/location/workplace/experience; notes
 max 1000 chars. Retries with the same event/body return duplicate=true; reusing the
 ID for a different action/owner/body returns 409. GET `/api/me/feedback?page=1`
 returns the owner's original events and vacancy snapshots (30/page).
+
+Refinement semantics: `save` bookmarks and marks reviewed; `helpful` marks reviewed
+and adds positive feedback without creating a bookmark. `dismiss` and `not_helpful`
+are explicit negative reviews and atomically clear `saved` while setting dismissed.
+`unsave` removes only the bookmark, not a rejection; the item remains reviewed.
+`open_original` alone is not a review. `restore` clears dismissal and resets the
+review history boundary; an existing bookmark still keeps an item out of the active
+feed. Feedback responses include authoritative `state` (saved/dismissed/opened_at/
+reviewed), context_version and duplicate. The latest explicit review event supplies
+reviewed state without a schema migration. Manual search, both recommendation reads
+and future notification eligibility exclude reviewed items; saved/history remain
+separately accessible. No historical feedback events are deleted.
 
 POST `/api/me/notifications/preferences` accepts independent `inbox`, `email`,
 `paused`, cadence `instant/daily/digest` (legacy weekly), `daily_time: HH:MM`,

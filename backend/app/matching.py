@@ -201,6 +201,24 @@ def rank(opportunity: Opportunity, snapshot: UserPreferenceContext | None, *, ex
             "score_kind": "ranking_points_not_probability", "explanation_source": "deterministic"}
 
 
+# Unsaving/opening is not a rejection or a request to review again. Only Restore
+# explicitly returns an item to discovery; immutable feedback supplies legacy state.
+REVIEW_ACTION_SQL = """coalesce((select f.action from feedback_events f
+    where f.user_id=u.user_id and f.opportunity_id=u.opportunity_id
+      and f.action in ('save','helpful','not_helpful','dismiss','restore')
+    order by f.occurred_at desc,f.id desc limit 1), '')"""
+UNREVIEWED_SQL = """not exists (select 1 from user_opportunities u
+    where u.user_id=%s and u.opportunity_id=o.id and
+    (u.saved or u.dismissed or """ + REVIEW_ACTION_SQL + """ in ('save','helpful','not_helpful','dismiss')))"""
+
+
+def opportunity_state(conn, user_id, opportunity_id):
+    row = conn.execute("""select saved,dismissed,opened_at,
+        (saved or dismissed or """ + REVIEW_ACTION_SQL + """ in ('save','helpful','not_helpful','dismiss')) as reviewed
+        from user_opportunities u where user_id=%s and opportunity_id=%s""", (user_id, opportunity_id)).fetchone() if user_id else None
+    return row or {"saved": False, "dismissed": False, "opened_at": None, "reviewed": False}
+
+
 def feedback(conn, user_id, opportunity_id, body: FeedbackIn):
     # All feedback/profile mutations lock the same user row. No stale summary overwrites.
     user = conn.execute("select * from users where id=%s for update", (user_id,)).fetchone()
@@ -213,7 +231,8 @@ def feedback(conn, user_id, opportunity_id, body: FeedbackIn):
     if old:
         if old["user_id"] != user_id or old["opportunity_id"] != opportunity_id or old["action"] != body.action or old["reason"] != body.reason or old["notes"] != body.notes:
             raise HTTPException(409, "მოთხოვნის იდენტიფიკატორი უკვე გამოყენებულია")
-        return {"ok": True, "context_version": user["context_version"], "duplicate": True}
+        return {"ok": True, "context_version": user["context_version"], "duplicate": True,
+                "state": opportunity_state(conn, user_id, opportunity_id)}
     version = user["context_version"] + 1
     event = conn.execute("insert into feedback_events(id,user_id,opportunity_id,action,reason,context_version,notes,vacancy_context) values (%s,%s,%s,%s,%s,%s,%s,%s) returning *",
                         (body.event_id, user_id, opportunity_id, body.action, body.reason, version, body.notes,
@@ -223,6 +242,11 @@ def feedback(conn, user_id, opportunity_id, body: FeedbackIn):
         conn.execute("update user_opportunities set saved=%s,updated_at=clock_timestamp() where user_id=%s and opportunity_id=%s", (body.action == "save", user_id, opportunity_id))
     if body.action in ("dismiss", "restore"):
         conn.execute("update user_opportunities set dismissed=%s,updated_at=clock_timestamp() where user_id=%s and opportunity_id=%s", (body.action == "dismiss", user_id, opportunity_id))
+    if body.action in ("dismiss", "not_helpful"):
+        # Explicit rejection and a bookmark cannot coexist. Retain the event history.
+        conn.execute("update user_opportunities set saved=false,dismissed=true where user_id=%s and opportunity_id=%s", (user_id, opportunity_id))
+    elif body.action in ("save", "helpful"):
+        conn.execute("update user_opportunities set dismissed=false where user_id=%s and opportunity_id=%s", (user_id, opportunity_id))
     if body.action == "open_original":
         conn.execute("update user_opportunities set opened_at=clock_timestamp(),updated_at=clock_timestamp() where user_id=%s and opportunity_id=%s", (user_id, opportunity_id))
     data = Opportunity(**opportunity["data"])
@@ -230,11 +254,11 @@ def feedback(conn, user_id, opportunity_id, body: FeedbackIn):
     dimension = {"not_my_field": "field", "hours": "schedule", "pay": "salary"}.get(body.reason)
     if body.action in ("helpful", "save") and not body.reason:
         dimension = "field"
-    if body.action in ("restore", "unsave"):
+    if body.action in ("restore", "unsave", "dismiss", "not_helpful"):
         # Reversal removes derived signals for this opportunity while keeping events.
         ids = conn.execute("select id::text from feedback_events where user_id=%s and opportunity_id=%s", (user_id, opportunity_id)).fetchall()
         inferred = [m for m in inferred if m["event_id"] not in {r["id"] for r in ids}]
-    elif dimension and body.action in ("dismiss", "not_helpful", "helpful", "save"):
+    if dimension and body.action in ("dismiss", "not_helpful", "helpful", "save"):
         value = {"field": data.field, "schedule": data.schedule, "salary": data.salary}.get(dimension)
         if value:
             # Repeated save/reject events cannot accumulate unlimited weight for
@@ -245,4 +269,5 @@ def feedback(conn, user_id, opportunity_id, body: FeedbackIn):
             inferred.append(memory.model_dump(mode="json"))
     conn.execute("update users set inferred=%s,context_version=%s where id=%s", (Jsonb(inferred[-30:]), version, user_id))
     request_ranking(conn, user_id, version)
-    return {"ok": True, "context_version": version, "duplicate": False}
+    return {"ok": True, "context_version": version, "duplicate": False,
+            "state": opportunity_state(conn, user_id, opportunity_id)}

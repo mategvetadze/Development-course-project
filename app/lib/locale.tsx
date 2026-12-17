@@ -40,9 +40,8 @@ export function SkipLink() {
 
 export function LanguageSwitch({onChange}: {onChange?: (locale: Locale) => void}) {
   const {locale, setLocale, t} = useLocale();
-  return <label className="language-control"><span className="sr-only">{t("ინტერფეისის ენა", "Interface language")}</span>
-    <select name="interface_locale" value={locale} onChange={event => {
-      const next = validLocale(event.target.value); setLocale(next); onChange?.(next);
-    }}><option value="ka" lang="ka">ქართული</option><option value="en" lang="en">English</option></select>
-  </label>;
+  return <div className="language-control" role="group" aria-label={t("ინტერფეისის ენა", "Interface language")}>
+    {([['ka','ქართული'],['en','English']] as const).map(([value,label])=><button key={value} type="button" lang={value}
+      aria-label={label} title={label} aria-pressed={locale===value} onClick={()=>{setLocale(value);onChange?.(value);}}><span aria-hidden="true">{value==="ka"?"ქარ":"EN"}</span></button>)}
+  </div>;
 }
