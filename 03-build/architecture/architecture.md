@@ -1,5 +1,76 @@
 # Architecture — Prometheus / CareerCards
 
+## Backend/AI implementation — 17 December 2026
+
+This section supersedes the dated six-hour, fixed-digest-time and explanation-only
+behavior below. The weekly five-card system, anonymous consent/analytics and curator
+approval remain intact. No frontend components or live infrastructure changed.
+
+```mermaid
+flowchart TD
+    A[Authenticated profile + career preferences] --> C[Versioned user context]
+    U[Private CV upload] --> P[Bounded isolated parser]
+    P --> V[Encrypted extracted text + literal mentions]
+    V --> C
+    F[Saved/dismissed feedback] --> C
+    S[Global two-hour source collection] --> J[Normalized revisioned catalog]
+    J --> M[Deterministic filters + optional bounded semantic matching]
+    C --> M
+    M --> R[Persisted recommendations]
+    R --> Q[Manual search results]
+    R --> N[Consent/cadence checks]
+    N --> I[Due in-app notifications]
+    N --> E[Durable SMTP/Gmail outbox]
+    J --> G[Source-quoted ka/en summary cache]
+```
+
+The existing modular backend remains the architecture. `cv.py` and
+`document_parser.py` handle private upload/processing; `recommendations.py` owns
+manual/background catalog matching; `summaries.py` owns general summaries;
+`routers/career.py` exposes additive endpoints. Existing account, matching, source,
+notification and queue modules are extended. All ownership is session-derived.
+AI has no tools or publishing/consent authority. No vector service or agents added.
+
+Migration 008 introduces `cv_documents` (one document/user, cascading owner FK),
+`search_runs` (owner/context/status), `recommendation_results` (unique owner,
+vacancy, context, revision) and `vacancy_summaries` (unique vacancy, revision,
+language). Feedback gains notes/public vacancy snapshots and reason codes. Source
+rows gain default-interval ownership; evidence gains availability/check time.
+Indexes support owner history, due jobs and referenced vacancy lookups. Existing
+user JSON preferences accept additive context fields without destructive backfill.
+Migrations run through the existing checksummed runner; readiness requires 008.
+
+Collection is global, default every two hours; custom source intervals survive.
+Changed collection queues per-user ranking within the same worker pass. The worker
+loop checks due jobs every five minutes; GitHub Actions is an opt-in hourly fallback.
+Queue leases recover stopped workers, partial indexes avoid duplicate active source/
+email jobs, and global scheduler/ingestion locks protect overlapping runners. A
+malformed listing can fail its savepoint without discarding valid source siblings.
+Periodic bounded checks mark exact 404/410 evidence unavailable; postings return to
+review if no recently reachable alternative evidence exists. Absence from an index
+does not prove closure. Fourteen-day unseen records also return to review.
+
+Notifications use persisted version/revision matches, rechecking opt-in, profile,
+threshold, dismissal and expiry before delivery. Selection and delivery have separate
+idempotency keys/states. Daily local delivery uses saved HH:MM and IANA timezone,
+default 09:00 Asia/Tbilisi. Quiet hours move it to quiet_end; weekly legacy digest
+remains Monday. DST nonexistent wall times round-trip forward, ambiguous times use
+the first occurrence. Daily email batches up to 100 due selected items into one
+message per local calendar day; instant mode sends each due selected item subject
+to caps/quiet hours. There is no empty digest. Changes reschedule future pending
+items; disable cancels pending mail/future inbox entries. Already in-flight transport
+acceptance cannot be revoked; historical available inbox items remain.
+
+Email outbox distinguishes pending/sending/accepted/uncertain/failed/cancelled.
+Provider acceptance is not confirmed delivery. An ambiguous interrupted send is
+not retried automatically. An operating supervised worker and configured sender are
+external deployment requirements; an API heartbeat alone is not continuous service.
+
+See [API contract](../../docs/API_CONTRACT.md), [AI system](../../docs/AI_SYSTEM.md),
+[implementation report](../../docs/IMPLEMENTATION_REPORT.md) and
+[backend setup](../../backend/README.md). Historical grading evidence below remains
+dated; this implementation does not pass open academic/production gates.
+
 ## Workspace update — 16 December 2026
 
 The bilingual Next.js shell separates saved profile, current search, future notification preferences/inbox and account security. The locale cookie controls server rendering; signed-in language changes persist through `/api/me/locale` without incrementing ranking context. The primary search requests `/api/opportunities?personalized=true` against the existing collected opportunity store using persisted account preferences. Guest browsing, saved/history and the anonymous course journey keep their existing ownership and measurement boundaries.

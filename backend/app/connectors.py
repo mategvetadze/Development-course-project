@@ -310,7 +310,9 @@ def collect(source, limit=10):
         total_pages = int(response.headers.get("x-wp-totalpages", "1"))
         next_page = cursor.get("page", 1) + 1 if cursor.get("page", 1) < min(5, total_pages) else 1
         return listings, {"page": next_page}, response, False
-    response = permitted_fetch(url, hosts, etag=source.get("etag") if not cursor.get("offset") else None, modified=source.get("last_modified") if not cursor.get("offset") else None)
+    # An unchanged index does not establish that individual descriptions are
+    # unchanged. Revisit a bounded rotating detail batch on every scan.
+    response = permitted_fetch(url, hosts)
     if response.status == 304:
         return [], cursor, response, True
     soup = BeautifulSoup(response.text, "html.parser")

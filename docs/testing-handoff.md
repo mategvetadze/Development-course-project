@@ -1,5 +1,10 @@
 # Implementation testing handoff — 12 December 2026
 
+**17 December backend phase:** current API/AI/database behavior and bounded checks
+are documented in [implementation report](IMPLEMENTATION_REPORT.md) and
+[progress record](backend-progress.md). A separate comprehensive audit is still
+required; the older test counts below were not rerun or newly certified this phase.
+
 Branch: `codex/careercards-student-product`, base `main`; starting prompt-document commits retained. This is observed implementation evidence, not a course evaluation, usability study or production release.
 
 ## Observed checks

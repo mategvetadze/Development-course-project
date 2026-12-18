@@ -28,12 +28,12 @@ class SourceIn(StrictModel):
     categories: list[Category] = Field(min_length=1, max_length=4)
     allowed_hosts: list[str] = Field(min_length=1, max_length=10)
     enabled: bool = False
-    interval_seconds: int = Field(default=21600, ge=3600, le=604800)
+    interval_seconds: int = Field(default=7200, ge=3600, le=604800)
 
 
 class SourceState(StrictModel):
     enabled: bool
-    interval_seconds: int = Field(default=21600, ge=3600, le=604800)
+    interval_seconds: int = Field(default=7200, ge=3600, le=604800)
 
 
 class ReviewIn(StrictModel):
@@ -82,7 +82,7 @@ def add_source(body: SourceIn):
 @router.post("/sources/{source_id}")
 def change_source(source_id: str, body: SourceState):
     with get_conn() as conn:
-        row = conn.execute("""update sources set enabled=%s,interval_seconds=%s,status=case when %s then 'unchecked' else 'disabled' end
+        row = conn.execute("""update sources set enabled=%s,interval_seconds=%s,use_default_interval=false,status=case when %s then 'unchecked' else 'disabled' end
             where id=%s returning id""", (body.enabled, body.interval_seconds, body.enabled, source_id)).fetchone()
         if not row:
             raise HTTPException(404, "Source not found")

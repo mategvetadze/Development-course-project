@@ -1,4 +1,4 @@
-import { browserLocale, interfaceError } from "./translations";
+import { browserLocale, interfaceError, responseError } from "./translations";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -12,11 +12,11 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   const headers = new Headers({"Content-Type": "application/json", "X-Requested-With": "CareerCards", "Accept-Language": locale});
   new Headers(options.headers).forEach((value, key) => headers.set(key, value));
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
+  const timeout = setTimeout(() => controller.abort(), options.body instanceof Blob ? 60_000 : 30_000);
   try {
     const res = await fetch(apiUrl(path), {...options, signal: options.signal || controller.signal, credentials: "include", cache: "no-store", headers});
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new APIError(res.status, interfaceError(apiError(data, ""), locale));
+    if (!res.ok) throw new APIError(res.status, responseError(res.status,data,locale), typeof data.detail === "object" ? data.detail?.code : undefined);
     return data as T;
   } catch (error) {
     if (error instanceof APIError) throw error;
@@ -25,7 +25,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 }
 
 export class APIError extends Error {
-  constructor(public status: number, message: string) { super(message); this.name = "APIError"; }
+  constructor(public status: number, message: string, public code?: string) { super(message); this.name = "APIError"; }
 }
 
 export { API_URL };

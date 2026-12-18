@@ -2,6 +2,8 @@
   "manifest_version": "runtime-prompts.v1",
   "review_status": "provisional_pending_separate_prompt_design_chat",
   "roles": {
+    "semantic": {"execution":"gemini_cached", "file":"semantic.txt", "version":"semantic.v1", "input":"minimized consented context + Opportunity", "output":"SemanticMatch", "authority":"cannot override deterministic exclusions"},
+    "summary": {"execution":"gemini_cached", "file":"summary.txt", "version":"summary.v1", "input":"public Opportunity + language", "output":"VacancySummary", "authority":"source-quoted summary only"},
     "discovery": {"execution": "deterministic", "implementation": "jobs.schedule_due", "authority": "enabled verified source IDs only"},
     "extraction": {"execution": "gemini_cached", "file": "extraction.provisional.txt", "version": "extraction.provisional.v2", "input": "OpportunityEvidence", "output": "Opportunity", "authority": "review draft only"},
     "eligibility": {"execution": "deterministic", "implementation": "matching.rank", "authority": "hard constraints and tri-state fit"},

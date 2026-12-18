@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
-from pydantic import Field
+from pydantic import Field, ValidationError, model_validator
 
 from app.accounts import (COOKIE, User, check_origin, consume_challenge, current_user, digest, issue_challenge,
                           normalize_email, password_hash, password_matches, public_account, rate_limit,
@@ -27,6 +27,13 @@ class Credentials(StrictModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=10, max_length=128, repr=False)
     locale: Literal["ka", "en"] = "ka"
+    password_confirmation: str | None = Field(default=None, min_length=10, max_length=128, repr=False)
+
+    @model_validator(mode="after")
+    def confirmed(self):
+        if self.password_confirmation is not None and self.password_confirmation != self.password:
+            raise ValueError("Password confirmation does not match")
+        return self
 
 
 class LocaleIn(StrictModel):
@@ -40,6 +47,13 @@ class EmailIn(StrictModel):
 class ChallengeIn(StrictModel):
     token: str = Field(min_length=20, max_length=200, repr=False)
     password: str | None = Field(default=None, min_length=10, max_length=128, repr=False)
+    password_confirmation: str | None = Field(default=None, min_length=10, max_length=128, repr=False)
+
+    @model_validator(mode="after")
+    def confirmed(self):
+        if self.password_confirmation is not None and self.password_confirmation != self.password:
+            raise ValueError("Password confirmation does not match")
+        return self
 
 
 class ProfileIn(StrictModel):
@@ -61,7 +75,8 @@ def configuration():
     recent = bool(last and last >= datetime.now(timezone.utc) - timedelta(seconds=max(900, settings.worker_scan_seconds * 3)))
     return {"google_login": bool(settings.google_client_id and settings.google_client_secret),
             "email": transport_status(), "google_scope": "openid email",
-            "automation": {"recently_active": recent, "last_checked_at": last, "timezone": "Asia/Tbilisi", "daily_hour": 9},
+            "automation": {"recently_active": recent, "last_checked_at": last, "timezone": "Asia/Tbilisi", "daily_hour": 9,
+                           "discovery_interval_seconds": settings.discovery_interval_seconds, "daily_time_configurable": True},
             "ai": bool(settings.google_api_key and settings.gemini_model and settings.gemini_free_tier_confirmed)}
 
 
@@ -116,8 +131,15 @@ def locale(body: LocaleIn, user: User):
 @router.post("/me/preferences")
 def preferences(body: ProfileIn, user: User):
     with get_conn() as conn:
+        current = conn.execute("select preferences from users where id=%s for update", (user["id"],)).fetchone()
+        if not current:
+            raise HTTPException(401, "Account no longer exists")
+        try:
+            merged = Preferences(**{**current["preferences"], **body.preferences.model_dump(exclude_unset=True)}).model_dump()
+        except ValidationError:
+            raise HTTPException(422, {"code":"conflicting_preference_fields","message":"Change a specific preference mode when clearing its value"}) from None
         updated = conn.execute("""update users set preferences=%s,context_version=context_version+1,onboarding_complete=true
-             where id=%s and context_version=%s returning *""", (Jsonb(body.preferences.model_dump()), user["id"], body.context_version)).fetchone()
+             where id=%s and context_version=%s returning *""", (Jsonb(merged), user["id"], body.context_version)).fetchone()
         if not updated:
             raise HTTPException(409, "პროფილი სხვა ფანჯარაში შეიცვალა. განაახლეთ გვერდი")
         request_ranking(conn, user["id"], updated["context_version"])
@@ -148,11 +170,17 @@ def notification_preferences(body: NotificationPreferences, user: User):
     if body.email and not user["email_verified"]:
         raise HTTPException(409, "ჯერ დაადასტურეთ ელფოსტა ან დაუკავშირეთ Google ანგარიში")
     with get_conn() as conn:
+        current = conn.execute("select * from users where id=%s for update", (user["id"],)).fetchone()
+        if not current:
+            raise HTTPException(401, "Account no longer exists")
+        previous = NotificationPreferences(**current["notification_preferences"])
+        body = NotificationPreferences(**{**previous.model_dump(), **body.model_dump(exclude_unset=True)})
+        if body.email and not current["email_verified"]:
+            raise HTTPException(409, "Verify email first")
         updated = conn.execute("update users set notification_preferences=%s,context_version=context_version+1 where id=%s returning *", (Jsonb(body.model_dump()), user["id"])).fetchone()
-        previous = NotificationPreferences(**user["notification_preferences"])
         if body.paused or not (body.inbox or body.email):
             conn.execute("update notifications set cancelled_at=clock_timestamp() where user_id=%s and available_at>clock_timestamp() and cancelled_at is null", (user["id"],))
-        elif previous.cadence != body.cadence:
+        elif any(getattr(previous, key) != getattr(body, key) for key in ("cadence", "daily_time", "timezone", "quiet_start", "quiet_end")):
             due = next_delivery(body)
             conn.execute("update notifications set available_at=%s where user_id=%s and available_at>clock_timestamp() and cancelled_at is null", (due, user["id"]))
             conn.execute("update email_outbox set next_attempt_at=%s where user_id=%s and purpose='match' and state='pending'", (due, user["id"]))
@@ -167,9 +195,13 @@ def delete_account(body: ConfirmIn, user: User, response: Response):
     if body.confirm != "DELETE":
         raise HTTPException(400, "დასადასტურებლად ჩაწერეთ DELETE")
     with get_conn() as conn:
+        # Same owner lock as CV mutations and AI cache writes, before sweeping
+        # private data. A late model response cannot recreate an orphan cache.
+        conn.execute("select id from users where id=%s for update", (user["id"],))
         conn.execute("delete from runtime_runs where user_id=%s", (user["id"],))
         conn.execute("delete from jobs where payload->>'user_id'=%s", (str(user["id"]),))
         conn.execute("delete from ai_cache where cache_key like %s", (f"rank:{user['id']}:%",))
+        conn.execute("delete from ai_cache where cache_key like %s", (f"semantic:{user['id']}:%",))
         conn.execute("delete from users where id=%s", (user["id"],))
     response.delete_cookie(COOKIE, path="/")
     return {"ok": True, "anonymous_course_records": "Independent anonymous course records are not relabeled by account creation"}
@@ -218,6 +250,7 @@ def reset_password(body: ChallengeIn, request: Request):
         challenge = consume_challenge(conn, body.token, "reset_password")
         conn.execute("update users set password_hash=%s where id=%s", (password_hash(body.password), challenge["user_id"]))
         conn.execute("delete from account_sessions where user_id=%s", (challenge["user_id"],))
+        conn.execute("delete from account_challenges where user_id=%s and purpose='reset_password'", (challenge["user_id"],))
     return {"ok": True}
 
 

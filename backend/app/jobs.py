@@ -6,12 +6,9 @@ from uuid import uuid4
 
 from psycopg.types.json import Jsonb
 
-from app.accounts import context
-from app.ai import DeferredAI, extract_job, generate
+from app.ai import DeferredAI, extract_job
 from app.config import get_settings
-from app.contracts import Opportunity, RankingExplanation
 from app.db import get_conn
-from app.matching import rank
 from app.notifications import EmailDeferred, deliver_email, select_matches
 from app.safe_fetch import FetchError
 from app.sources import collect_source, seed_registry
@@ -27,6 +24,7 @@ def schedule_due():
     with get_conn() as conn:
         conn.execute("select pg_advisory_xact_lock(hashtextextended('careercards:schedule',0))")
         seed_registry(conn)
+        conn.execute("update sources set interval_seconds=%s where use_default_interval and interval_seconds<>%s", (settings.discovery_interval_seconds, settings.discovery_interval_seconds))
         # Sources schedule globally, never once per user/browser.
         sources = conn.execute("""select * from sources s where enabled and connector<>'manual' and next_fetch_at<=clock_timestamp()
             and not exists (select 1 from jobs j where j.kind='collect' and j.payload->>'source_id'=s.id and j.state in ('pending','running','deferred'))""").fetchall()
@@ -46,10 +44,21 @@ def schedule_due():
         conn.execute("""update opportunities set status='expired',updated_at=clock_timestamp()
             where status='published' and (deadline < (clock_timestamp() at time zone 'Asia/Tbilisi')::date
             or (data->>'event_end_date' is not null and (data->>'event_end_date')::date < (clock_timestamp() at time zone 'Asia/Tbilisi')::date))""")
+        # Absence from a bounded source scan is not evidence of removal. A long
+        # unseen posting becomes review-only, rather than falsely called expired.
+        conn.execute("""update opportunities set status='review',updated_at=clock_timestamp()
+            where status='published' and last_seen_at<clock_timestamp()-%s*interval '1 day'""", (settings.source_stale_days,))
+        conn.execute("""update notifications n set cancelled_at=clock_timestamp() from opportunities o
+            where n.opportunity_id=o.id and n.available_at>clock_timestamp() and n.cancelled_at is null and o.status<>'published'""")
+        conn.execute("""update email_outbox e set state='cancelled' from notifications n
+            where e.notification_id=n.id and e.state='pending' and n.cancelled_at is not null""")
+        conn.execute("update cv_documents set status='failed',error_category='processing_interrupted',processed_at=clock_timestamp() where status='processing' and uploaded_at<clock_timestamp()-interval '5 minutes'")
+        conn.execute("delete from recommendation_results where evaluated_at<clock_timestamp()-interval '90 days'")
+        conn.execute("delete from search_runs where created_at<clock_timestamp()-interval '90 days'")
         conn.execute("delete from account_sessions where expires_at<clock_timestamp()")
         conn.execute("delete from account_challenges where expires_at<clock_timestamp()")
         conn.execute("delete from auth_limits where window_start<clock_timestamp()-interval '1 day'")
-        conn.execute("delete from ai_cache where role='ranking' and created_at<clock_timestamp()-interval '7 days'")
+        conn.execute("delete from ai_cache where role in ('ranking','semantic') and created_at<clock_timestamp()-interval '7 days'")
         conn.execute("""insert into worker_heartbeats(id,last_started_at,next_scan_at) values ('scheduler',clock_timestamp(),clock_timestamp()+%s*interval '1 second')
             on conflict (id) do update set last_started_at=excluded.last_started_at,next_scan_at=excluded.next_scan_at""", (settings.worker_scan_seconds,))
 
@@ -59,7 +68,7 @@ def claim(owner):
         row = conn.execute("""with candidate as (
             select id from jobs where ((state in ('pending','deferred') and run_after<=clock_timestamp())
                or (state='running' and lease_until<clock_timestamp()))
-            order by case kind when 'email' then 0 when 'collect' then 1 when 'notify' then 2 when 'rank' then 3 else 4 end,run_after,id
+            order by case kind when 'email' then 0 when 'collect' then 1 when 'rank' then 2 when 'notify' then 3 else 4 end,run_after,id
             limit 1 for update skip locked)
             update jobs j set state='running',lease_owner=%s,lease_until=clock_timestamp()+%s*interval '1 second',attempts=attempts+1
             from candidate c where j.id=c.id returning j.*""", (owner, get_settings().worker_lease_seconds)).fetchone()
@@ -85,34 +94,23 @@ def fail(job, owner, category, seconds=None):
 
 
 def rank_user(job):
+    from app.recommendations import search_catalog
     user_id = job["payload"]["user_id"]
+    try:
+        result = search_catalog(user_id, job=job)
+    finally:
+        # Optional AI failure never rolls back deterministic catalog work.
+        selected = select_matches(user_id)
     with get_conn() as conn:
-        user = conn.execute("select * from users where id=%s", (user_id,)).fetchone()
-        if not user:
-            return {"status": "account_deleted"}
-        snapshot = context(conn, user["id"])
-        rows = conn.execute("""select * from opportunities where status='published' and
-            (deadline is null or deadline >= (clock_timestamp() at time zone 'Asia/Tbilisi')::date) order by first_seen_at desc limit 2000""").fetchall()
-    candidates = [(row, rank(Opportunity(**row["data"]), snapshot)) for row in rows]
-    candidates = sorted((item for item in candidates if not item[1]["excluded"]), key=lambda item: (-item[1]["score"], str(item[0]["id"])))
-    # Notifications never wait for an optional explanation model call.
-    result = select_matches(user["id"])
-    if snapshot.preferences.ai_personalization and candidates:
-        row, match = candidates[0]
-        generate("ranking", {"context": snapshot.model_dump(mode="json"), "opportunity_id": str(row["id"]),
-            "opportunity": row["data"], "deterministic_match": match}, RankingExplanation,
-            f"rank:{user['id']}:{snapshot.context_version}:{row['id']}:{row['revision']}",
-            job_id=job["id"], opportunity_id=row["id"], user_id=user["id"], context_version=snapshot.context_version)
-    with get_conn() as conn:
-        conn.execute("update users set last_ranked_version=%s where id=%s and context_version=%s", (snapshot.context_version, user["id"], snapshot.context_version))
-        conn.execute("insert into runtime_runs(job_id,user_id,context_version,role,status) values (%s,%s,%s,'ranking','deterministic_succeeded')", (job["id"], user["id"], snapshot.context_version))
-    return {"status": "ranked", "candidates": len(candidates), **result}
+        conn.execute("update users set last_ranked_version=%s where id=%s and context_version=%s", (result.get("context_version"),user_id,result.get("context_version")))
+    return {"status": result["status"], "candidates":result.get("candidates_evaluated",0), **selected}
 
 
 def handle(job):
+    from app.summaries import summarize_job
     handlers = {"collect": lambda: collect_source(job["payload"]["source_id"]), "extract": lambda: extract_job(job),
                 "rank": lambda: rank_user(job), "notify": lambda: select_matches(job["payload"]["user_id"]),
-                "email": lambda: deliver_email(job["payload"]["outbox_id"]), "maintenance": lambda: {"ok": True}}
+                "email": lambda: deliver_email(job["payload"]["outbox_id"]), "summary": lambda: summarize_job(job), "maintenance": lambda: {"ok": True}}
     return handlers[job["kind"]]()
 
 

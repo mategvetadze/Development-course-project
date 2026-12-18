@@ -10,7 +10,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
     className={`button-${variant} ${small ? "button-small" : ""} ${className}`}><span className="button-content">{busy && <span className="button-spinner" aria-hidden="true" />}{children}</span></button>;
 });
 
-export function Icon({ name }: { name: "feed" | "cards" | "save" | "bell" | "settings" | "arrow" | "close" | "check" | "search" | "logout" | "user" | "clock" | "info" }) {
+export function Icon({ name }: { name: "feed" | "cards" | "save" | "bell" | "settings" | "arrow" | "close" | "check" | "search" | "logout" | "user" | "clock" | "info" | "refresh" | "thumb" | "chevron" }) {
   const paths = {
     feed: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
     cards: "M7 3h12v15H7z M4 7v14h12", save: "M6 3h12v18l-6-4-6 4z",
@@ -22,6 +22,9 @@ export function Icon({ name }: { name: "feed" | "cards" | "save" | "bell" | "set
     user: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 8 0 0 1 16 0v2",
     clock: "M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
     info: "M12 11v6 M12 7v.1 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
+    refresh: "M20 7v5h-5 M4 17v-5h5 M6 6a8 8 0 0 1 14 6 M18 18A8 8 0 0 1 4 12",
+    thumb: "M7 10v11H3V10z M7 10l5-7h2v7h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7",
+    chevron: "m8 10 4 4 4-4",
   };
   return <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }

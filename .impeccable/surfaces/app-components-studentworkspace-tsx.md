@@ -13,11 +13,11 @@ Mode: Operate. Audience, capabilities and constraints: PRODUCT.md. User chose qu
 
 **THESIS:** A student can find current matches from saved conditions and independently opt into future updates, without confusing either action with profile editing.
 
-**OWN-WORLD:** Deep green navigation (#153b35), warm off-white ground (#f6f5ef), white work surfaces and dark ink. Green #216f59 identifies primary action/selected state; success, warning and error use explicit text and symbols. Native radios and checkboxes remain visible inside full clickable choice labels.
+**OWN-WORLD:** Light green-gray navigation (#eeeee7), warm off-white ground (#f7f7f2), white work surfaces and dark ink. Green #216f59 identifies primary action/selected state; success, warning and error use explicit text and symbols. Native radios and checkboxes remain visible inside full clickable choice labels. This supersedes the former dark rail following the owner's 17 December redesign brief.
 
 **STORY:** Read account and saved-profile state, choose Find matching opportunities, inspect real results or a recoverable empty/error state, and separately configure future inbox/email notifications.
 
-**FIRST VIEWPORT:** Slim brand/account/language header; 224px navigation rail; a wide main search work area and narrower future-notification summary. A saved-profile line sits directly above the primary search action. Mobile collapses rail to a wrapping navigation strip and stacks the two areas.
+**FIRST VIEWPORT:** Slim branding/language/avatar-menu header; 216px light navigation rail with four destinations. One saved-profile explanation leads to Find matching jobs; automatic notifications use a quiet inline status/manage row. Mobile retains two columns of labeled navigation. Account actions live in the header menu; the academic five-card journey is linked in the footer. Auth has separate centered login/register pages without the workspace rail.
 
 **FORM:** User picked grounded direction 1 (quiet-green), over assigned grounded direction 3, following seed:e8c8bc133a99bf87. Cultural anchor: a calm student study/planning space. The signature is the pinned saved-profile summary echoed in explicit checked choice controls. Catalog bitmap, event catalog, record sleeve, boarding pass, grid specimen and split-flap systems were declined for audience identification/product clarity; retain their discipline of scanable facts and consistent state without their ornament or controls. Build path: code; approved sketch .impeccable/mocks/decision/quiet-green.html.
 

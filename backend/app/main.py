@@ -18,7 +18,7 @@ from app.analytics import (
     shutdown_posthog_log_capture,
 )
 from app.config import get_settings
-from app.routers import account, decide, email, health, opportunities, pages, platform_admin, publish, sets
+from app.routers import account, career, decide, email, health, opportunities, pages, platform_admin, publish, sets
 
 settings = get_settings()
 posthog_client = initialize_posthog()
@@ -73,7 +73,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-Admin-Token", "X-Requested-With"],
 )
 
@@ -83,6 +83,7 @@ app.include_router(sets.router)
 app.include_router(publish.router)
 app.include_router(decide.router)
 app.include_router(account.router)
+app.include_router(career.router)
 app.include_router(opportunities.router)
 app.include_router(email.router)
 app.include_router(platform_admin.router)

@@ -25,6 +25,8 @@ class WorkspaceJourneys(base.DatabaseTestCase):
 
     def complete_profile(self):
         account = self.client.get("/api/me").json()
+        # Delivery fixtures need positive relevance, not only a zero threshold.
+        account["preferences"]["study_field"] = "Law"
         r = self.client.post("/api/me/preferences", json={"context_version": account["context_version"],
                              "preferences": account["preferences"]}, headers=self.headers)
         self.assertEqual(r.status_code, 200, r.text)

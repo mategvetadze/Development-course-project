@@ -6,14 +6,19 @@ export const WORKPLACE_LABELS: Record<string, string> = {
   remote: "დისტანციური", hybrid: "ჰიბრიდული", onsite: "ადგილზე", unknown: "ფორმატი უცნობია",
 };
 export interface Preferences {
-  study_field: string; skills: string[]; experience_years: number; student_status: "student" | "graduate" | "other";
+  study_field: string; skills: string[]; experience_years: number | null; student_status: "student" | "graduate" | "other" | "unknown";
   cities: string[]; workplaces: ("remote" | "hybrid" | "onsite")[]; schedule: string; languages: string[];
   salary_min_gel: number | null; preferred_employers: string[]; categories: Category[]; interests: string[];
   hard_constraints: string[]; exploration: boolean; ai_personalization: boolean;
+  education?: string; professional_context?: string; career_preferences?: string;
+  desired_roles?: string[]; strict_roles?: boolean; excluded_roles?: string[]; excluded_industries?: string[];
+  excluded_cities?: string[]; excluded_workplaces?: string[]; cv_ai_consent?: boolean;
+  preference_modes?: Partial<Record<"city" | "workplace" | "schedule" | "salary" | "language" | "experience", "unknown" | "any" | "specific">>;
 }
 export interface NotificationPreferences {
   inbox: boolean; email: boolean; cadence: "instant" | "daily" | "digest"; quiet_start: number; quiet_end: number;
   threshold: number; max_per_day: number; paused: boolean;
+  daily_time?: string; timezone?: string;
 }
 export interface Account {
   id: string; email: string; email_verified: boolean; google_connected: boolean; onboarding_complete: boolean;
@@ -34,12 +39,30 @@ export interface OpportunityData {
 export interface OpportunityItem {
   id: string; url: string; status: string; authority: string; first_seen_at: string; last_seen_at: string; revision: number;
   data: OpportunityData;
-  match: {score: number; components: Record<string, number>; reasons: string[]; caveats: string[]; eligibility: string; excluded: boolean};
-  state: {saved: boolean; dismissed: boolean; opened_at: string | null};
+  match: {score: number; components: Record<string, number>; reasons: string[]; caveats: string[]; eligibility: string; excluded: boolean;
+    classification?: string; explanation_source?: string; ai_status?: string};
+  state: {saved: boolean; dismissed: boolean; opened_at: string | null; reviewed?: boolean};
   sources: {source_id: string; name: string; url: string; last_seen_at: string; source_status: string}[];
 }
+export interface SearchResult {
+  search_id: string; status: "processing" | "completed" | "partial" | "failed" | "context_changed";
+  items: OpportunityItem[]; total: number; ai_status: string; candidate_pool_limited: boolean;
+  semantic_evaluation_limited?: boolean; no_results_reason?: string;
+  sources: {name?: string; last_success_at?: string | null; last_checked_at?: string | null; status?: string}[];
+}
+export interface CVStatus {
+  status: "absent" | "processing" | "ready" | "failed"; id?: string; byte_size?: number;
+  media_type?: string; error_category?: string; context_version?: number;
+}
+export interface SummaryResponse {
+  status: "pending" | "ready" | "deferred" | "failed"; language: Locale; revision: number;
+  summary: {overview: {text: string; quote: string} | null; responsibilities: {text: string; quote: string}[];
+    requirements: {text: string; quote: string}[]; conditions: {text: string; quote: string}[];
+    benefits: {text: string; quote: string}[]; application: {text: string; quote: string}[];
+    missing_information: string[]} | null;
+}
 export interface Feed {
-  items: OpportunityItem[]; page: number; total: number; has_more: boolean; last_checked_at: string | null;
+  items: OpportunityItem[]; page: number; page_size?:number; total: number; has_more: boolean; last_checked_at: string | null;
   partial_sources: boolean; ai_deferred_until: string | null; candidate_pool_limited: boolean;
   context_version?: number | null; personalized?: boolean;
 }

@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.connectors import PARSING_VERSION, Listing, clean_text, collect
 from app.contracts import Opportunity
 from app.db import get_conn
-from app.safe_fetch import FetchError, public_url
+from app.safe_fetch import FetchError, public_url, permitted_fetch
 
 
 REGISTRY = [
@@ -26,10 +26,10 @@ REGISTRY = [
 
 def seed_registry(conn):
     for source in REGISTRY:
-        conn.execute("""insert into sources(id,name,url,official_url,connector,categories,allowed_hosts,enabled,status)
-            values (%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (id) do nothing""",
+        conn.execute("""insert into sources(id,name,url,official_url,connector,categories,allowed_hosts,enabled,status,interval_seconds,use_default_interval)
+            values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,true) on conflict (id) do nothing""",
             (source["id"], source["name"], source["url"], source["official_url"], source["connector"], Jsonb(source["categories"]),
-             Jsonb(source["allowed_hosts"]), source["enabled"], "unchecked" if source["enabled"] else "disabled"))
+             Jsonb(source["allowed_hosts"]), source["enabled"], "unchecked" if source["enabled"] else "disabled",get_settings().discovery_interval_seconds))
 
 
 def content_hash(listing):
@@ -39,10 +39,14 @@ def content_hash(listing):
 def ingest(conn, source, listing: Listing):
     url = public_url(listing.url, source["allowed_hosts"])
     canonical = public_url(listing.canonical_url) if listing.canonical_url else url
+    conn.execute("select pg_advisory_xact_lock(hashtextextended(%s,0))", ("ingest:"+canonical,))
     digest = content_hash(listing)
     # Only exact canonical URLs merge automatically. Similar titles/locations
     # require curator review; distinct branches are never collapsed by title.
     existing = conn.execute("select * from opportunities where canonical_url=%s for update", (canonical,)).fetchone()
+    if not existing:
+        existing = conn.execute("""select o.* from opportunities o join opportunity_evidence e on e.opportunity_id=o.id
+            where e.source_id=%s and e.external_id=%s for update of o""", (source["id"],listing.external_id)).fetchone()
     now_date = datetime.now(timezone.utc).astimezone(__import__('zoneinfo').ZoneInfo("Asia/Tbilisi")).date()
     expired = listing.data.deadline is not None and listing.data.deadline < now_date
     authority = "structured_source" if listing.structured else "review"
@@ -77,10 +81,38 @@ def ingest(conn, source, listing: Listing):
         opportunity_id=excluded.opportunity_id,url=excluded.url,content_hash=excluded.content_hash,text=excluded.text,
         parsing_version=excluded.parsing_version,fetched_at=clock_timestamp(),last_seen_at=clock_timestamp() returning id""",
         (opportunity_id, source["id"], listing.external_id, url, digest, evidence_text, PARSING_VERSION)).fetchone()
+    conn.execute("update opportunity_evidence set availability='reachable',availability_checked_at=clock_timestamp() where id=%s", (evidence["id"],))
     if changed and not prefer_existing and status == "review" and authority != "curator":
         conn.execute("insert into jobs(kind,dedupe_key,payload) values ('extract',%s,%s) on conflict do nothing",
             (f"extract:{opportunity_id}:{digest}", Jsonb({"opportunity_id": str(opportunity_id), "evidence_id": str(evidence["id"]), "content_hash": digest})))
     return opportunity_id, changed
+
+
+def recheck_known(source):
+    """Bounded rotating availability checks; never infer removal from index absence."""
+    with get_conn() as conn:
+        rows = conn.execute("""select e.id,e.opportunity_id,e.url from opportunity_evidence e join opportunities o on o.id=e.opportunity_id
+            where e.source_id=%s and o.status='published' and e.last_seen_at<clock_timestamp()-%s*interval '1 second'
+            and (e.availability_checked_at is null or e.availability_checked_at<clock_timestamp()-%s*interval '1 second')
+            order by e.availability_checked_at nulls first,e.id limit %s""", (source["id"],source["interval_seconds"]*2,
+            source["interval_seconds"],get_settings().source_max_listings)).fetchall()
+    removed = 0
+    for row in rows:
+        try:
+            permitted_fetch(row["url"],source["allowed_hosts"])
+            status = "reachable"
+        except FetchError as error:
+            status = "unavailable" if error.category in ("http_404","http_410") else "unknown"
+        with get_conn() as conn:
+            conn.execute("update opportunity_evidence set availability=%s,availability_checked_at=clock_timestamp() where id=%s",(status,row["id"]))
+            if status == "unavailable":
+                changed = conn.execute("""update opportunities o set status='review',revision=revision+1,updated_at=clock_timestamp(),
+                    data=jsonb_set(data,'{review_flags}',jsonb_path_query_array(data,'$.review_flags[0 to 28]')||'["source_unavailable"]'::jsonb)
+                    where id=%s and status='published' and not exists(select 1 from opportunity_evidence e
+                        where e.opportunity_id=o.id and e.id<>%s and e.availability='reachable'
+                        and e.availability_checked_at>clock_timestamp()-interval '1 day') returning id""",(row["opportunity_id"],row["id"])).fetchone()
+                removed += int(bool(changed))
+    return removed
 
 
 def collect_source(source_id):
@@ -92,15 +124,35 @@ def collect_source(source_id):
     try:
         listings, cursor, response, complete = collect(source, get_settings().source_max_listings)
         with get_conn() as conn:
-            changed = sum(int(ingest(conn, source, listing)[1]) for listing in listings)
+            changed, failures = 0, 0
+            for listing in listings:
+                try:
+                    with conn.transaction():
+                        changed += int(ingest(conn,source,listing)[1])
+                except (ValueError, FetchError):
+                    failures += 1
+            complete = complete and failures == 0
             conn.execute("""update sources set last_success_at=clock_timestamp(),last_error=null,failures=0,status=%s,
                 cursor=%s,etag=%s,last_modified=%s,fetched_count=%s,next_fetch_at=clock_timestamp()+interval_seconds*interval '1 second' where id=%s""",
                 ("ok" if complete else "partial", Jsonb(cursor), response.etag, response.modified, len(listings), source_id))
-        return {"status": "ok" if complete else "partial", "count": len(listings), "changed": changed}
+            if changed:
+                # Queue matching in this same worker pass, without waiting for a
+                # future scheduler invocation to notice the catalog watermark.
+                watermark = conn.execute("select max(updated_at) as stamp from opportunities where status='published'").fetchone()["stamp"]
+                for user in conn.execute("select id,context_version from users where onboarding_complete").fetchall():
+                    conn.execute("insert into jobs(kind,dedupe_key,payload) values ('rank',%s,%s) on conflict do nothing",
+                        (f"rank:{user['id']}:{user['context_version']}:{watermark}",Jsonb({"user_id":str(user["id"]),"context_version":user["context_version"]})))
+        removed = recheck_known(source)
+        return {"status": "ok" if complete else "partial", "count": len(listings)-failures, "changed": changed,"invalid_listings":failures,"unavailable":removed}
     except FetchError as error:
         with get_conn() as conn:
             status = "blocked" if error.category in ("blocked", "robots_disallowed") else "unsupported" if "unsupported" in error.category else "error"
             conn.execute("""update sources set status=%s,last_error=%s,failures=failures+1,
                 next_fetch_at=clock_timestamp()+greatest(%s,least(86400,3600*power(2,least(failures,4))))*interval '1 second' where id=%s""",
                 (status, error.category, error.retry_after, source_id))
+        raise
+    except Exception:
+        with get_conn() as conn:
+            conn.execute("""update sources set status='error',last_error='collection_processing_failed',failures=failures+1,
+                next_fetch_at=clock_timestamp()+interval '1 hour' where id=%s""",(source_id,))
         raise

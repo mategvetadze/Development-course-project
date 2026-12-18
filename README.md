@@ -21,6 +21,15 @@ Pitch/one-pager future weeks are outside the available Labs 1-10 scope. Actual h
 
 ## Expanded student application - 12 December 2026
 
+**17 December backend/AI phase (source only):** additive migration 008, private
+optional CV, persistent career text, versioned catalog recommendations, structured
+ka/en summaries, richer feedback and configurable two-hour discovery/delivery are
+implemented behind APIs. Frontend components and production infrastructure were
+not changed. Start with [API contract](docs/API_CONTRACT.md),
+[backend setup](backend/README.md), [AI architecture](docs/AI_SYSTEM.md) and
+[implementation/audit report](docs/IMPLEMENTATION_REPORT.md). Live AI/email and
+supervised scheduler configuration remain deployment dependencies.
+
 Implemented on `codex/careercards-student-product`: Georgian responsive Next.js workspace, accounts/preferences, ranked source-backed feed, saved/history, reversible feedback, inbox/email, curator provenance review, safe connectors and durable worker. Stakeholder scope expansion is recorded in DECISIONS.md; this is not new research validation.
 
 Canonical expanded UI: Next.js `/`; anonymous weekly journey: `/?view=cards` (shared `?src=friend` links still work); curator: `/admin`; data notice: `/privacy`. During the 12 December implementation the listed Railway URL served the supported Jinja UI and no production deployment was made by that implementation task. The 13 December follow-up now observes a redirect to the deployed Georgian Next.js workspace; legacy pages remain available with ?legacy=1. Hosting changes were separate team work.

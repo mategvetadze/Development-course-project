@@ -68,7 +68,7 @@ class PlatformSmoke(base.DatabaseTestCase):
         user = self.register(self.client, "worker@example.test")
         opportunity_id = self.fixture()
         with base.get_conn() as conn:
-            conn.execute("update users set notification_preferences='{\"threshold\":0}',onboarding_complete=true where id=%s", (user["id"],))
+            conn.execute("update users set preferences='{\"study_field\":\"Law\"}',notification_preferences='{\"threshold\":0}',onboarding_complete=true where id=%s", (user["id"],))
             row = enqueue(conn, "notify", "smoke-notify", {"user_id": user["id"]})
         owner = uuid4()
         claimed = claim(owner)

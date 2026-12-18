@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     # Off the hour to reduce contention; this is recurring work, not 24/7 uptime.
-    - cron: '23 */6 * * *'
+    - cron: '23 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -32,6 +32,7 @@ jobs:
       AI_DAILY_TOKENS: '100000'
       AI_REQUESTS_PER_MINUTE: '2'
       SOURCE_MAX_LISTINGS: '3'
+      DISCOVERY_INTERVAL_SECONDS: '7200'
       WORKER_MAX_JOBS: '12'
       TOKEN_ENCRYPTION_KEY: ${{ secrets.TOKEN_ENCRYPTION_KEY }}
       EMAIL_TRANSPORT: ${{ vars.EMAIL_TRANSPORT }}

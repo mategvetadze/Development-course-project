@@ -9,18 +9,21 @@ from app.accounts import OptionalUser, User, context
 from app.config import get_settings
 from app.contracts import Category, FeedbackIn, Opportunity, RankingExplanation
 from app.db import get_conn
-from app.matching import CITY_GROUPS, city_key, feedback, rank
+from app.matching import CITY_GROUPS, UNREVIEWED_SQL, city_key, feedback, opportunity_state, rank
 
 router = APIRouter(prefix="/api", tags=["opportunities"])
 
 
 def serialize(conn, row, snapshot=None, user_id=None, explore=False):
     data = Opportunity(**row["data"])
-    state = conn.execute("select saved,dismissed,opened_at from user_opportunities where user_id=%s and opportunity_id=%s", (user_id, row["id"])).fetchone() if user_id else None
-    sources = conn.execute("""select e.source_id,s.name,e.url,e.last_seen_at,s.status as source_status,
+    state = opportunity_state(conn, user_id, row["id"])
+    sources = conn.execute("""select e.source_id,s.name,e.url,e.last_seen_at,e.availability,e.availability_checked_at,s.status as source_status,
               s.last_success_at from opportunity_evidence e join sources s on s.id=e.source_id
               where e.opportunity_id=%s order by (s.connector in ('bog','tbc','wordpress','provider')) desc,e.first_seen_at""", (row["id"],)).fetchall()
     match = rank(data, snapshot, explore=explore)
+    if snapshot and not explore:
+        from app.recommendations import evaluated_match
+        match = evaluated_match(conn,row,snapshot)
     if snapshot and snapshot.preferences.ai_personalization:
         key = f"rank:{user_id}:{snapshot.context_version}:{row['id']}:{row['revision']}:%"
         cached = conn.execute("select result from ai_cache where role='ranking' and cache_key like %s order by created_at desc limit 1", (key,)).fetchone()
@@ -53,10 +56,10 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
     if saved or history:
         clauses[0] = "o.status in ('published','expired')"
         clauses.pop()
-        clauses.append("exists (select 1 from user_opportunities u where u.opportunity_id=o.id and u.user_id=%s" + (" and u.saved" if saved else "") + ")")
+        clauses.append("exists (select 1 from user_opportunities u where u.opportunity_id=o.id and u.user_id=%s" + (" and u.saved and not u.dismissed" if saved else "") + ")")
         args.append(user["id"])
     elif user:
-        clauses.append("not exists (select 1 from user_opportunities u where u.opportunity_id=o.id and u.user_id=%s and u.dismissed)")
+        clauses.append(UNREVIEWED_SQL)
         args.append(user["id"])
     if q:
         clauses.append("(o.data->>'title' ilike %s or o.data->>'organization' ilike %s or o.data->>'field' ilike %s)")
@@ -84,13 +87,18 @@ def feed(response: Response, user: OptionalUser, q: str = Query(default="", max_
         # Bounded pilot candidate pool; filter before this cap. Expose truncation.
         rows = conn.execute("select o.* from opportunities o where " + " and ".join(clauses) + " order by o.last_seen_at desc,o.id limit 2001", args).fetchall()
         bounded = len(rows) > 2000
-        scored = [(row, rank(Opportunity(**row["data"]), snapshot, explore=explore)) for row in rows[:2000]]
+        from app.recommendations import deterministic_match
+        cached = conn.execute("select opportunity_id,revision,result from recommendation_results where user_id=%s and context_version=%s",
+            (user["id"],snapshot.context_version)).fetchall() if snapshot else []
+        results = {(item["opportunity_id"],item["revision"]):item["result"] for item in cached}
+        scored = [(row, results.get((row["id"],row["revision"]),deterministic_match(Opportunity(**row["data"]),snapshot))
+            if snapshot and not explore else rank(Opportunity(**row["data"]),snapshot,explore=explore)) for row in rows[:2000]]
         if not (saved or history):
             scored = [(row, score) for row, score in scored if not score["excluded"]]
         if personalized:
             # A generic base score is not evidence of a personal match. Public
             # browsing remains available for listings with no known positive fit.
-            scored = [(row, score) for row, score in scored if score["eligibility"] != "ineligible" and score["score"] > 25]
+            scored = [(row, score) for row, score in scored if score["eligibility"] != "ineligible" and score.get("classification") in ("strong","potential")]
         if sort == "recommended":
             scored.sort(key=lambda item: (-item[1]["score"], -item[0]["first_seen_at"].timestamp(), str(item[0]["id"])))
             # Deterministic exploration slot: one in every six recommendations.

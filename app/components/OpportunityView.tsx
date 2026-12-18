@@ -3,9 +3,12 @@
 import { useLocale } from "@/lib/locale";
 import { categoryLabel, formatDate, OpportunityItem, workplaceLabel } from "@/lib/platform";
 import { Button, Icon } from "./ui";
+import { VacancySummary } from "./VacancySummary";
 
-export function OpportunityCard({item, pending, onDetail, onSave, onDismiss}: {
-  item: OpportunityItem; pending: boolean; onDetail: () => void; onSave: () => void; onDismiss: () => void;
+export function OpportunityCard({item, pending, onDetail, onSave, onDismiss,onHelpful,showSummary=false,showMatch=true}: {
+  item: OpportunityItem; pending: boolean; onDetail: () => void; onSave: () => void; onDismiss: () => void; onHelpful:()=>void;
+  showMatch?:boolean;
+  showSummary?: boolean;
 }) {
   const {locale, t, serviceText} = useLocale();
   return <article className="opportunity-row">
@@ -13,12 +16,15 @@ export function OpportunityCard({item, pending, onDetail, onSave, onDismiss}: {
       <h2><button className="opportunity-title" onClick={onDetail}>{item.data.title}</button></h2><p className="organization">{item.data.organization || t("ორგანიზაცია დაუზუსტებელია", "Organization not stated")}{item.data.city && ` · ${item.data.city}`}</p>
     </div>{item.state.saved && <span className="state-label"><Icon name="check" />{t("შენახულია", "Saved")}</span>}</div>
     <OpportunityFacts item={item} />
-    {item.match.reasons[0] && <p className="match-reason"><Icon name="check" />{serviceText(item.match.reasons[0])}</p>}
-    {item.data.student_eligibility === "unknown" && <p className="note">{t("სტუდენტის დასაშვებობა წყაროში დაზუსტებული არ არის.", "The source does not clarify student eligibility.")}</p>}
+    {showSummary&&<VacancySummary item={item} compact/>}
+    {showMatch&&item.match.reasons[0] && <p className="match-reason"><Icon name="check" />{serviceText(item.match.reasons[0])}</p>}
+    {showMatch&&item.match.caveats[0]&&<p className="note">{serviceText(item.match.caveats[0])}</p>}
     {item.status === "expired" && <p className="note">{t("ამ განცხადების ვადა გასულია.", "This listing has expired.")}</p>}
     <div className="opportunity-footer"><Button onClick={onDetail} busy={pending}>{t("დეტალების ნახვა", "View details")}<Icon name="arrow" /></Button><div className="actions">
-      <Button small onClick={onSave} busy={pending} aria-pressed={item.state.saved} aria-label={item.state.saved ? t("შენახულიდან ამოღება", "Remove from saved") : t("შენახვა", "Save opportunity")}><Icon name={item.state.saved ? "check" : "save"} />{item.state.saved ? t("შენახულია", "Saved") : t("შენახვა", "Save")}</Button>
-      <Button small variant="ghost" onClick={onDismiss} disabled={pending}>{t("გამოტოვება", "Dismiss")}</Button></div></div>
+      <Button small variant="ghost" className={showMatch?"bookmark-action":""} onClick={onSave} busy={pending} aria-pressed={item.state.saved} title={item.state.saved?t("შენახულიდან ამოღება","Remove from saved"):t("მოგვიანებით სანახავად შენახვა","Save for later")} aria-label={item.state.saved ? t("შენახულიდან ამოღება", "Remove from saved") : t("შენახვა", "Save opportunity")}><Icon name="save" /><span className="bookmark-label">{item.state.saved ? t("ამოღება", "Unsave") : t("შენახვა", "Save")}</span></Button>
+      {showMatch&&<Button small variant="ghost" onClick={onHelpful} disabled={pending} title={t("დადებითი შეფასება — ვაკანსიას არ ინახავს","Positive feedback — does not save the job")}><Icon name="thumb"/>{t("შემეფერება","Suitable")}</Button>}
+      <Button small variant="ghost" onClick={onDismiss} disabled={pending}><Icon name="close"/>{t("არ მაინტერესებს", "Not interested")}</Button></div></div>
+    {!showMatch&&<a className="original-link" href={item.url} target="_blank" rel="noopener noreferrer">{t("ორიგინალი განცხადება","Original listing")}<Icon name="arrow"/></a>}
   </article>;
 }
 
@@ -38,13 +44,12 @@ export function OpportunityFacts({item, expanded = false}: {item: OpportunityIte
 
 export function OpportunityDetails({item}: {item: OpportunityItem}) {
   const {locale, t, serviceText} = useLocale();
-  const components: Record<string,string> = {base:t("საწყისი შესაბამისობა","Base relevance"),field:t("მიმართულება","Field"),city:t("ქალაქი","City"),workplace:t("ფორმატი","Work format"),schedule:t("განრიგი","Schedule"),experience:t("გამოცდილება","Experience"),salary:t("ანაზღაურება","Salary"),language:t("ენა","Language"),employer:t("ორგანიზაცია","Employer"),skills:t("უნარები","Skills"),interests:t("ინტერესები","Interests"),feedback:t("უკუკავშირი","Feedback")};
   return <><p>{item.data.organization || t("ორგანიზაცია დაუზუსტებელია", "Organization not stated")}</p><OpportunityFacts item={item} expanded />
     <h3>{t("რატომ მოხვდა თქვენს სიაში?", "Why is this in your list?")}</h3>
     {item.match.reasons.length ? <ul className="fit-list">{item.match.reasons.map(reason => <li key={reason}>{serviceText(reason)}</li>)}</ul> : <p>{t("პირადი შესაბამისობისთვის შეავსეთ პროფილი.", "Complete your profile to see personal match information.")}</p>}
     {!!item.match.caveats.length && <ul className="caveat-list">{item.match.caveats.map(caveat => <li key={caveat}>{serviceText(caveat)}</li>)}</ul>}
-    <details><summary>{t("შესაბამისობის ფაქტორები", "Match factors")}</summary><ul className="fit-list">{Object.entries(item.match.components).map(([key,value]) => <li key={key}>{components[key] || key}: {new Intl.NumberFormat(locale === "en" ? "en-GB" : "ka-GE").format(value)}</li>)}</ul></details>
-    <h3>{t("განცხადების აღწერა", "Listing description")}</h3><p className="note">{t("ქვემოთ მოცემული ტექსტი წყაროს ენაზეა.", "The text below is in the source's original language.")}</p><p className="detail-text">{item.data.description || t("წყაროში აღწერა არ არის მითითებული.", "The source does not include a description.")}</p>
+    <VacancySummary item={item}/>
+    <details className="original-description"><summary>{t("ორიგინალი აღწერა", "Original description")}</summary><p className="note">{t("ქვემოთ მოცემული ტექსტი წყაროს ენაზეა.", "The text below is in the source's original language.")}</p><p className="detail-text">{item.data.description || t("წყაროში აღწერა არ არის მითითებული.", "The source does not include a description.")}</p></details>
     <p className="note">{t("პირველად ნანახია", "First seen")}: {formatDate(item.first_seen_at,locale)} · {t("ბოლო შემოწმება", "Last checked")}: {formatDate(item.last_seen_at,locale)}</p>
     <ul className="fit-list">{item.sources.map(source => <li key={source.source_id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> · {formatDate(source.last_seen_at,locale)}</li>)}</ul>
   </>;

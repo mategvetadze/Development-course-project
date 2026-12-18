@@ -75,6 +75,10 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
                 conn.execute("update ai_usage set requests=requests+1,reserved_tokens=reserved_tokens+%s,last_request_at=clock_timestamp() where day=current_date", (reserved,))
             status, error_category, actual = "failed", None, 0
             try:
+                if user_id:
+                    current = conn.execute("select context_version from users where id=%s",(user_id,)).fetchone()
+                    if not current or current["context_version"] != context_version:
+                        raise ValueError("superseded_context")
                 with genai.Client(api_key=settings.google_api_key,
                     http_options=types.HttpOptions(timeout=20000, retry_options=types.HttpRetryOptions(attempts=1))) as client:
                     result = client.models.generate_content(model=settings.gemini_model, contents=encoded,
@@ -86,14 +90,21 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
                 output = output_type.model_validate_json(result.text)
                 if role == "extraction":
                     validate_extraction(output, payload)
-                else:
+                elif role == "ranking":
                     if str(output.opportunity_id) != str(opportunity_id):
                         raise ValueError("candidate_mismatch")
                     allowed = {fact.get("evidence_id") for fact in payload["opportunity"].get("facts", {}).values()}
                     if not set(output.evidence_ids).issubset(allowed):
                         raise ValueError("evidence_mismatch")
-                conn.execute("insert into ai_cache(cache_key,role,prompt_version,model,result) values (%s,%s,%s,%s,%s) on conflict do nothing",
-                    (key, role, version, settings.gemini_model, Jsonb(output.model_dump(mode="json"))))
+                elif role in ("summary", "semantic"):
+                    validate_grounded(output, sanitize(payload), role, opportunity_id)
+                with conn.transaction():
+                    if user_id:
+                        current = conn.execute("select context_version from users where id=%s for update", (user_id,)).fetchone()
+                        if not current or current["context_version"] != context_version:
+                            raise ValueError("superseded_context")
+                    conn.execute("insert into ai_cache(cache_key,role,prompt_version,model,result) values (%s,%s,%s,%s,%s) on conflict do nothing",
+                        (key, role, version, settings.gemini_model, Jsonb(output.model_dump(mode="json"))))
                 conn.execute("update ai_usage set actual_tokens=actual_tokens+%s where day=current_date", (actual,))
                 status = "succeeded"
                 return output
@@ -113,9 +124,48 @@ def generate(role, payload, output_type, cache_key, *, job_id=None, source_id=No
                 conn.execute("""insert into runtime_runs(job_id,source_id,opportunity_id,user_id,context_version,role,prompt_version,model,status,usage_tokens,error_category)
                     values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                     (job_id, source_id, opportunity_id if conn.execute("select 1 from opportunities where id=%s", (opportunity_id,)).fetchone() else None,
-                     user_id, context_version, role, version, settings.gemini_model, status, actual, error_category))
+                     user_id if conn.execute("select 1 from users where id=%s", (user_id,)).fetchone() else None,
+                     context_version, role, version, settings.gemini_model, status, actual, error_category))
         finally:
             conn.execute("select pg_advisory_unlock(hashtextextended('careercards:gemini',0))")
+
+
+def text_values(value):
+    if isinstance(value, dict):
+        return [part for item in value.values() for part in text_values(item)]
+    if isinstance(value, list):
+        return [part for item in value for part in text_values(item)]
+    return [str(value)] if value is not None else []
+
+
+def validate_grounded(output, payload, role, opportunity_id):
+    if str(output.opportunity_id) != str(opportunity_id):
+        raise ValueError("candidate_mismatch")
+    source = text_values(payload["opportunity"])
+    statements = []
+    if role == "summary":
+        if output.language != payload["language"]:
+            raise ValueError("language_mismatch")
+        statements = ([output.overview] if output.overview else []) + [item for field in
+            ("responsibilities", "requirements", "conditions", "benefits", "application") for item in getattr(output, field)]
+        if not statements:
+            raise ValueError("empty_summary")
+        for missing in output.missing_information:
+            field = "experience" if missing == "experience" else "city" if missing == "location" else missing
+            known = payload["opportunity"].get(field)
+            if missing in ("experience","salary"):
+                known = known or payload["opportunity"].get("experience_years" if missing == "experience" else "salary_min_gel") is not None
+            if known:
+                raise ValueError("false_missing_information")
+    else:
+        statements = output.reasons + output.caveats
+        context_text = text_values(payload["context"])
+        if any(not any(quote in value for value in context_text) for quote in output.user_quotes):
+            raise ValueError("ungrounded_user_claim")
+        if output.fit in ("strong", "potential") and (not output.reasons or not output.user_quotes):
+            raise ValueError("unsupported_positive_match")
+    if any(not any(statement.quote in value for value in source) for statement in statements):
+        raise ValueError("ungrounded_source_claim")
 
 
 def validate_extraction(output, evidence):

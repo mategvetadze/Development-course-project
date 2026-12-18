@@ -4,6 +4,12 @@ export const validLocale = (value: unknown): Locale => value === "en" ? "en" : "
 // Interface/service copy only. Original listing facts are never machine-translated
 // or replaced with invented facts by this presentation layer.
 const serviceMessages: [string, string][] = [
+  ["გამოცდილების მოთხოვნა წყაროში უცნობია", "The source does not state the experience requirement."],
+  ["გამოცდილების აუცილებელი პირობის შესაფასებლად პროფილში მონაცემი აკლია", "Add your experience to assess this required condition."],
+  ["თავისუფალი ტექსტის სრული შესაბამისობა სემანტიკურ შეფასებას საჭიროებს", "The full meaning of your preferences still needs AI assessment."],
+  ["CV-ში ხსენება ცოდნის დონეს არ ადასტურებს", "A mention in your CV does not establish proficiency."],
+  ["CV-ის პროფესიული ტექსტი უკავშირდება ვაკანსიის სათაურს", "Professional context in your CV relates to this role."],
+  ["გამორიცხული ქალაქის შესამოწმებლად წყაროს ინფორმაცია აკლია", "The source does not provide enough location information to check your exclusions."],
   ["გასაგრძელებლად შედით ანგარიშში", "Sign in to continue."],
   ["პირადი შესაბამისობების სანახავად შედით ანგარიშში", "Sign in to find your personal matches."],
   ["ჯერ შეინახეთ პროფილი და სასურველი პირობები", "Save your profile and preferences first."],
@@ -47,11 +53,33 @@ const serviceMessages: [string, string][] = [
 ];
 
 const fragments: [string, string][] = [
+  ["სასურველი როლი:","Desired role:"],["თქვენი აღწერილი ინტერესი:","Your stated interest:"],["CV-ში ნახსენებია:","Mentioned in your CV:"],
+  ["გამორიცხვის შესამოწმებლად წყაროს ინფორმაცია აკლია:","Source information is missing to check an exclusion:"],["გამორიცხული პირობა:","Excluded condition:"],
   ["მიმართულება:", "Field:"], ["ქალაქი:", "City:"], ["სამუშაო ფორმატი:", "Work format:"],
   ["განრიგი:", "Schedule:"], ["გამოცდილება:", "Experience:"], ["მინიმალური ანაზღაურება:", "Minimum salary:"],
   ["ენა:", "Language:"], ["უნარები:", "Skills:"], ["ემთხვევა თქვენს არჩევანს", "matches your preferences"],
   ["წყაროში უცნობია", "not stated in the source"], ["არ ემთხვევა აუცილებელ პირობას", "does not meet a required preference"],
 ];
+
+export function responseError(status:number,data:{detail?:unknown;error?:unknown},locale:Locale){
+  const detail=data.detail;
+  if(typeof detail==="string"){
+    const known=serviceMessages.find(pair=>pair.includes(detail));
+    if(known)return known[locale==="en"?1:0];
+  }
+  const messages:Record<number,[string,string]>={
+    401:["სესია დასრულდა. ხელახლა შედით ანგარიშში.","Your session ended. Sign in again."],
+    403:["მოთხოვნა ვერ გადამოწმდა. განაახლეთ გვერდი და სცადეთ ხელახლა.","The request could not be verified. Reload and try again."],
+    404:["მონაცემი აღარ არის ხელმისაწვდომი. განაახლეთ სია.","This item is unavailable. Refresh the list."],
+    409:["მონაცემები შეიცვალა ან ჯერ არ არის მზად. შეამოწმეთ პროფილი და ანგარიშის სტატუსი.","Data changed or is not ready. Check your profile and account status."],
+    413:["ფაილი ძალიან დიდია. აირჩიეთ უფრო მცირე ფაილი.","The file is too large. Choose a smaller file."],
+    415:["ფაილის ფორმატი არ არის მხარდაჭერილი. გამოიყენეთ PDF ან DOCX.","This file format is not supported. Use PDF or DOCX."],
+    422:["შეამოწმეთ შეყვანილი მონაცემები ან ფაილის ფორმატი და სცადეთ ხელახლა.","Check your entries or file format and try again."],
+    429:["მოთხოვნების ლიმიტი ამოიწურა. სცადეთ მოგვიანებით.","Too many requests. Try again later."],
+    503:["სერვისი დროებით მიუწვდომელია. სცადეთ მოგვიანებით.","The service is temporarily unavailable. Try again later."],
+  };
+  const pair=messages[status]||messages[503];return pair[locale==="en"?1:0];
+}
 
 export function translateServiceText(value: string, locale: Locale) {
   const exact = serviceMessages.find(pair => pair[locale === "en" ? 0 : 1] === value);
